@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Arena Strike</title>
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script src="pwa.js"></script>
+</head>
+<body class="theme-day bg-sunny_field">
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="as-sharpen-filter" color-interpolation-filters="sRGB">
+        <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.25 0 -0.25 2 -0.25 0 -0.25 0"/>
+      </filter>
+    </defs>
+  </svg>
+  <div id="app" class="app-root">
+    <!-- Landscape-only blocker -->
+    <div id="rotate-overlay" class="rotate-overlay hidden" role="alert" aria-live="assertive">
+      <div class="rotate-card">
+        <div class="rotate-icon" aria-hidden="true">📱↻</div>
+        <h2 data-i18n="rotate_title">Rotate to Landscape</h2>
+        <p data-i18n="rotate_desc">Arena Strike is played in landscape mode only.</p>
+      </div>
+    </div>
+
+    <!-- Loading screen -->
+    <section id="screen-loading" class="screen screen-loading">
+      <div class="loading-shell">
+        <div class="brand-lockup">
+          <span class="brand-tag" data-i18n="original_tag">ORIGINAL TACTICAL FPS</span>
+          <h1 class="brand-title">ARENA STRIKE</h1>
+        </div>
+        <div class="loading-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <div class="loading-meta">
+          <span id="loading-status">Initializing...</span>
+          <span id="loading-percent">0%</span>
+        </div>
+        <div class="loading-tips">
+          <p class="tip-fixed" data-i18n="tip_original">Tip: this is an original game.</p>
+          <p id="loading-tip-rotating" class="tip-rotating"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- First-run onboarding -->
+    <section id="screen-firstrun" class="screen screen-firstrun hidden"></section>
+
+    <!-- Main menu -->
+    <section id="screen-menu" class="screen screen-menu hidden"></section>
+
+    <!-- Sub-screens (Play, Character, Weapons, Settings, Stats) -->
+    <section id="screen-sub" class="screen screen-sub hidden"></section>
+
+    <!-- Gameplay viewport & HUD -->
+    <section id="screen-game" class="screen screen-game hidden">
+      <div id="game-canvas-host" class="game-canvas-host"></div>
+      <div id="game-hud" class="game-hud"></div>
+    </section>
+
+    <!-- Modal layer -->
+    <div id="modal-layer" class="modal-layer hidden" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="backend.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

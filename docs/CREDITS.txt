@@ -1,0 +1,38 @@
+ARENA STRIKE — CREDITS & LICENSES
+=================================
+
+Audio Assets (Royalty-Free / CC0 — Original Synthesis)
+------------------------------------------------------
+All weapon shots, reloads, equip cues, bolt cycles, wall/barrier impacts,
+knife slashes, blade-on-wall clangs, footsteps, glass shatters, hit markers,
+kill chimes, shell casings, and map ambience tracks in ./assets/audio/ and in
+the runtime Web Audio synthesizer inside ./game.js are 100% original
+procedurally synthesized sounds created specifically for Arena Strike.
+
+License: CC0 1.0 Universal (Public Domain Dedication)
+  - Zero copyrighted game audio ripped or sampled.
+  - Zero AI voice synthesis.
+  - Safe for commercial, non-commercial, and open redistribution.
+
+Included WAV SFX (48 kHz, 16-bit stereo PCM, ./assets/audio/):
+  - sfx_arenful.wav, sfx_rifle.wav, sfx_sniper.wav, sfx_shotgun.wav,
+    sfx_smg.wav, sfx_pistol.wav, sfx_thunder.wav, sfx_mg.wav,
+    sfx_melee_light.wav, sfx_melee_heavy.wav, sfx_reload.wav,
+    sfx_glass.wav, sfx_footstep_stone.wav, sfx_footstep_metal.wav,
+    sfx_headshot.wav, sfx_kill.wav
+  - amb_yard.wav, amb_maze.wav, amb_tower.wav, amb_triangle.wav,
+    amb_candy_neon.wav, amb_glass_hall.wav, amb_corridor.wav,
+    amb_neon_vault.wav, amb_bunker_split.wav, amb_sky_bridge.wav
+
+Third-Party Libraries (./vendor/)
+---------------------------------
+- Three.js (./vendor/three.module.min.js)
+  License: MIT License (https://github.com/mrdoob/three.js)
+- PeerJS (./vendor/peerjs.min.js)
+  License: MIT License (https://github.com/peers/peerjs)
+
+Visual Assets & Map Previews (./assets/)
+----------------------------------------
+All 3D character models, weapon meshes, attached scopes, seamless 2048x2048
+textures, and 1280x720 WebP map previews were originally generated for
+Arena Strike from the game's own rendering pipeline.
