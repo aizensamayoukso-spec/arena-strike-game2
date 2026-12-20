@@ -1,0 +1,39 @@
+{
+  "tier": "medium",
+  "version": "1.15.0",
+  "label": "Medium Tier (Balanced HD)",
+  "description": "1024px crisp textures, balanced LODs, and realistic core weapon/footstep audio preloaded with 16 voices.",
+  "maxTexSize": 1024,
+  "modelLod": "medium",
+  "audio": {
+    "mode": "core_preload",
+    "sampleRateTarget": 44100,
+    "channels": "mono",
+    "maxVoices": 16,
+    "realisticSfx": true,
+    "preloadAmbience": false
+  },
+  "files": [
+    "./assets/textures/shared_wood.png",
+    "./assets/textures/shared_metal.png",
+    "./assets/textures/shared_carbon.png",
+    "./assets/audio/sfx_rifle.wav",
+    "./assets/audio/sfx_arenful.wav",
+    "./assets/audio/sfx_sniper.wav",
+    "./assets/audio/sfx_shotgun.wav",
+    "./assets/audio/sfx_smg.wav",
+    "./assets/audio/sfx_pistol.wav",
+    "./assets/audio/sfx_thunder.wav",
+    "./assets/audio/sfx_mg.wav",
+    "./assets/audio/sfx_melee_light.wav",
+    "./assets/audio/sfx_melee_heavy.wav",
+    "./assets/audio/sfx_glass.wav",
+    "./assets/audio/sfx_reload.wav",
+    "./assets/audio/sfx_kill.wav",
+    "./assets/audio/sfx_headshot.wav",
+    "./assets/audio/sfx_footstep_stone.wav",
+    "./assets/audio/sfx_footstep_metal.wav"
+  ],
+  "estimatedDownloadBytes": 18940222,
+  "estimatedDownloadMB": 18.06
+}

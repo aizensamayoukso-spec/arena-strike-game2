@@ -1,0 +1,37 @@
+{
+  "tier": "low",
+  "version": "1.15.0",
+  "label": "Low Tier (Built-in Lightweight)",
+  "description": "Lightweight baked visuals with 256-512px decoded textures, low-poly LODs, and crisp realistic on-demand audio (8-12 voices).",
+  "maxTexSize": 512,
+  "modelLod": "low",
+  "audio": {
+    "mode": "on_demand",
+    "sampleRateTarget": 22050,
+    "channels": "mono",
+    "maxVoices": 12,
+    "realisticSfx": true,
+    "preloadAmbience": false
+  },
+  "estimatedDownloadBytes": 0,
+  "estimatedDownloadMB": 0,
+  "optionalFiles": [],
+  "coreSfx": [
+    "./assets/audio/sfx_rifle.wav",
+    "./assets/audio/sfx_arenful.wav",
+    "./assets/audio/sfx_sniper.wav",
+    "./assets/audio/sfx_shotgun.wav",
+    "./assets/audio/sfx_smg.wav",
+    "./assets/audio/sfx_pistol.wav",
+    "./assets/audio/sfx_thunder.wav",
+    "./assets/audio/sfx_mg.wav",
+    "./assets/audio/sfx_melee_light.wav",
+    "./assets/audio/sfx_melee_heavy.wav",
+    "./assets/audio/sfx_glass.wav",
+    "./assets/audio/sfx_reload.wav",
+    "./assets/audio/sfx_kill.wav",
+    "./assets/audio/sfx_headshot.wav",
+    "./assets/audio/sfx_footstep_stone.wav",
+    "./assets/audio/sfx_footstep_metal.wav"
+  ]
+}

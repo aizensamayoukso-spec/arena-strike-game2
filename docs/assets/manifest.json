@@ -169,5 +169,12 @@
     "./assets/audio/sfx_footstep_metal.wav": 46124
   },
   "totalMB": 189.29,
-  "maxFileMB": 7.25
+  "maxFileMB": 7.25,
+  "tiers": {
+    "low": "./assets/tiers/low/manifest.json",
+    "medium": "./assets/tiers/medium/manifest.json",
+    "high": "./assets/tiers/high/manifest.json",
+    "ultra": "./assets/tiers/ultra/manifest.json"
+  },
+  "version": "1.20.0"
 }

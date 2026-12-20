@@ -181,61 +181,126 @@ const RECOIL_PATTERNS = {
 
 // Graphics presets & supported FPS options (0 = Unlimited)
 const GRAPHICS_PRESETS = {
-  low: {
-    id: 'low',
-    renderScale: 0.70,
-    minLongEdge: 960,
-    maxLongEdge: 1280,
+  very_very_low: {
+    id: 'very_very_low',
+    renderScale: 0.42,
+    minLongEdge: 480,
+    maxLongEdge: 640,
+    maxTexSize: 256,
     textureQuality: 'low',
     shadows: 'off',
     antialias: false,
+    flatShading: true,
+    viewDistance: 85,
+    particles: 'off',
+    effects: 'low',
+    weaponModelQuality: 'low',
+    aiStagger: 3,
+    maxVoices: 8
+  },
+  very_low: {
+    id: 'very_low',
+    renderScale: 0.55,
+    minLongEdge: 640,
+    maxLongEdge: 854,
+    maxTexSize: 512,
+    textureQuality: 'low',
+    shadows: 'blob',
+    antialias: false,
+    flatShading: true,
+    viewDistance: 105,
+    particles: 'low',
+    effects: 'low',
+    weaponModelQuality: 'low',
+    aiStagger: 2,
+    maxVoices: 10
+  },
+  low: {
+    id: 'low',
+    renderScale: 0.68,
+    minLongEdge: 640,
+    maxLongEdge: 1120,
+    maxTexSize: 512,
+    textureQuality: 'low',
+    shadows: 'blob',
+    antialias: false,
+    flatShading: false,
     viewDistance: 120,
     particles: 'low',
     effects: 'low',
-    weaponModelQuality: 'low'
+    weaponModelQuality: 'low',
+    aiStagger: 2,
+    maxVoices: 12
   },
   medium: {
     id: 'medium',
-    renderScale: 0.90,
-    minLongEdge: 1500,
-    maxLongEdge: 1920,
+    renderScale: 0.88,
+    minLongEdge: 960,
+    maxLongEdge: 1600,
+    maxTexSize: 1024,
     textureQuality: 'medium',
     shadows: 'blob',
     antialias: true,
+    flatShading: false,
     viewDistance: 170,
     particles: 'medium',
     effects: 'medium',
-    weaponModelQuality: 'medium'
+    weaponModelQuality: 'medium',
+    aiStagger: 1,
+    maxVoices: 16
   },
   high: {
     id: 'high',
     renderScale: 1.00,
-    minLongEdge: 1500,
-    maxLongEdge: 2560,
+    minLongEdge: 1280,
+    maxLongEdge: 2240,
+    maxTexSize: 2048,
     textureQuality: 'high',
     shadows: 'blob',
     antialias: true,
+    flatShading: false,
     viewDistance: 220,
     particles: 'high',
     effects: 'high',
-    weaponModelQuality: 'high'
+    weaponModelQuality: 'high',
+    aiStagger: 1,
+    maxVoices: 20
   },
   ultra: {
     id: 'ultra',
-    renderScale: 1.35,
-    minLongEdge: 1920,
+    renderScale: 1.25,
+    minLongEdge: 1600,
     maxLongEdge: 2560,
+    maxTexSize: 2048,
     textureQuality: 'ultra',
     shadows: 'soft',
     antialias: true,
+    flatShading: false,
     viewDistance: 260,
     particles: 'high',
     effects: 'high',
-    weaponModelQuality: 'high'
+    weaponModelQuality: 'high',
+    aiStagger: 1,
+    maxVoices: 24
   }
 };
 
-const FPS_CAPS = [30, 60, 90, 120, 0]; // 0 = Unlimited
+const GRAPHICS_PRESET_ORDER = ['very_very_low', 'very_low', 'low', 'medium', 'high', 'ultra', 'custom'];
+
+const RESOLUTION_OPTIONS = [
+  { id: 'auto', label: 'Auto (Preset)', longEdge: 0 },
+  { id: '360p', label: '360p (640×360)', longEdge: 640 },
+  { id: '480p', label: '480p (854×480)', longEdge: 854 },
+  { id: '540p', label: '540p (960×540)', longEdge: 960 },
+  { id: '720p', label: '720p (1280×720)', longEdge: 1280 },
+  { id: '900p', label: '900p (1600×900)', longEdge: 1600 },
+  { id: '1080p', label: '1080p (1920×1080)', longEdge: 1920 },
+  { id: '1440p', label: '2K (2560×1440)', longEdge: 2560 },
+  { id: '2160p', label: '4K (3840×2160)', longEdge: 3840 },
+  { id: 'native', label: 'Native (Display)', longEdge: -1 }
+];
+
+const FPS_CAPS = [30, 45, 60, 90, 120, 0]; // 0 = Unlimited
 let detectedDisplayMaxHz = 60;
 let deviceDetectionInfo = null;
 let deviceBenchmarkRunning = false;
@@ -337,6 +402,169 @@ function runSilentBenchmark(durationMs = 3000) {
   });
 }
 
+function getDeviceMemoryBudgets() {
+  const mem = Number(navigator.deviceMemory) || 0;
+  const isDesktop = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: fine)').matches && Math.max(window.screen?.width || 0, window.innerWidth || 0) >= 1024;
+  if (mem > 0 && mem <= 2) return { jsBudgetMB: 210, texBudgetMB: 110, maxCachedTextures: 10, tier: 'tiny' };
+  if (mem > 0 && mem <= 3) return { jsBudgetMB: 260, texBudgetMB: 145, maxCachedTextures: 14, tier: 'low' };
+  if (mem > 0 && mem <= 4 && !isDesktop) return { jsBudgetMB: 420, texBudgetMB: 220, maxCachedTextures: 24, tier: 'mid' };
+  if (mem >= 8 || (isDesktop && mem >= 6)) return { jsBudgetMB: 1200, texBudgetMB: 560, maxCachedTextures: 64, tier: 'high' };
+  return { jsBudgetMB: 720, texBudgetMB: 360, maxCachedTextures: 40, tier: 'high' };
+}
+
+function showTransientToast(msg, durationMs = 4200) {
+  try {
+    let el = document.getElementById('as-mem-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'as-mem-toast';
+      el.className = 'as-mem-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(() => { el.style.display = 'none'; }, durationMs);
+  } catch (_) {}
+}
+
+function runTenSecondBenchmark(onProgress, abortSignal) {
+  // ~10s stepped benchmark testing GPU fill/shader load + CPU math to pick the highest stable preset.
+  const stages = [
+    { preset: 'very_very_low', label: 'Very Very Low', width: 384, height: 216, quads: 16, trigOps: 1500, targetFps: 30 },
+    { preset: 'very_low', label: 'Very Low', width: 512, height: 288, quads: 28, trigOps: 3000, targetFps: 30 },
+    { preset: 'low', label: 'Low', width: 640, height: 360, quads: 42, trigOps: 4500, targetFps: 30 },
+    { preset: 'medium', label: 'Medium', width: 960, height: 540, quads: 72, trigOps: 8000, targetFps: 45 },
+    { preset: 'high', label: 'High', width: 1280, height: 720, quads: 120, trigOps: 13000, targetFps: 50 },
+    { preset: 'ultra', label: 'Ultra', width: 1600, height: 900, quads: 190, trigOps: 20000, targetFps: 55 }
+  ];
+  const stageMs = 1600;
+  const totalMs = stages.length * stageMs;
+  return new Promise((resolve) => {
+    const start = performance.now();
+    let stageIdx = 0;
+    let stageStart = start;
+    let last = start;
+    let stageTimes = [];
+    const results = [];
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 360;
+    let gl = null;
+    let ctx = null;
+    let glProg = null;
+    let glBuf = null;
+    try {
+      gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: false }) ||
+           canvas.getContext('webgl', { antialias: false, preserveDrawingBuffer: false });
+      if (gl) {
+        const vs = gl.createShader(gl.VERTEX_SHADER);
+        gl.shaderSource(vs, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}');
+        gl.compileShader(vs);
+        const fs = gl.createShader(gl.FRAGMENT_SHADER);
+        gl.shaderSource(fs, 'precision mediump float;uniform float t;void main(){vec2 uv=gl_FragCoord.xy/1000.0;float v=sin(uv.x*14.0+t)*cos(uv.y*12.0-t);gl_FragColor=vec4(0.2+0.4*v,0.4+0.3*v,0.65,1.0);}');
+        gl.compileShader(fs);
+        glProg = gl.createProgram();
+        gl.attachShader(glProg, vs); gl.attachShader(glProg, fs);
+        gl.linkProgram(glProg);
+        gl.useProgram(glProg);
+        glBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, glBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(glProg, 'p');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      }
+    } catch (_) { gl = null; }
+    if (!gl) {
+      try { ctx = canvas.getContext('2d'); } catch (_) {}
+    }
+
+    const cleanup = () => {
+      try {
+        if (gl) {
+          const ext = gl.getExtension('WEBGL_lose_context');
+          if (ext) ext.loseContext();
+        }
+      } catch (_) {}
+    };
+
+    const tick = (now) => {
+      if (abortSignal && abortSignal.aborted) {
+        cleanup();
+        resolve({ aborted: true, results });
+        return;
+      }
+      const st = stages[stageIdx];
+      if (canvas.width !== st.width || canvas.height !== st.height) {
+        canvas.width = st.width;
+        canvas.height = st.height;
+        if (gl) gl.viewport(0, 0, st.width, st.height);
+      }
+      const frameMs = now - last;
+      last = now;
+      if (stageTimes.length > 0 || (now - stageStart) > 80) stageTimes.push(frameMs);
+
+      let acc = 0;
+      for (let i = 0; i < st.trigOps; i++) {
+        acc += Math.sin(i * 0.017 + now * 0.002) * Math.cos(i * 0.013);
+      }
+      if (gl && glProg) {
+        const uT = gl.getUniformLocation(glProg, 't');
+        gl.uniform1f(uT, (now * 0.001) + (acc % 3.14));
+        const passes = Math.max(1, Math.min(8, Math.round(st.quads / 24)));
+        for (let q = 0; q < passes; q++) {
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+      } else if (ctx) {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, st.width, st.height);
+        for (let q = 0; q < Math.min(80, st.quads); q++) {
+          ctx.fillStyle = q % 2 ? 'rgba(56,189,248,0.22)' : 'rgba(245,158,11,0.18)';
+          ctx.fillRect((q * 19 + Math.floor(Math.abs(acc))) % Math.max(1, st.width - 40), (q * 13) % Math.max(1, st.height - 40), 48, 36);
+        }
+      }
+
+      const elapsed = now - start;
+      const stageElapsed = now - stageStart;
+      const liveFps = frameMs > 0 ? Math.min(240, Math.round(1000 / Math.max(4, frameMs))) : 60;
+      if (onProgress) {
+        onProgress({
+          pct: Math.min(100, Math.round((elapsed / totalMs) * 100)),
+          stageLabel: st.label,
+          stageIndex: stageIdx + 1,
+          totalStages: stages.length,
+          liveFps,
+          elapsedSec: Math.min(10, (elapsed / 1000)).toFixed(1)
+        });
+      }
+
+      if (stageElapsed >= stageMs) {
+        const clean = stageTimes.slice(1).filter((v) => v > 1 && v < 250);
+        const avgMs = clean.length ? clean.reduce((a, b) => a + b, 0) / clean.length : 16.7;
+        const fps = Number((1000 / Math.max(4, avgMs)).toFixed(1));
+        results.push({ preset: st.preset, label: st.label, avgMs: Number(avgMs.toFixed(1)), fps, targetFps: st.targetFps });
+        stageIdx++;
+        stageStart = now;
+        stageTimes = [];
+        if (stageIdx >= stages.length) {
+          cleanup();
+          // Pick highest preset holding its target FPS (with 8% margin)
+          let picked = results[0];
+          for (let i = 0; i < results.length; i++) {
+            if (results[i].fps >= results[i].targetFps * 0.92) picked = results[i];
+          }
+          resolve({ aborted: false, results, picked, avgMs: picked.avgMs, fps: picked.fps });
+          return;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
 async function detectDeviceAndRecommend(withBenchmark = true) {
   if (deviceBenchmarkRunning && deviceDetectionInfo) return deviceDetectionInfo;
   deviceBenchmarkRunning = true;
@@ -354,11 +582,16 @@ async function detectDeviceAndRecommend(withBenchmark = true) {
     const dpr = Math.max(1, Number(window.devicePixelRatio) || 1);
     const screenW = Math.round((window.screen?.width || window.innerWidth || 1280) * dpr);
     const screenH = Math.round((window.screen?.height || window.innerHeight || 720) * dpr);
+    const isDesktop = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: fine)').matches && Math.max(window.screen?.width || 0, window.innerWidth || 0) >= 1024;
     const hz = await detectMaxRefreshRate();
-    const bench = withBenchmark ? await runSilentBenchmark(3000) : { avgMs: 16.7, p95Ms: 16.7, frames: 60, score: 80 };
+    const bench = withBenchmark ? await runSilentBenchmark(2600) : { avgMs: 16.7, p95Ms: 16.7, frames: 60, score: 80 };
 
-    // Hardware + GPU + benchmark heuristic
+    // Hardware + GPU + benchmark heuristic (Go-edition, PowerVR GE8320, and desktop 2K/4K aware)
     const glLow = gpu.toLowerCase();
+    const isVeryWeakGpu = /powervr\s*(rogue\s*)?ge8|ge8320|ge8100|mali-400|mali-450|mali-t|mali-g31|adreno\s*(\(tm\)\s*)?(3|4|50[0-9])|swiftshader|llvmpipe/i.test(glLow);
+    const isGoEdition = !isDesktop && ((mem > 0 && mem <= 2) || (isVeryWeakGpu && mem <= 3) || /android\s+.*go|sm-a0|infinix\s*smart\s*8/i.test(navigator.userAgent || ''));
+    const longPx = Math.max(screenW, screenH);
+    const shortPx = Math.min(screenW, screenH);
     let score = 0;
     if (cores >= 8) score += 28;
     else if (cores >= 6) score += 20;
@@ -368,28 +601,43 @@ async function detectDeviceAndRecommend(withBenchmark = true) {
     if (mem >= 8) score += 28;
     else if (mem >= 6) score += 20;
     else if (mem >= 4) score += 14;
-    else score += 4;
+    else if (mem >= 3) score += 7;
+    else score += 2;
 
     if (/rtx|gtx 16|gtx 10[78]|radeon rx|apple m[1-9]|apple gpu|adreno \(tm\) 7|adreno 7|immortalis|mali-g7[789]|mali-g71|mali-g72|xclipse/i.test(glLow)) score += 32;
     else if (/adreno \(tm\) 6|adreno 6|mali-g7|mali-g6|iris|intel arc|radeon|gtx|mx[345]/i.test(glLow)) score += 20;
-    else if (/swiftshader|llvmpipe|adreno \(tm\) 5|adreno 5|mali-g5|mali-t|powervr/i.test(glLow)) score += 6;
-    else score += 14;
+    else if (isVeryWeakGpu) score += 3;
+    else if (/adreno \(tm\) 5|adreno 5|mali-g5|powervr/i.test(glLow)) score += 6;
+    else score += (isDesktop ? 18 : 12);
 
     if (bench.avgMs <= 11.5) score += 18;
     else if (bench.avgMs <= 18.5) score += 12;
     else if (bench.avgMs <= 26) score += 6;
+    else if (bench.avgMs <= 36) score += 2;
+
+    if (isGoEdition || (isVeryWeakGpu && shortPx >= 700 && longPx >= 1500)) score = Math.min(score, 26);
 
     let preset = 'medium';
-    if (score >= 82) preset = 'ultra';
+    if (isGoEdition && (isVeryWeakGpu || bench.avgMs > 24)) preset = 'very_very_low';
+    else if (isGoEdition || score < 28) preset = 'very_low';
+    else if (score >= 82) preset = 'ultra';
     else if (score >= 60) preset = 'high';
-    else if (score >= 38) preset = 'medium';
+    else if (score >= 42) preset = 'medium';
     else preset = 'low';
 
-    const recommendedFps = hz >= 120 && preset !== 'low' ? 120
-      : hz >= 90 && preset !== 'low' ? 90
-      : preset === 'low' ? 30
+    const isWeakPreset = preset === 'very_very_low' || preset === 'very_low' || preset === 'low';
+    const recommendedFps = hz >= 120 && !isWeakPreset ? 120
+      : hz >= 90 && !isWeakPreset ? 90
+      : isWeakPreset ? 30
       : 60;
 
+    let recommendedResPreset = 'auto';
+    if (preset === 'very_very_low') recommendedResPreset = '360p';
+    else if (preset === 'very_low') recommendedResPreset = '480p';
+    else if (preset === 'ultra' && longPx >= 3200 && isDesktop) recommendedResPreset = '2160p';
+    else if ((preset === 'ultra' || preset === 'high') && longPx >= 2400 && isDesktop) recommendedResPreset = '1440p';
+
+    const budget = getDeviceMemoryBudgets();
     const shortGpu = gpu
       .replace(/ANGLE\s*\([^,]*,\s*/i, '')
       .replace(/\s*Direct3D.*$/i, '')
@@ -405,6 +653,7 @@ async function detectDeviceAndRecommend(withBenchmark = true) {
     if (navigator.deviceMemory) parts.push(`${mem} GB`);
     parts.push(`${Math.max(screenW, screenH)}×${Math.min(screenW, screenH)}`);
     parts.push(`${hz} Hz`);
+    if (isDesktop) parts.push('PC');
 
     deviceDetectionInfo = {
       label: parts.join(' · '),
@@ -412,13 +661,16 @@ async function detectDeviceAndRecommend(withBenchmark = true) {
       gpu: shortGpu || gpu,
       cores,
       mem,
+      isDesktop,
       screenW,
       screenH,
       hz,
       bench,
       score,
       preset,
-      recommendedFps
+      recommendedFps,
+      recommendedResPreset,
+      memoryBudgetMB: budget.jsBudgetMB
     };
     return deviceDetectionInfo;
   } finally {
@@ -604,8 +856,64 @@ const WEAPONS = {
     spread: { still: 0, walk: 0, run: 0, air: 0 },
     falloff: { start: 2.5, end: 2.8, minMult: 0 },
     silhouette: 'knife'
+  },
+  spike: {
+    id: 'spike', name: 'Spike', category: 'utility', slot: 4, modeOnly: true,
+    price: 0, fireMode: 'utility', magSize: 0, reserve: 0,
+    damage: { head: 0, body: 0, leg: 0 },
+    fireInterval: 0.5, reloadTime: 0, equipTime: 0.25, moveSpeedMult: 1.0,
+    penetration: 0, scopeZooms: [1.0], killBonus: 0,
+    spread: { still: 0, walk: 0, run: 0, air: 0 },
+    falloff: { start: 1, end: 1, minMult: 0 },
+    silhouette: 'knife'
   }
 };
+
+const SPIKE_CONFIG = {
+  BUY_TIME: 25,
+  ROUND_TIME: 100,
+  FUSE_TIME: 45,
+  PLANT_TIME: 4.0,
+  DEFUSE_TIME: 7.0,
+  HALF_DEFUSE_TIME: 3.5,
+  PLANT_RADIUS: 4.2,
+  DEFUSE_RADIUS: 2.8,
+  PICKUP_RADIUS: 2.3,
+  PLANT_BONUS_CREDITS: 300
+};
+
+function actorLoadoutValue(actor) {
+  if (!actor) return 0;
+  let val = 0;
+  if (actor.primaryId && WEAPONS[actor.primaryId]) val += WEAPONS[actor.primaryId].price || 0;
+  if (actor.sidearmId && actor.sidearmId !== 'pop' && WEAPONS[actor.sidearmId]) val += WEAPONS[actor.sidearmId].price || 0;
+  if (actor.armorId === 'heavy') val += 1000;
+  else if (actor.armorId === 'light') val += 400;
+  else if ((actor.armor || 0) >= 40) val += 1000;
+  else if ((actor.armor || 0) >= 20) val += 400;
+  return val;
+}
+
+function makeSpikeMapPreviewDataUri(title, sitesText, accentHex, wallHex, groundHex, isNight = false) {
+  const skyTop = isNight ? '#070b18' : '#1e3a5f';
+  const skyBot = isNight ? '#1e293b' : groundHex;
+  const labelCol = isNight ? '#f8fafc' : '#fefce8';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="100%" stop-color="${skyBot}"/></linearGradient></defs>
+    <rect width="640" height="360" fill="url(#g)"/>
+    <rect x="48" y="64" width="544" height="232" rx="14" fill="${groundHex}" fill-opacity="0.72" stroke="${accentHex}" stroke-width="3"/>
+    <rect x="130" y="96" width="90" height="168" fill="${wallHex}" opacity="0.82"/>
+    <rect x="275" y="132" width="90" height="96" fill="${wallHex}" opacity="0.78"/>
+    <rect x="420" y="96" width="90" height="168" fill="${wallHex}" opacity="0.82"/>
+    <rect x="220" y="168" width="200" height="24" fill="${accentHex}" opacity="0.35"/>
+    <circle cx="96" cy="180" r="24" fill="${accentHex}" fill-opacity="0.28" stroke="${accentHex}" stroke-width="3"/>
+    <text x="96" y="187" font-family="sans-serif" font-size="22" font-weight="900" fill="${labelCol}" text-anchor="middle">A</text>
+    ${sitesText.includes('B') ? `<circle cx="320" cy="84" r="22" fill="${accentHex}" fill-opacity="0.28" stroke="${accentHex}" stroke-width="3"/><text x="320" y="91" font-family="sans-serif" font-size="20" font-weight="900" fill="${labelCol}" text-anchor="middle">B</text>` : ''}
+    ${sitesText.includes('C') ? `<circle cx="544" cy="180" r="24" fill="${accentHex}" fill-opacity="0.28" stroke="${accentHex}" stroke-width="3"/><text x="544" y="187" font-family="sans-serif" font-size="22" font-weight="900" fill="${labelCol}" text-anchor="middle">C</text>` : `<circle cx="544" cy="180" r="24" fill="${accentHex}" fill-opacity="0.28" stroke="${accentHex}" stroke-width="3"/><text x="544" y="187" font-family="sans-serif" font-size="22" font-weight="900" fill="${labelCol}" text-anchor="middle">B</text>`}
+    <text x="320" y="330" font-family="sans-serif" font-size="24" font-weight="900" letter-spacing="4" fill="${labelCol}" text-anchor="middle">${title} • ${sitesText}</text>
+  </svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
 
 function getShopWeapons() {
   return Object.values(WEAPONS).filter((w) => !w.modeOnly && w.slot !== 3);
@@ -690,6 +998,33 @@ const MAPS = {
     skyType: 'cloud_city', heroCam: [-24, 15, 25], heroLook: [0, 2.2, 0],
     day: { sky: '#38bdf8', zenith: '#0284c7', mid: '#38bdf8', horizon: '#bae6fd', sun: '#fefce8', cloud: '#ffffff', ground: '#e2e8f0', wall: '#475569', thin: '#16a34a', accent: '#f59e0b', wood: '#0284c7', glass: '#67e8f9', frosted: '#94a3b8', hemiSky: '#e0f2fe', hemiGnd: '#38bdf8', sunCol: '#fefce8', sunInt: 1.12, sunPos: [18, 34, -12], fillCol: '#4ade80', fillInt: 0.28 },
     night: { sky: '#050b18', zenith: '#020617', mid: '#0f172a', horizon: '#0284c7', sun: '#e0f2fe', cloud: '#1e3a5f', ground: '#0f172a', wall: '#334155', thin: '#15803d', accent: '#fbbf24', wood: '#0369a1', glass: '#22d3ee', frosted: '#475569', hemiSky: '#38bdf8', hemiGnd: '#0f172a', sunCol: '#e0f2fe', sunInt: 0.72, sunPos: [-16, 26, 18], fillCol: '#22c55e', fillInt: 0.24 }
+  },
+  citadel_tri: {
+    id: 'citadel_tri', nameKey: 'map_citadel_tri', style: 'spike_tri', size: { x: 84, z: 66 },
+    isSpikeMap: true, sitesCount: 3,
+    preview: makeSpikeMapPreviewDataUri('CITADEL', 'A / B / C', '#f59e0b', '#c2a67d', '#dfd0b8', false),
+    previewNight: makeSpikeMapPreviewDataUri('CITADEL', 'A / B / C', '#fbbf24', '#475569', '#1e293b', true),
+    skyType: 'desert_sun', heroCam: [-34, 22, 34], heroLook: [0, 2.0, 0],
+    day: { sky: '#5ca9f5', zenith: '#1d4ed8', mid: '#60a5fa', horizon: '#fed7aa', sun: '#fff7ed', cloud: '#ffffff', ground: '#d8c2a0', wall: '#cbb08a', thin: '#0f766e', accent: '#f59e0b', wood: '#9a5b1e', glass: '#38bdf8', frosted: '#94a3b8', hemiSky: '#fff7ed', hemiGnd: '#8c6d4f', sunCol: '#fff3d1', sunInt: 1.08, sunPos: [26, 36, 18], fillCol: '#93c5fd', fillInt: 0.34 },
+    night: { sky: '#0a1224', zenith: '#020617', mid: '#172554', horizon: '#451a03', sun: '#fde68a', cloud: '#334155', ground: '#26303e', wall: '#475569', thin: '#0e7490', accent: '#fbbf24', wood: '#78350f', glass: '#0284c7', frosted: '#475569', hemiSky: '#60a5fa', hemiGnd: '#1e293b', sunCol: '#fde68a', sunInt: 0.68, sunPos: [-24, 28, -16], fillCol: '#f59e0b', fillInt: 0.28 }
+  },
+  foundry_ab: {
+    id: 'foundry_ab', nameKey: 'map_foundry_ab', style: 'spike_ab', size: { x: 78, z: 60 },
+    isSpikeMap: true, sitesCount: 2,
+    preview: makeSpikeMapPreviewDataUri('FOUNDRY', 'A / B', '#fb923c', '#52525b', '#94a3b8', false),
+    previewNight: makeSpikeMapPreviewDataUri('FOUNDRY', 'A / B', '#f97316', '#334155', '#18181b', true),
+    skyType: 'volcanic_dusk', heroCam: [-32, 20, 31], heroLook: [0, 1.8, 0],
+    day: { sky: '#93c5fd', zenith: '#334155', mid: '#64748b', horizon: '#fed7aa', sun: '#ffedd5', cloud: '#cbd5e1', ground: '#b8bec7', wall: '#4b5563', thin: '#1d4ed8', accent: '#ea580c', wood: '#92400e', glass: '#38bdf8', frosted: '#64748b', hemiSky: '#ffedd5', hemiGnd: '#475569', sunCol: '#fdba74', sunInt: 1.04, sunPos: [28, 28, -16], fillCol: '#60a5fa', fillInt: 0.34 },
+    night: { sky: '#090d16', zenith: '#020617', mid: '#1e293b', horizon: '#7c2d12', sun: '#fb923c', cloud: '#1f2937', ground: '#1f2937', wall: '#374151', thin: '#1e40af', accent: '#f97316', wood: '#78350f', glass: '#0ea5e9', frosted: '#475569', hemiSky: '#fb923c', hemiGnd: '#111827', sunCol: '#fb923c', sunInt: 0.7, sunPos: [-26, 24, 14], fillCol: '#3b82f6', fillInt: 0.28 }
+  },
+  harbor_ab: {
+    id: 'harbor_ab', nameKey: 'map_harbor_ab', style: 'spike_ab', size: { x: 78, z: 60 },
+    isSpikeMap: true, sitesCount: 2,
+    preview: makeSpikeMapPreviewDataUri('HARBOR', 'A / B', '#0ea5e9', '#0f766e', '#cbd5e1', false),
+    previewNight: makeSpikeMapPreviewDataUri('HARBOR', 'A / B', '#38bdf8', '#115e59', '#0f172a', true),
+    skyType: 'coastal_clouds', heroCam: [-31, 20, -31], heroLook: [0, 1.8, 0],
+    day: { sky: '#38bdf8', zenith: '#0369a1', mid: '#38bdf8', horizon: '#e0f2fe', sun: '#fefce8', cloud: '#f8fafc', ground: '#cbd5e1', wall: '#475569', thin: '#0f766e', accent: '#0ea5e9', wood: '#b45309', glass: '#7dd3fc', frosted: '#94a3b8', hemiSky: '#e0f2fe', hemiGnd: '#334155', sunCol: '#fffbeb', sunInt: 1.08, sunPos: [-24, 34, 16], fillCol: '#38bdf8', fillInt: 0.34 },
+    night: { sky: '#050b18', zenith: '#020617', mid: '#0c2747', horizon: '#0f766e', sun: '#bae6fd', cloud: '#1e3a5f', ground: '#152236', wall: '#334155', thin: '#115e59', accent: '#38bdf8', wood: '#78350f', glass: '#22d3ee', frosted: '#475569', hemiSky: '#38bdf8', hemiGnd: '#0f172a', sunCol: '#bae6fd', sunInt: 0.72, sunPos: [20, 28, -14], fillCol: '#14b8a6', fillInt: 0.28 }
   }
 };
 
@@ -701,6 +1036,135 @@ function getMapList() {
 // Original Arena Strike rank tiers, fair Stone/Pro/Private rating math, and SVG badge helper.
 
 const PRIVATE_DAILY_CAP = 5;
+
+const GAME_MODES = {
+  arena_strike: {
+    id: 'arena_strike',
+    name: 'ARENA STRIKE',
+    shortDesc: 'Tactical 5v5 • Big maps • Spike & economy • Abilities ON',
+    teamBased: true,
+    abilities: true,
+    economy: true,
+    roundBased: true,
+    respawn: false,
+    rankedAllowed: true,
+    winTarget: 13,
+    maxRounds: 24,
+    shortWinTarget: 7,
+    shortMaxRounds: 12,
+    buyTime: 25,
+    roundTime: 100
+  },
+  arena: {
+    id: 'arena',
+    name: 'ARENA',
+    shortDesc: 'Small maps • Stairs & ledges • Abilities ON • Short rounds',
+    teamBased: true,
+    abilities: true,
+    economy: true,
+    roundBased: true,
+    respawn: false,
+    rankedAllowed: true,
+    winTarget: 5,
+    maxRounds: 8,
+    shortWinTarget: 4,
+    shortMaxRounds: 6,
+    buyTime: 15,
+    roundTime: 60
+  },
+  skirmish: {
+    id: 'skirmish',
+    name: 'SKIRMISH',
+    shortDesc: 'Team vs Team • NO abilities • Quick gunfight rounds',
+    teamBased: true,
+    abilities: false,
+    economy: true,
+    roundBased: true,
+    respawn: false,
+    rankedAllowed: true,
+    winTarget: 5,
+    maxRounds: 8,
+    shortWinTarget: 4,
+    shortMaxRounds: 6,
+    buyTime: 12,
+    roundTime: 55
+  },
+  deathmatch: {
+    id: 'deathmatch',
+    name: 'DEATHMATCH',
+    shortDesc: 'Free-for-all • NO abilities • Respawn • 25 kills / 5m',
+    teamBased: false,
+    abilities: false,
+    economy: false,
+    roundBased: false,
+    respawn: true,
+    rankedAllowed: false,
+    killLimit: 25,
+    matchTime: 300
+  }
+};
+const GAME_MODE_ORDER = ['arena_strike', 'arena', 'skirmish', 'deathmatch'];
+
+function getGameModeDef(modeId) {
+  if (modeId === 'sniper_shooter') return GAME_MODES.deathmatch;
+  return GAME_MODES[modeId] || GAME_MODES.arena_strike;
+}
+function isTeamMode(modeId) {
+  if (modeId === 'sniper_shooter') return false;
+  return getGameModeDef(modeId).teamBased;
+}
+function isDeathmatchMode(modeId) {
+  return modeId === 'deathmatch' || modeId === 'sniper_shooter';
+}
+function areAbilitiesEnabled(modeId) {
+  return Boolean(getGameModeDef(modeId).abilities && !isDeathmatchMode(modeId));
+}
+function getModeRankKey(modeId) {
+  if (modeId === 'sniper_shooter') return 'sniper';
+  return GAME_MODES[modeId] ? modeId : 'arena_strike';
+}
+
+const ABANDON_PENALTY_STEPS_SEC = [300, 1800, 7200, 86400, 604800]; // 5m, 30m, 2h, 24h, 7d
+
+function getAbandonPenaltyState(saveObj) {
+  const s = saveObj || (typeof loadSave === 'function' ? loadSave() : null);
+  const p = (s && s.penalties) || {};
+  const until = Number(p.queueBanUntil) || 0;
+  const remainingSec = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+  return {
+    blocked: remainingSec > 0,
+    remainingSec,
+    untilMs: until,
+    level: Number(p.abandonCount) || 0
+  };
+}
+
+function formatPenaltyDuration(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  if (s >= 86400) return `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h`;
+  if (s >= 3600) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+  if (s >= 60) return `${Math.floor(s / 60)}m ${s % 60}s`;
+  return `${s}s`;
+}
+
+function recordMatchAbandon() {
+  let out = { level: 1, durationSec: ABANDON_PENALTY_STEPS_SEC[0] };
+  updateSave((s) => {
+    if (!s.penalties) s.penalties = { abandonCount: 0, queueBanUntil: 0, lastAbandonAt: 0 };
+    const now = Date.now();
+    // Soft decay if player behaved well for 7+ days
+    if (s.penalties.lastAbandonAt && now - s.penalties.lastAbandonAt > 7 * 86400 * 1000) {
+      s.penalties.abandonCount = Math.max(0, (s.penalties.abandonCount || 0) - 1);
+    }
+    const nextLvl = (s.penalties.abandonCount || 0) + 1;
+    const dur = ABANDON_PENALTY_STEPS_SEC[Math.min(ABANDON_PENALTY_STEPS_SEC.length - 1, nextLvl - 1)];
+    s.penalties.abandonCount = nextLvl;
+    s.penalties.queueBanUntil = now + dur * 1000;
+    s.penalties.lastAbandonAt = now;
+    out = { level: nextLvl, durationSec: dur };
+  });
+  return out;
+}
 
 const RANK_TIERS = [
   { id: 'stone',    nameKey: 'rank_stone',    color: '#78716c', divisions: 3, minRating: 0 },
@@ -942,7 +1406,7 @@ const STRINGS = {
     tut_3_t: 'Bhop Movement & Manual Reload',
     tut_3_d: 'Fluid bunnyhop jumps across Yard crates & glass. Tap RELOAD behind cover.',
     menu_play: 'PLAY',
-    menu_character: 'CHARACTER',
+    menu_character: 'AGENT ZEY',
     menu_weapons: 'WEAPONS',
     menu_settings: 'SETTINGS',
     menu_stats: 'STATS',
@@ -1076,7 +1540,7 @@ const STRINGS = {
     privacy_link: 'Privacy Info: Saves stay cached on your device for offline play. Optional accounts sync your profile to Firebase; online matches share only your look, skin, and inputs via WebRTC.',
     // Graphics, HD Pack & Pause
     settings_graphics: 'Graphics Preset',
-    gfx_low: 'Low', gfx_medium: 'Medium', gfx_high: 'High', gfx_ultra: 'Ultra', gfx_custom: 'Custom',
+    gfx_very_very_low: 'Very Very Low', gfx_very_low: 'Very Low', gfx_low: 'Low', gfx_medium: 'Medium', gfx_high: 'High', gfx_ultra: 'Ultra', gfx_custom: 'Custom',
     settings_fps_cap: 'FPS Limit',
     fps_unlimited: 'Unlimited',
     fps_unsupported: 'Higher than screen refresh rate',
@@ -1108,6 +1572,15 @@ const STRINGS = {
     map_neon_vault: 'Neon Vault',
     map_bunker_split: 'Split Bunker',
     map_sky_bridge: 'Sky Bridge',
+    map_citadel_tri: 'Citadel (A/B/C)',
+    map_foundry_ab: 'Foundry (A/B)',
+    map_harbor_ab: 'Harbor (A/B)',
+    banner_team_ace: 'TEAM ACE',
+    banner_clutch: 'CLUTCH',
+    banner_thrifty: 'THRIFTY',
+    banner_spike_planted: 'SPIKE PLANTED',
+    banner_spike_defused: 'SPIKE DEFUSED',
+    banner_spike_exploded: 'SPIKE DETONATED',
     settings_region: 'Region',
     reg_auto: 'Auto (Fastest)',
     reg_me: 'Middle East / Egypt',
@@ -1121,6 +1594,12 @@ const STRINGS = {
     ruleset_label: 'Ruleset',
     ruleset_normal: 'Normal (1.0x)',
     ruleset_pro: 'Pro (1.3x)',
+    accuracy_label: 'Accuracy Mode',
+    accuracy_normal: 'NORMAL',
+    accuracy_easy: 'EASY',
+    accuracy_normal_desc: 'Tactical: moving & jumping inaccurate, counter-strafe recovers fast, crouch bonus.',
+    accuracy_easy_desc: 'Forgiving: low move/jump error, reduced recoil, mild touch aim assist.',
+    quick_pro_mode: 'Quick Pro Mode (1.3x)',
     private_rated: 'Private Match (0.5x Rank)',
     private_cap_reached: 'Daily cap reached (5/5 private ranked matches today)'
   },
@@ -1146,7 +1625,7 @@ const STRINGS = {
     tut_3_t: 'حركة Bhop والتلقيم اليدوي',
     tut_3_d: 'اقفز بسلاسة بين الصناديق والزجاج. أعد التلقيم يدويًا خلف الساتر.',
     menu_play: 'العب',
-    menu_character: 'الشخصية',
+    menu_character: 'العميل زِي',
     menu_weapons: 'الأسلحة',
     menu_settings: 'الإعدادات',
     menu_stats: 'الإحصائيات',
@@ -1274,7 +1753,7 @@ const STRINGS = {
     settings_backup: 'تصدير / استيراد الحفظ',
     privacy_link: 'الخصوصية: يتم حفظ بياناتك على جهازك للعب بدون إنترنت. الحساب الاختياري يزامن ملفك مع Firebase؛ اللعب أونلاين يشارك مظهرك وحركتك فقط.',
     settings_graphics: 'جودة الرسوميات',
-    gfx_low: 'منخفض', gfx_medium: 'متوسط', gfx_high: 'عالي', gfx_ultra: 'فائق', gfx_custom: 'مخصص',
+    gfx_very_very_low: 'منخفض جداً جداً', gfx_very_low: 'منخفض جداً', gfx_low: 'منخفض', gfx_medium: 'متوسط', gfx_high: 'عالي', gfx_ultra: 'فائق', gfx_custom: 'مخصص',
     settings_fps_cap: 'حد الإطارات (FPS)',
     fps_unlimited: 'بدون حد',
     fps_unsupported: 'أعلى من معدل تحديث الشاشة',
@@ -1305,6 +1784,15 @@ const STRINGS = {
     map_neon_vault: 'القبو المضيء',
     map_bunker_split: 'المخبأ المزدوج',
     map_sky_bridge: 'جسر السماء',
+    map_citadel_tri: 'القلعة (A/B/C)',
+    map_foundry_ab: 'المسبك (A/B)',
+    map_harbor_ab: 'الميناء (A/B)',
+    banner_team_ace: 'إيس الفريق',
+    banner_clutch: 'كلاتش (CLUTCH)',
+    banner_thrifty: 'فوز اقتصادي (THRIFTY)',
+    banner_spike_planted: 'تم زرع السبايك',
+    banner_spike_defused: 'تم إبطال السبايك',
+    banner_spike_exploded: 'انفجر السبايك',
     settings_region: 'المنطقة',
     reg_auto: 'تلقائي (الأسرع)',
     reg_me: 'الشرق الأوسط / مصر',
@@ -1318,6 +1806,12 @@ const STRINGS = {
     ruleset_label: 'النظام',
     ruleset_normal: 'عادي (1.0x)',
     ruleset_pro: 'احترافي (1.3x)',
+    accuracy_label: 'وضع الدقة',
+    accuracy_normal: 'NORMAL',
+    accuracy_easy: 'EASY',
+    accuracy_normal_desc: 'تكتيكي: الحركة والقفز يقللان الدقة، التوقف السريع يستعيدها.',
+    accuracy_easy_desc: 'متسامح: خطأ حركة وقفز أقل، ارتداد أخف، مساعدة تصويب خفيفة باللمس.',
+    quick_pro_mode: 'الوضع الاحترافي السريع (1.3x)',
     private_rated: 'مباراة خاصة (تصنيف 0.5x)',
     private_cap_reached: 'تم بلوغ الحد اليومي (5/5 مباريات خاصة مصنفة)'
   }
@@ -1411,15 +1905,31 @@ function createDefaultSave() {
       invertY: false,
       gyroEnabled: false,
       sensHip: 1.0,
+      sensMouse: 1.0,
       sensScope1: 0.7,
       sensScope2: 0.45,
       sensAds: 0.75,
       sensGyro: 1.0,
+      fov: 75,
+      viewmodel: { side: 'right', x: 0, y: 0, z: 0, fov: 68, showHands: true },
+      enemyOutline: { enabled: true, preset: 'red', color: '#ef4444', thickness: 1.0, opacity: 0.9 },
+      keybinds: {
+        forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
+        jump: 'Space', crouch: 'KeyC', walk: 'ShiftLeft',
+        reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB',
+        slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3'
+      },
+      mousebinds: { fire: 0, scope: 2 },
       fpsTarget: 60,
       graphicsQuality: 'high',
+      resolutionPreset: 'auto',
+      renderScaleOverride: 0,
       adaptiveQuality: false,
       sharpen: false,
       showFps: false,
+      showPerfOverlay: false,
+      accuracyMode: 'normal',
+      quickProMode: false,
       detectedDevice: null,
       customGfx: {
         renderScale: 1.0,
@@ -1462,7 +1972,10 @@ function createDefaultSave() {
       activeCrosshairId: 'default'
     },
     ranks: {
+      arena_strike: { rating: 50, placementsPlayed: 0, privateDaily: { date: '', count: 0 } },
       arena: { rating: 50, placementsPlayed: 0, privateDaily: { date: '', count: 0 } },
+      skirmish: { rating: 50, placementsPlayed: 0, privateDaily: { date: '', count: 0 } },
+      deathmatch: { rating: 50, placementsPlayed: 0, privateDaily: { date: '', count: 0 } },
       sniper: { rating: 50, placementsPlayed: 0, privateDaily: { date: '', count: 0 } }
     },
     stats: {
@@ -1474,6 +1987,17 @@ function createDefaultSave() {
       bestStreak: 0,
       matches: 0,
       wins: 0
+    },
+    statsByMode: {
+      arena_strike: { matches: 0, wins: 0, kills: 0, deaths: 0, assists: 0, headshots: 0, damage: 0 },
+      arena: { matches: 0, wins: 0, kills: 0, deaths: 0, assists: 0, headshots: 0, damage: 0 },
+      skirmish: { matches: 0, wins: 0, kills: 0, deaths: 0, assists: 0, headshots: 0, damage: 0 },
+      deathmatch: { matches: 0, wins: 0, kills: 0, deaths: 0, assists: 0, headshots: 0, damage: 0 }
+    },
+    penalties: {
+      abandonCount: 0,
+      queueBanUntil: 0,
+      lastAbandonAt: 0
     }
   };
 }
@@ -1524,6 +2048,8 @@ function createDefaultCrosshair() {
   return {
     colorPreset: 1,
     color: '#00ff00',
+    offsetX: 0,
+    offsetY: 0,
     outlines: { enabled: true, opacity: 0.5, thickness: 1 },
     centerDot: { enabled: false, opacity: 1.0, thickness: 2 },
     inner: { enabled: true, opacity: 0.85, length: 6, thickness: 2, offset: 3, moveError: false, fireError: false },
@@ -1576,6 +2102,8 @@ function normalizeCrosshair(raw) {
   return {
     colorPreset: preset,
     color,
+    offsetX: Math.round(chClamp(raw.offsetX, -40, 40, d.offsetX || 0)),
+    offsetY: Math.round(chClamp(raw.offsetY, -40, 40, d.offsetY || 0)),
     outlines: {
       enabled: out.enabled !== undefined ? Boolean(out.enabled) : d.outlines.enabled,
       opacity: chClamp(out.opacity, 0, 1, d.outlines.opacity),
@@ -1809,8 +2337,8 @@ function renderCrosshairToCanvas(canvas, chRaw, opts = {}) {
     ctx.fillRect(0, 0, cssW, cssH);
   }
 
-  const cx = cssW / 2;
-  const cy = cssH / 2;
+  const cx = cssW / 2 + (Number(ch.offsetX) || 0);
+  const cy = cssH / 2 + (Number(ch.offsetY) || 0);
 
   const isScoped = Boolean(opts.scoped);
   if (isScoped && ch.scoped.mode === 'off') return;
@@ -1932,6 +2460,40 @@ function migrateSaveObj(obj) {
     if (typeof obj.settings.voiceEnabled !== 'boolean') {
       obj.settings.voiceEnabled = true;
     }
+    if (obj.settings.accuracyMode !== 'easy' && obj.settings.accuracyMode !== 'normal') {
+      obj.settings.accuracyMode = 'normal';
+    }
+    if (typeof obj.settings.quickProMode !== 'boolean') {
+      obj.settings.quickProMode = obj.ruleset === 'pro';
+    }
+    obj.settings.fov = Math.round(chClamp(obj.settings.fov, 60, 105, 75));
+    obj.settings.renderScaleOverride = chClamp(obj.settings.renderScaleOverride, 0, 2.0, 0);
+    obj.settings.sensMouse = chClamp(obj.settings.sensMouse, 0.1, 3.0, obj.settings.sensHip || 1.0);
+    const vm = obj.settings.viewmodel || {};
+    obj.settings.viewmodel = {
+      side: ['left', 'center', 'right'].includes(vm.side) ? vm.side : 'right',
+      x: chClamp(vm.x, -0.15, 0.15, 0),
+      y: chClamp(vm.y, -0.12, 0.12, 0),
+      z: chClamp(vm.z, -0.18, 0.18, 0),
+      fov: Math.round(chClamp(vm.fov, 50, 90, 68)),
+      showHands: vm.showHands !== false
+    };
+    const eo = obj.settings.enemyOutline || {};
+    obj.settings.enemyOutline = {
+      enabled: eo.enabled !== false,
+      preset: ['red', 'purple', 'yellow', 'cyan', 'green', 'custom'].includes(eo.preset) ? eo.preset : 'red',
+      color: chNormHex(eo.color, '#ef4444'),
+      thickness: chClamp(eo.thickness, 0.5, 2.5, 1.0),
+      opacity: chClamp(eo.opacity, 0.2, 1.0, 0.9)
+    };
+    const dk = {
+      forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
+      jump: 'Space', crouch: 'KeyC', walk: 'ShiftLeft',
+      reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB',
+      slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3'
+    };
+    obj.settings.keybinds = { ...dk, ...(obj.settings.keybinds && typeof obj.settings.keybinds === 'object' ? obj.settings.keybinds : {}) };
+    obj.settings.mousebinds = { fire: 0, scope: 2, ...(obj.settings.mousebinds && typeof obj.settings.mousebinds === 'object' ? obj.settings.mousebinds : {}) };
   }
   return obj;
 }
@@ -2203,15 +2765,51 @@ class AudioEngine {
 
   stopAmbience() {
     if (this.ambSource) {
-      try { this.ambSource.stop(); } catch (_) {}
+      try { this.ambSource.stop(); this.ambSource.disconnect(); } catch (_) {}
       this.ambSource = null;
     }
-    this.ambGain = null;
+    if (this.ambGain) {
+      try { this.ambGain.disconnect(); } catch (_) {}
+      this.ambGain = null;
+    }
   }
 
-  preloadWeaponSfx(enabled = true) {
+  evictAmbienceBuffers(keepMapId = null) {
+    const keepKey = keepMapId ? `./assets/audio/amb_${keepMapId}.wav` : null;
+    for (const key of this.bufferCache.keys()) {
+      if (key.includes('/amb_') && key !== keepKey) {
+        this.bufferCache.delete(key);
+      }
+    }
+  }
+
+  setVoiceLimitForPreset(presetId) {
+    const p = GRAPHICS_PRESETS[presetId];
+    if (p && p.maxVoices) {
+      this.maxVoices = p.maxVoices;
+    } else {
+      const mem = Number(navigator.deviceMemory) || 4;
+      this.maxVoices = mem <= 2 ? 10 : mem <= 3 ? 12 : 18;
+    }
+  }
+
+  setQualityTier(tier) {
+    // Realistic weapon/impact/footstep audio stays ON at EVERY quality tier.
+    // Lower tiers use on-demand decoding and lower voice caps to protect weak RAM.
+    const tName = tier === 'very_very_low' || tier === 'very_low' ? 'low' : (tier || 'low');
+    this.setVoiceLimitForPreset(tier || tName);
+    if (tName === 'low') {
+      this.evictAmbienceBuffers(null);
+      return;
+    }
+    this.preloadWeaponSfx(true, tier || tName);
+  }
+
+  preloadWeaponSfx(enabled = true, maxPreset = 'high') {
     if (!enabled) return;
-    ['rifle','arenful','sniper','shotgun','smg','pistol','thunder','mg','melee_light','melee_heavy','glass','reload','kill','headshot'].forEach((k) => {
+    // Weak tiers decode SFX on demand to stay under 2 GB RAM budget (still full realistic audio!)
+    if (maxPreset === 'very_very_low' || maxPreset === 'very_low' || maxPreset === 'low') return;
+    ['rifle','arenful','sniper','shotgun','smg','pistol','thunder','mg','melee_light','melee_heavy','glass','reload','kill','headshot','footstep_stone','footstep_metal'].forEach((k) => {
       this.loadBuffer(`./assets/audio/sfx_${k}.wav`);
     });
   }
@@ -2970,6 +3568,212 @@ class AudioEngine {
     osc.stop(now + 0.135);
   }
 
+  playSpikeBeep(urgency = 0) {
+    if (!this.canSpawnVoice()) return;
+    const u = Math.max(0, Math.min(1, urgency));
+    const v = (0.14 + u * 0.12) * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = u > 0.65 ? 'sawtooth' : 'square';
+    osc.frequency.setValueAtTime(920 + u * 620, now);
+    g.gain.setValueAtTime(v, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    this.activeVoices++;
+    osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  playSpikePlant() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.2 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    [520, 740, 1040].forEach((freq, i) => {
+      const t0 = now + i * 0.09;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(v, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
+      osc.connect(g); g.connect(ctx.destination);
+      this.activeVoices++;
+      osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      osc.start(t0); osc.stop(t0 + 0.22);
+    });
+  }
+
+  playSpikeDefuse() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.2 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    [880, 660, 520].forEach((freq, i) => {
+      const t0 = now + i * 0.085;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(v, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.26);
+      osc.connect(g); g.connect(ctx.destination);
+      this.activeVoices++;
+      osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      osc.start(t0); osc.stop(t0 + 0.28);
+    });
+  }
+
+  playSpikeExplode() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.34 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(115, now);
+    osc.frequency.exponentialRampToValueAtTime(24, now + 0.9);
+    g.gain.setValueAtTime(v, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+    osc.connect(g); g.connect(ctx.destination);
+    this.activeVoices++;
+    osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+    osc.start(now); osc.stop(now + 1.1);
+    if (this.noiseBuf) {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(900, now);
+      lp.frequency.exponentialRampToValueAtTime(140, now + 0.95);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(v * 0.85, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+      src.connect(lp); lp.connect(ng); ng.connect(ctx.destination);
+      this.activeVoices++;
+      src.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      src.start(now); src.stop(now + 1.05);
+    }
+  }
+
+  playZeyIntroSting() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.13 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const notes = [
+      { f: 146.83, t: 0.0, d: 0.55, type: 'sawtooth', g: 0.45 },
+      { f: 220.0, t: 0.18, d: 0.4, type: 'triangle', g: 0.55 },
+      { f: 293.66, t: 0.42, d: 0.38, type: 'triangle', g: 0.65 },
+      { f: 440.0, t: 0.72, d: 0.48, type: 'sine', g: 0.85 },
+      { f: 587.33, t: 0.92, d: 0.62, type: 'sine', g: 0.72 }
+    ];
+    notes.forEach((n) => {
+      const osc = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(1600, now + n.t);
+      const g = ctx.createGain();
+      osc.type = n.type;
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      g.gain.setValueAtTime(0.0008, now + n.t);
+      g.gain.linearRampToValueAtTime(v * n.g, now + n.t + 0.035);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + n.t + n.d);
+      osc.connect(lp); lp.connect(g); g.connect(ctx.destination);
+      this.activeVoices++;
+      osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      osc.start(now + n.t); osc.stop(now + n.t + n.d + 0.04);
+    });
+  }
+
+  // Task 14: Agent Zey ability procedural sounds
+  playSmokeDeploy() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.2 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx, now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.75);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.34));
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(620, now); bp.frequency.exponentialRampToValueAtTime(210, now + 0.7); bp.Q.value = 1.1;
+    const g = ctx.createGain(); g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    this.activeVoices++; src.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+    src.start(now); src.stop(now + 0.76);
+  }
+
+  playDashWhoosh() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.22 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx, now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.28);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(380, now); bp.frequency.exponentialRampToValueAtTime(1600, now + 0.14); bp.frequency.exponentialRampToValueAtTime(300, now + 0.27);
+    const g = ctx.createGain(); g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    this.activeVoices++; src.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+    src.start(now); src.stop(now + 0.29);
+  }
+
+  playFlashBounce() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.16 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx, now = ctx.currentTime;
+    const osc = ctx.createOscillator(); osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1180, now); osc.frequency.exponentialRampToValueAtTime(520, now + 0.07);
+    const g = ctx.createGain(); g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(g); g.connect(ctx.destination);
+    this.activeVoices++; osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+    osc.start(now); osc.stop(now + 0.085);
+  }
+
+  playFlashPop(isBlinded = false) {
+    if (!this.canSpawnVoice()) return;
+    const v = (isBlinded ? 0.28 : 0.18) * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx, now = ctx.currentTime;
+    const osc = ctx.createOscillator(); osc.type = 'sine';
+    osc.frequency.setValueAtTime(isBlinded ? 3100 : 1800, now);
+    const g = ctx.createGain(); g.gain.setValueAtTime(v * 0.45, now); g.gain.exponentialRampToValueAtTime(0.001, now + (isBlinded ? 2.4 : 0.28));
+    osc.connect(g); g.connect(ctx.destination);
+    this.activeVoices++; osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+    osc.start(now); osc.stop(now + (isBlinded ? 2.45 : 0.3));
+  }
+
+  playUltRevive() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.24 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx, now = ctx.currentTime;
+    [196, 293.66, 392, 587.33].forEach((f, idx) => {
+      const osc = ctx.createOscillator(); osc.type = idx < 2 ? 'sawtooth' : 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.07);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now + idx * 0.07);
+      g.gain.linearRampToValueAtTime(v * 0.55, now + idx * 0.07 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.55);
+      osc.connect(lp); lp.connect(g); g.connect(ctx.destination);
+      this.activeVoices++; osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.58);
+    });
+  }
+
   playGlassBreak(dist = 0, pan = 0, muffled = false) {
     if (!this.canSpawnVoice()) return;
     const atten = dist <= 2 ? 1 : Math.max(0, 1 - dist / 38);
@@ -3098,6 +3902,25 @@ function movePlayerCapsule(player, dx, dz, dt, world, gravity = 20) {
         if (dz > 0) player.z = b.minZ - PLAYER_RADIUS - 0.001;
         else if (dz < 0) player.z = b.maxZ + PLAYER_RADIUS + 0.001;
       }
+    }
+  }
+  // Corner pushout pass so diagonal strafing never clips into wall corners
+  for (let i = 0; i < boxes.length; i++) {
+    const b = boxes[i];
+    if (b.broken) continue;
+    if (player.y + h <= b.minY || player.y >= b.maxY) continue;
+    const stepNeeded = b.maxY - player.y;
+    if (stepNeeded > 0 && stepNeeded <= AUTO_STEP_MAX) continue;
+    const nearestX = clamp(player.x, b.minX, b.maxX);
+    const nearestZ = clamp(player.z, b.minZ, b.maxZ);
+    const ddx = player.x - nearestX;
+    const ddz = player.z - nearestZ;
+    const d2 = ddx * ddx + ddz * ddz;
+    if (d2 > 0 && d2 < PLAYER_RADIUS * PLAYER_RADIUS) {
+      const d = Math.sqrt(d2);
+      const push = PLAYER_RADIUS - d + 0.001;
+      player.x += (ddx / d) * push;
+      player.z += (ddz / d) * push;
     }
   }
   player.z = clamp(player.z, bnd.minZ + PLAYER_RADIUS, bnd.maxZ - PLAYER_RADIUS);
@@ -3231,7 +4054,49 @@ function hasLineOfSight(ax, ay, az, bx, by, bz, world) {
     const t = rayIntersectAABB(ax, ay, az, dx, dy, dz, b, dist - 0.15);
     if (t > 0.05) return false;
   }
+  // Task 14: Active smoke clouds block sight and bot line-of-sight
+  if (world.activeSmokes && world.activeSmokes.length > 0) {
+    for (let i = 0; i < world.activeSmokes.length; i++) {
+      const s = world.activeSmokes[i];
+      if (!s || !s.active) continue;
+      const sx = s.x - ax, sy = s.y - ay, sz = s.z - az;
+      const proj = Math.max(0, Math.min(dist, sx * dx + sy * dy + sz * dz));
+      const px = ax + dx * proj - s.x;
+      const py = ay + dy * proj - s.y;
+      const pz = az + dz * proj - s.z;
+      const rr = (s.radius || 4.4) * 0.88;
+      if (px * px + py * py + pz * pz <= rr * rr) return false;
+    }
+  }
   return true;
+}
+
+const ZEY_ABILITIES = {
+  smoke: { id: 'smoke', key: 'Q', name: 'SMOKE', cost: 200, maxCharges: 2, startCharges: 1, range: 32, delay: 0.55, duration: 15.0, radius: 4.5 },
+  dash:  { id: 'dash',  key: 'E', name: 'DASH',  cost: 0,   maxCharges: 1, startCharges: 1, cooldown: 12.0, speed: 17.5, duration: 0.24 },
+  flash: { id: 'flash', key: 'C', name: 'FLASH', cost: 250, maxCharges: 2, startCharges: 1, speed: 24.0, fuse: 1.05, blindDuration: 3.0, range: 26.0 },
+  ult:   { id: 'ult',   key: 'X', name: 'REVIVE', cost: 0,  reqPts: 8, reviveDuration: 10.0 }
+};
+
+function ensureActorAbilities(actor) {
+  if (!actor.ab) {
+    actor.ab = {
+      smoke: ZEY_ABILITIES.smoke.startCharges,
+      flash: ZEY_ABILITIES.flash.startCharges,
+      dashReady: true,
+      dashCd: 0,
+      dashT: 0,
+      dashVx: 0,
+      dashVz: 0,
+      ultPts: 0,
+      ultActive: false,
+      ultTimer: 0,
+      ultKills: 0,
+      ultAssists: 0,
+      blindT: 0
+    };
+  }
+  return actor.ab;
 }
 
 function raycastActorHit(ox, oy, oz, dx, dy, dz, actor, maxDist, headScale = 1.32) {
@@ -3278,18 +4143,23 @@ function getEffectiveGfxConfig(settings) {
   const q = st.graphicsQuality || 'high';
   if (q === 'custom' && st.customGfx && typeof st.customGfx === 'object') {
     const c = st.customGfx;
+    const tq = ['low', 'medium', 'high', 'ultra'].includes(c.textureQuality) ? c.textureQuality : 'high';
     return {
       id: 'custom',
-      renderScale: Math.max(0.5, Math.min(2.0, Number(c.renderScale) || 1.0)),
+      renderScale: Math.max(0.4, Math.min(2.0, Number(c.renderScale) || 1.0)),
       minLongEdge: 0,
       maxLongEdge: 2560,
-      textureQuality: ['low', 'medium', 'high', 'ultra'].includes(c.textureQuality) ? c.textureQuality : 'high',
+      maxTexSize: tq === 'low' ? 512 : tq === 'medium' ? 1024 : 2048,
+      textureQuality: tq,
       shadows: ['off', 'blob', 'soft'].includes(c.shadows) ? c.shadows : 'blob',
       antialias: c.antialias !== false,
-      viewDistance: Math.max(80, Math.min(260, Number(c.viewDistance) || 220)),
+      flatShading: Boolean(c.flatShading),
+      viewDistance: Math.max(70, Math.min(260, Number(c.viewDistance) || 220)),
       particles: ['off', 'low', 'medium', 'high'].includes(c.particles) ? c.particles : 'high',
       effects: ['low', 'medium', 'high'].includes(c.effects) ? c.effects : 'high',
-      weaponModelQuality: ['low', 'medium', 'high'].includes(c.weaponModelQuality) ? c.weaponModelQuality : 'high'
+      weaponModelQuality: ['low', 'medium', 'high'].includes(c.weaponModelQuality) ? c.weaponModelQuality : 'high',
+      aiStagger: (tq === 'low') ? 2 : 1,
+      maxVoices: (tq === 'low') ? 12 : 20
     };
   }
   return GRAPHICS_PRESETS[q] || GRAPHICS_PRESETS.high;
@@ -3304,10 +4174,19 @@ class PerfMonitor {
     this.frames = 0;
     this.accumTime = 0;
     this.fps = settings.fpsTarget || 60;
+    this.frameTimeMs = 16.7;
+    this.maxFrameMs = 16.7;
+    this.gcPauses = 0;
     this.slowStreak = 0;
     this.fastStreak = 0;
-    this.bufW = 1500;
-    this.bufH = 844;
+    this.memPressureStreak = 0;
+    this.bufW = 1280;
+    this.bufH = 720;
+    this.drawCalls = 0;
+    this.triangles = 0;
+    this.jsHeapMB = 0;
+    this.texMemMB = 0;
+    this.onMemoryFallback = null;
     this.applyScale();
   }
 
@@ -3318,7 +4197,7 @@ class PerfMonitor {
   getTargetFrameMs() {
     const target = Number(this.settings.fpsTarget);
     if (!target || target <= 0) return 0; // Unlimited
-    return 1000 / Math.max(30, target);
+    return 1000 / Math.max(24, target);
   }
 
   computeBufferSize() {
@@ -3330,24 +4209,38 @@ class PerfMonitor {
     const nativeDpr = Math.max(1, Number(window.devicePixelRatio) || 1);
     const gfx = this.getEffectiveGfx();
     const adapt = this.settings.adaptiveQuality ? this.adaptiveFactor : 1.0;
+    const resPresetId = this.settings.resolutionPreset || 'auto';
+    const resOpt = RESOLUTION_OPTIONS.find((r) => r.id === resPresetId);
+    const overrideScale = Number(this.settings.renderScaleOverride) || 0;
+    const allow4k = resOpt && (resOpt.longEdge === -1 || resOpt.longEdge >= 3840);
+    const ceiling = allow4k ? 3840 : (overrideScale > 1.25 ? 3840 : 2560);
 
     let targetLong;
-    if (gfx.id === 'custom') {
+    if (overrideScale >= 0.4) {
+      const baseLong = (resOpt && resOpt.longEdge > 0) ? resOpt.longEdge : (longCss * nativeDpr);
+      targetLong = Math.round(baseLong * overrideScale * adapt);
+      targetLong = Math.max(480, Math.min(ceiling, targetLong));
+    } else if (resOpt && resOpt.longEdge > 0) {
+      targetLong = Math.round(resOpt.longEdge * adapt);
+      targetLong = Math.max(480, Math.min(ceiling, targetLong));
+    } else if (resOpt && resOpt.longEdge === -1) {
+      targetLong = Math.round(longCss * nativeDpr * adapt);
+      targetLong = Math.max(480, Math.min(3840, targetLong));
+    } else if (gfx.id === 'custom') {
       targetLong = Math.round(longCss * nativeDpr * gfx.renderScale * adapt);
-      targetLong = Math.max(640, Math.min(2560, targetLong));
+      targetLong = Math.max(480, Math.min(ceiling, targetLong));
     } else {
       const scaledNative = Math.round(longCss * nativeDpr * gfx.renderScale * adapt);
-      const minLong = this.settings.adaptiveQuality ? Math.min(gfx.minLongEdge, Math.round(gfx.minLongEdge * adapt)) : gfx.minLongEdge;
+      const minLong = this.settings.adaptiveQuality ? Math.max(480, Math.round(gfx.minLongEdge * adapt)) : gfx.minLongEdge;
       targetLong = Math.max(minLong, Math.min(gfx.maxLongEdge, scaledNative));
     }
 
     const ratio = targetLong / longCss;
-    let bufW = Math.max(480, Math.round((isLandscape ? longCss : shortCss) * ratio));
-    let bufH = Math.max(270, Math.round((isLandscape ? shortCss : longCss) * ratio));
+    let bufW = Math.max(426, Math.round((isLandscape ? longCss : shortCss) * ratio));
+    let bufH = Math.max(240, Math.round((isLandscape ? shortCss : longCss) * ratio));
 
-    // Clamp to 2K (2560x1440) ceiling preserving aspect ratio
-    const maxW = isLandscape ? 2560 : 1440;
-    const maxH = isLandscape ? 1440 : 2560;
+    const maxW = isLandscape ? ceiling : Math.round(ceiling * 9 / 16);
+    const maxH = isLandscape ? Math.round(ceiling * 9 / 16) : ceiling;
     if (bufW > maxW || bufH > maxH) {
       const clampScale = Math.min(maxW / bufW, maxH / bufH);
       bufW = Math.round(bufW * clampScale);
@@ -3364,18 +4257,63 @@ class PerfMonitor {
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(bufW, bufH, false);
     if (this.renderer.domElement) {
-      this.renderer.domElement.classList.toggle('gfx-sharpen', Boolean(this.settings.sharpen));
+      const lowScaleAutoSharp = this.settings.sharpen || (bufW <= 900 && this.settings.sharpen !== false && (this.getEffectiveGfx().id === 'very_low' || this.getEffectiveGfx().id === 'very_very_low'));
+      this.renderer.domElement.classList.toggle('gfx-sharpen', Boolean(lowScaleAutoSharp));
     }
   }
 
   sample(dt) {
+    const dtMs = dt * 1000;
+    if (dtMs > this.maxFrameMs) this.maxFrameMs = dtMs;
+    if (dtMs > 55) this.gcPauses++;
     this.frames++;
     this.accumTime += dt;
     if (this.accumTime < 0.75) return false;
 
     this.fps = Math.round(this.frames / this.accumTime);
+    this.frameTimeMs = Number(((this.accumTime * 1000) / Math.max(1, this.frames)).toFixed(1));
     this.frames = 0;
     this.accumTime = 0;
+
+    if (this.renderer && this.renderer.info) {
+      this.drawCalls = this.renderer.info.render?.calls || 0;
+      this.triangles = this.renderer.info.render?.triangles || 0;
+    }
+    if (performance && performance.memory && performance.memory.usedJSHeapSize) {
+      this.jsHeapMB = Math.round(performance.memory.usedJSHeapSize / (1024 * 1024));
+    } else {
+      this.jsHeapMB = 0;
+    }
+    const hdBytes = HDPackManager.estimatedBytes || 0;
+    const procBytes = (typeof mapTexCache !== 'undefined' ? mapTexCache.size : 0) * 262144;
+    this.texMemMB = Number(((hdBytes + procBytes) / (1024 * 1024)).toFixed(1));
+
+    // Memory watchdog: stay safe on weak devices, use RAM generously on strong ones
+    const budget = getDeviceMemoryBudgets();
+    const jsPressure = this.jsHeapMB > 0 && this.jsHeapMB > budget.jsBudgetMB * 0.88;
+    const texPressure = this.texMemMB > budget.texBudgetMB * 0.92;
+    if (jsPressure || texPressure) {
+      this.memPressureStreak++;
+      if (this.memPressureStreak === 2) {
+        HDPackManager.trimCache(Math.max(4, Math.floor(budget.maxCachedTextures * 0.5)));
+        audio.evictAmbienceBuffers(null);
+      } else if (this.memPressureStreak >= 4) {
+        this.memPressureStreak = 0;
+        const order = ['ultra', 'high', 'medium', 'low', 'very_low', 'very_very_low'];
+        const cur = this.settings.graphicsQuality || 'high';
+        const idx = order.indexOf(cur);
+        if (idx >= 0 && idx < order.length - 1) {
+          const safer = order[idx + 1];
+          this.adaptiveFactor = Math.max(0.55, this.adaptiveFactor - 0.12);
+          if (typeof this.onMemoryFallback === 'function') this.onMemoryFallback(safer);
+        } else if (this.adaptiveFactor > 0.55) {
+          this.adaptiveFactor = Math.max(0.55, Number((this.adaptiveFactor - 0.1).toFixed(2)));
+          this.applyScale();
+        }
+      }
+    } else {
+      this.memPressureStreak = 0;
+    }
 
     if (this.settings.adaptiveQuality) {
       const rawTarget = Number(this.settings.fpsTarget);
@@ -3405,12 +4343,21 @@ class PerfMonitor {
     return true;
   }
 
+  getOverlayText(pingMs = 0, isOnline = false) {
+    const ping = isOnline ? ` | ${pingMs}ms` : '';
+    const base = `${this.fps} FPS (${this.bufW}×${this.bufH})${ping}`;
+    if (!this.settings.showPerfOverlay) return base;
+    const heapStr = this.jsHeapMB > 0 ? `${this.jsHeapMB}MB` : 'N/A';
+    const voicesStr = `${audio.activeVoices || 0}/${audio.maxVoices || 12}`;
+    return `${base} | ${this.frameTimeMs}ms (max ${Math.round(this.maxFrameMs)}ms) | DC:${this.drawCalls} Tri:${Math.round(this.triangles / 1000)}k | Heap:${heapStr} Tex:${this.texMemMB}MB | V:${voicesStr} GC:${this.gcPauses}`;
+  }
+
   getMaxParticles() {
     const p = this.getEffectiveGfx().particles;
-    if (this.settings.reducedEffects) return Math.min(12, p === 'off' ? 0 : 12);
+    if (this.settings.reducedEffects) return Math.min(10, p === 'off' ? 0 : 10);
     if (p === 'off') return 0;
-    if (p === 'low') return 14;
-    if (p === 'medium') return 26;
+    if (p === 'low') return 12;
+    if (p === 'medium') return 24;
     return 40;
   }
 
@@ -3427,13 +4374,63 @@ class PerfMonitor {
 
 const HD_CACHE_NAME = 'arena-strike-hd-v2';
 
+function disposeThreeObject(root) {
+  if (!root) return;
+  const seenGeo = new Set();
+  const seenMat = new Set();
+  const seenTex = new Set();
+  root.traverse((obj) => {
+    if (obj.geometry && !seenGeo.has(obj.geometry)) {
+      seenGeo.add(obj.geometry);
+      try { obj.geometry.dispose(); } catch (_) {}
+    }
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (let i = 0; i < mats.length; i++) {
+        const m = mats[i];
+        if (!m || seenMat.has(m)) continue;
+        seenMat.add(m);
+        if (m.map && !seenTex.has(m.map) && m.map.dispose) {
+          seenTex.add(m.map);
+          try { m.map.dispose(); } catch (_) {}
+        }
+        try { m.dispose(); } catch (_) {}
+      }
+    }
+  });
+}
+
 const HDPackManager = {
   manifest: null,
   imageCache: new Map(),
+  estimatedBytes: 0,
 
   isLowMemoryDevice() {
     const mem = Number(navigator.deviceMemory);
     return Number.isFinite(mem) && mem > 0 && mem <= 3;
+  },
+
+  disposeMapTextures(keepPrefix = null) {
+    for (const [url, tex] of this.imageCache.entries()) {
+      if (keepPrefix && (url.includes(keepPrefix) || url.includes('shared_'))) continue;
+      if (tex && tex.dispose) {
+        try { tex.dispose(); } catch (_) {}
+      }
+      if (tex && tex.image && typeof tex.image.close === 'function') {
+        try { tex.image.close(); } catch (_) {}
+      }
+      this.estimatedBytes = Math.max(0, this.estimatedBytes - (tex?.userData?.estBytes || 0));
+      this.imageCache.delete(url);
+    }
+    if (typeof mapTexCache !== 'undefined') {
+      for (const [k, tex] of mapTexCache.entries()) {
+        if (keepPrefix && k.startsWith(keepPrefix)) continue;
+        if (tex && tex.dispose) {
+          try { tex.dispose(); } catch (_) {}
+        }
+        mapTexCache.delete(k);
+      }
+    }
   },
 
   async loadManifest() {
@@ -3500,35 +4497,69 @@ const HDPackManager = {
   },
 
   async deletePack() {
-    this.imageCache.clear();
-    mapTexCache.clear();
+    this.disposeMapTextures(null);
     if ('caches' in window) {
       try { await caches.delete(HD_CACHE_NAME); } catch (_) {}
     }
   },
 
-  async applyRealTextureToMaterial(THREE, url, material, repeatX = 1, repeatY = 1, aniso = 8) {
+  async applyRealTextureToMaterial(THREE, url, material, repeatX = 1, repeatY = 1, aniso = 8, maxTexSize = 0) {
     if (!THREE || !material || !url) return;
     try {
-      let tex = this.imageCache.get(url);
+      const targetCap = maxTexSize > 0 ? maxTexSize : (this.isLowMemoryDevice() ? 512 : 2048);
+      const cacheKey = `${url}@${targetCap}`;
+      let tex = this.imageCache.get(cacheKey);
       if (!tex) {
         const res = await fetch(url);
         if (!res.ok) return;
         const blob = await res.blob();
-        const bmp = typeof createImageBitmap === 'function' ? await createImageBitmap(blob) : null;
+        let bmp = null;
+        if (typeof createImageBitmap === 'function') {
+          try {
+            bmp = targetCap < 2048
+              ? await createImageBitmap(blob, { resizeWidth: targetCap, resizeHeight: targetCap, resizeQuality: 'low' })
+              : await createImageBitmap(blob);
+          } catch (_) {
+            bmp = await createImageBitmap(blob);
+          }
+        }
         if (!bmp) return;
-        tex = new THREE.CanvasTexture(bmp);
+        let finalSource = bmp;
+        if ((bmp.width > targetCap || bmp.height > targetCap) && typeof document !== 'undefined') {
+          const c = document.createElement('canvas');
+          c.width = Math.min(targetCap, bmp.width);
+          c.height = Math.min(targetCap, bmp.height);
+          const ctx = c.getContext('2d');
+          ctx.drawImage(bmp, 0, 0, c.width, c.height);
+          if (typeof bmp.close === 'function') bmp.close();
+          finalSource = c;
+        }
+        const estBytes = Math.round((finalSource.width || targetCap) * (finalSource.height || targetCap) * 4 * 1.33);
+        tex = new THREE.CanvasTexture(finalSource);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        this.imageCache.set(url, tex);
+        tex.userData = { estBytes };
+        this.estimatedBytes += estBytes;
+        this.imageCache.set(cacheKey, tex);
       }
       tex.repeat.set(repeatX, repeatY);
-      tex.anisotropy = aniso;
+      tex.anisotropy = Math.min(aniso, targetCap <= 512 ? 2 : aniso);
       tex.needsUpdate = true;
       material.map = tex;
       material.color.set('#ffffff');
       material.needsUpdate = true;
     } catch (_) {}
+  },
+
+  trimCache(maxEntries = 16) {
+    while (this.imageCache.size > maxEntries) {
+      const firstKey = this.imageCache.keys().next().value;
+      const tex = this.imageCache.get(firstKey);
+      if (tex && tex.dispose) { try { tex.dispose(); } catch (_) {} }
+      if (tex && tex.image && typeof tex.image.close === 'function') { try { tex.image.close(); } catch (_) {} }
+      this.estimatedBytes = Math.max(0, this.estimatedBytes - (tex?.userData?.estBytes || 0));
+      this.imageCache.delete(firstKey);
+    }
   },
 
   async warmMemoryIfEnabled(enabled) {
@@ -3537,6 +4568,255 @@ const HDPackManager = {
     return true;
   }
 };
+
+// ===== Quality Tier Manager (Low / Medium / High / Ultra folders + on-demand missing downloads) =====
+const QUALITY_TIER_LIST = ['low', 'medium', 'high', 'ultra'];
+
+const TierAssetManager = {
+  manifests: {},
+
+  normalizeTier(presetOrTier) {
+    if (presetOrTier === 'very_very_low' || presetOrTier === 'very_low' || presetOrTier === 'low') return 'low';
+    if (presetOrTier === 'medium') return 'medium';
+    if (presetOrTier === 'ultra') return 'ultra';
+    return 'high';
+  },
+
+  async loadTierManifest(tier) {
+    const tName = this.normalizeTier(tier);
+    if (this.manifests[tName]) return this.manifests[tName];
+    try {
+      const res = await fetch(`./assets/tiers/${tName}/manifest.json`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      this.manifests[tName] = data;
+      return data;
+    } catch (_) {
+      return null;
+    }
+  },
+
+  async getMissingForTier(tier) {
+    const tName = this.normalizeTier(tier);
+    if (tName === 'low') return { tier: 'low', missing: [], missingBytes: 0, totalFiles: 0, cachedFiles: 0, label: 'Low Tier (Built-in)' };
+    const [tierMan, rootMan] = await Promise.all([this.loadTierManifest(tName), HDPackManager.loadManifest()]);
+    const files = (tierMan && Array.isArray(tierMan.files)) ? tierMan.files : [];
+    const sizes = (rootMan && rootMan.sizes) || {};
+    if (!('caches' in window) || !files.length) {
+      return { tier: tName, missing: [], missingBytes: 0, totalFiles: files.length, cachedFiles: 0, label: tierMan?.label || tName.toUpperCase() };
+    }
+    const cache = await caches.open(HD_CACHE_NAME);
+    const missing = [];
+    let missingBytes = 0;
+    let cachedFiles = 0;
+    for (let i = 0; i < files.length; i++) {
+      const url = files[i];
+      const expected = Number(sizes[url] || 0);
+      const hit = await cache.match(url);
+      if (hit) {
+        cachedFiles++;
+      } else {
+        missing.push({ url, expected });
+        missingBytes += expected;
+      }
+    }
+    return {
+      tier: tName,
+      missing,
+      missingBytes,
+      totalFiles: files.length,
+      cachedFiles,
+      label: tierMan?.label || tName.toUpperCase(),
+      description: tierMan?.description || ''
+    };
+  },
+
+  async downloadMissing(missingItems, onProgress, abortSignal) {
+    if (!('caches' in window)) throw new Error('Cache API unavailable');
+    const cache = await caches.open(HD_CACHE_NAME);
+    const totalBytes = missingItems.reduce((a, b) => a + (b.expected || 0), 0);
+    let doneBytes = 0;
+    const started = performance.now();
+    for (let i = 0; i < missingItems.length; i++) {
+      if (abortSignal && abortSignal.aborted) return { aborted: true, doneBytes };
+      const item = missingItems[i];
+      const res = await fetch(item.url, abortSignal ? { signal: abortSignal } : undefined);
+      if (!res.ok) continue;
+      const buf = await res.clone().arrayBuffer();
+      await cache.put(item.url, res);
+      doneBytes += buf.byteLength || item.expected || 0;
+      const elapsedSec = Math.max(0.15, (performance.now() - started) / 1000);
+      const speedBps = doneBytes / elapsedSec;
+      const pct = totalBytes > 0 ? Math.min(100, Math.round((doneBytes / totalBytes) * 100)) : Math.round(((i + 1) / missingItems.length) * 100);
+      if (onProgress) onProgress({ pct, doneBytes, totalBytes, speedBps, index: i + 1, count: missingItems.length });
+    }
+    return { aborted: false, doneBytes, count: missingItems.length };
+  }
+};
+
+function showTierDownloadModal(targetPreset, lang = 'en') {
+  const isAr = lang === 'ar';
+  const modalLayer = document.getElementById('modal-layer');
+  return new Promise(async (resolve) => {
+    const info = await TierAssetManager.getMissingForTier(targetPreset);
+    if (!info.missing || info.missing.length === 0 || !modalLayer) {
+      audio.setQualityTier(targetPreset);
+      resolve({ applied: true, downloaded: false });
+      return;
+    }
+    if (!navigator.onLine) {
+      showTransientToast(isAr ? 'لا يوجد اتصال: سيتم استخدام الملفات المتاحة محليًا فقط.' : 'Offline: using locally cached assets for this tier.');
+      resolve({ applied: true, downloaded: false });
+      return;
+    }
+    const mb = (info.missingBytes / (1024 * 1024)).toFixed(1);
+    modalLayer.classList.remove('hidden');
+    modalLayer.innerHTML = `
+      <div class="modal-card tier-modal-card">
+        <div class="row-between">
+          <h3 style="margin:0;">${isAr ? 'تحميل ملفات الجودة' : 'Download Quality Tier'}</h3>
+          <span class="tier-chip active">${escHtml(info.tier.toUpperCase())}</span>
+        </div>
+        <p style="font-size:13px;color:#cbd5e1;margin:8px 0;">
+          ${escHtml(info.label)}${info.description ? `<br><span style="color:var(--muted);font-size:12px;">${escHtml(info.description)}</span>` : ''}
+        </p>
+        <div class="tier-modal-meta">
+          <span>${isAr ? 'المطلوب تحميله:' : 'Missing download:'} <strong>${mb} MB</strong> (${info.missing.length} ${isAr ? 'ملفات' : 'files'})</span>
+          <span>${isAr ? 'محفوظ مسبقًا:' : 'Already cached:'} <strong>${info.cachedFiles}/${info.totalFiles}</strong></span>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin:2px 0 8px;">
+          ${isAr ? 'يُحمّل مرة واحدة فقط ويُحفظ للعب بدون إنترنت.' : 'Downloaded once and cached offline in the service worker. Only missing files are fetched.'}
+        </p>
+        <div id="td-prog-wrap" class="hidden">
+          <div class="tier-prog-wrap"><div id="td-prog-fill" class="tier-prog-fill"></div></div>
+          <div id="td-prog-text" style="font-size:11px;color:#7dd3fc;">0%</div>
+        </div>
+        <div id="td-err" class="hidden" style="font-size:12px;color:#f87171;margin:6px 0;"></div>
+        <div class="row-between" style="margin-top:12px;">
+          <button id="td-cancel" class="btn">${isAr ? 'إلغاء' : 'Cancel'}</button>
+          <button id="td-go" class="btn btn-primary">${isAr ? `تحميل (${mb} MB)` : `Download & Apply (${mb} MB)`}</button>
+        </div>
+      </div>
+    `;
+    let ctrl = null;
+    const close = (result) => {
+      document.removeEventListener('keydown', onKey);
+      modalLayer.classList.add('hidden');
+      modalLayer.innerHTML = '';
+      resolve(result);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        if (ctrl) ctrl.abort();
+        close({ applied: false, cancelled: true });
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    document.getElementById('td-cancel').onclick = () => {
+      if (ctrl) ctrl.abort();
+      close({ applied: false, cancelled: true });
+    };
+    document.getElementById('td-go').onclick = async () => {
+      const goBtn = document.getElementById('td-go');
+      const wrap = document.getElementById('td-prog-wrap');
+      const fill = document.getElementById('td-prog-fill');
+      const txt = document.getElementById('td-prog-text');
+      const errEl = document.getElementById('td-err');
+      goBtn.disabled = true;
+      goBtn.textContent = isAr ? 'جاري التحميل...' : 'Downloading...';
+      wrap.classList.remove('hidden');
+      ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      try {
+        const res = await TierAssetManager.downloadMissing(info.missing, (p) => {
+          if (fill) fill.style.width = `${p.pct}%`;
+          if (txt) {
+            const dMB = (p.doneBytes / (1024 * 1024)).toFixed(1);
+            const tMB = (p.totalBytes / (1024 * 1024)).toFixed(1);
+            const spd = (p.speedBps / (1024 * 1024)).toFixed(2);
+            txt.textContent = `${p.pct}% · ${dMB}/${tMB} MB · ${spd} MB/s (${p.index}/${p.count})`;
+          }
+        }, ctrl ? ctrl.signal : null);
+        if (res.aborted) {
+          close({ applied: false, cancelled: true });
+          return;
+        }
+        audio.setQualityTier(targetPreset);
+        close({ applied: true, downloaded: true });
+      } catch (err) {
+        if (ctrl && ctrl.signal && ctrl.signal.aborted) {
+          close({ applied: false, cancelled: true });
+          return;
+        }
+        if (errEl) {
+          errEl.textContent = isAr ? 'فشل التحميل. تحقق من الاتصال.' : 'Download interrupted. Previous quality kept.';
+          errEl.classList.remove('hidden');
+        }
+        goBtn.disabled = false;
+        goBtn.textContent = isAr ? 'إعادة المحاولة' : 'Retry Download';
+      }
+    };
+  });
+}
+
+function showBenchmarkModal(lang = 'en') {
+  const isAr = lang === 'ar';
+  const modalLayer = document.getElementById('modal-layer');
+  return new Promise(async (resolve) => {
+    if (!modalLayer) {
+      const info = await detectDeviceAndRecommend(true);
+      resolve({ aborted: false, info, pickedPreset: info.preset, fps: 30 });
+      return;
+    }
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    modalLayer.classList.remove('hidden');
+    modalLayer.innerHTML = `
+      <div class="modal-card tier-modal-card">
+        <h3 style="margin:0 0 6px;">${isAr ? 'قياس أداء الجهاز (10 ثوانٍ)' : 'Finding Your Best Settings (~10s)'}</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">
+          ${isAr ? 'نختبر كل مستويات الجودة لاختيار أعلى إعداد يحافظ على سلاسة الإطارات.' : 'Testing each graphics tier to pick the highest preset that holds a smooth target FPS.'}
+        </p>
+        <div class="tier-prog-wrap"><div id="bm-fill" class="tier-prog-fill"></div></div>
+        <div class="tier-modal-meta">
+          <span id="bm-stage">${isAr ? 'جاري التحضير...' : 'Starting...'}</span>
+          <span id="bm-fps">— FPS</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);" id="bm-time">0.0s / 10.0s</div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+          <button id="bm-cancel" class="btn">${isAr ? 'إلغاء' : 'Cancel'}</button>
+        </div>
+      </div>
+    `;
+    const onKey = (e) => { if (e.key === 'Escape' && ctrl) ctrl.abort(); };
+    document.addEventListener('keydown', onKey);
+    document.getElementById('bm-cancel').onclick = () => { if (ctrl) ctrl.abort(); };
+
+    const [detInfo, bench] = await Promise.all([
+      detectDeviceAndRecommend(false),
+      runTenSecondBenchmark((p) => {
+        const fill = document.getElementById('bm-fill');
+        const stg = document.getElementById('bm-stage');
+        const fps = document.getElementById('bm-fps');
+        const tm = document.getElementById('bm-time');
+        if (fill) fill.style.width = `${p.pct}%`;
+        if (stg) stg.textContent = `${isAr ? 'اختبار:' : 'Testing:'} ${p.stageLabel} (${p.stageIndex}/${p.totalStages})`;
+        if (fps) fps.textContent = `${p.liveFps} FPS`;
+        if (tm) tm.textContent = `${p.elapsedSec}s / 10.0s`;
+      }, ctrl ? ctrl.signal : null)
+    ]);
+    document.removeEventListener('keydown', onKey);
+    modalLayer.classList.add('hidden');
+    modalLayer.innerHTML = '';
+    if (bench.aborted) {
+      resolve({ aborted: true });
+      return;
+    }
+    const pickedPreset = bench.picked?.preset || detInfo.preset || 'low';
+    const isWeak = ['very_very_low', 'very_low', 'low'].includes(pickedPreset);
+    const recommendedFps = detInfo.hz >= 120 && !isWeak ? 120 : detInfo.hz >= 90 && !isWeak ? 90 : isWeak ? 30 : 60;
+    const mergedInfo = { ...detInfo, preset: pickedPreset, recommendedFps, bench: { avgMs: bench.avgMs, score: Math.round(bench.fps * 2) } };
+    resolve({ aborted: false, info: mergedInfo, pickedPreset, fps: bench.fps });
+  });
+}
 
 // ===== src/render/weaponModels.js =====
 // Procedural matte-black stylized low-poly weapon models, skin textures (256px), and accessories.
@@ -3878,30 +5158,184 @@ function getSoftBlobShadowTexture(THREE) {
   return softBlobShadowTex;
 }
 
-function buildCharacterModel(THREE, charLook, options = {}) {
-  const ch = charLook || {};
-  const isLow = options.quality === 'low';
-  const teamColor = options.team === 'moon' ? '#38bdf8' : '#f59e0b';
-  const teamDark = options.team === 'moon' ? '#0c4a6e' : '#78350f';
-  const isGirl = ch.body === 'girl';
+const AGENT_ZEY = {
+  id: 'zey',
+  name: 'ZEY',
+  role: 'ASSASSIN-TECH DUELIST',
+  tagline: 'Precision steel, glowing circuitry, zero hesitation.',
+  bio: 'An agile tactical infiltrator equipped with an augmented mechanical right arm that channels kinetic dash impulses and rapid-bounce flash tech.'
+};
+
+const _zeyPortraitCache = new Map();
+function getZeyPortraitDataUrl(kind = 'headshot', accentHex = '#38bdf8') {
+  const key = `${kind}:${accentHex}`;
+  if (_zeyPortraitCache.has(key)) return _zeyPortraitCache.get(key);
+  const w = kind === 'full' ? 320 : 256;
+  const h = kind === 'full' ? 480 : 256;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  if (!ctx) return '';
+
+  // Stylized dark tactical backdrop + subtle diagonal tech glow
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, '#07111f');
+  bg.addColorStop(0.55, '#111c2e');
+  bg.addColorStop(1, '#090d16');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = accentHex;
+  ctx.globalAlpha = 0.22;
+  ctx.lineWidth = 2;
+  for (let i = -h; i < w + h; i += 28) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i - 90, h); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  const glow = ctx.createRadialGradient(w * 0.52, kind === 'full' ? h * 0.34 : h * 0.44, 10, w * 0.52, h * 0.42, w * 0.56);
+  glow.addColorStop(0, accentHex + '44');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+
+  const cx = w * 0.5;
+  const scale = kind === 'full' ? 1.0 : 1.55;
+  const cy = kind === 'full' ? 112 : 128;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  if (kind === 'full') {
+    // Legs & tactical boots
+    ctx.fillStyle = '#151c28';
+    ctx.fillRect(-34, 145, 28, 130);
+    ctx.fillRect(6, 145, 28, 130);
+    // Knee plates
+    ctx.fillStyle = '#273449';
+    ctx.fillRect(-36, 198, 32, 22);
+    ctx.fillRect(4, 198, 32, 22);
+    // Boots + accent heel
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(-40, 272, 38, 34);
+    ctx.fillRect(2, 272, 38, 34);
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(-38, 294, 34, 5);
+    ctx.fillRect(4, 294, 34, 5);
+
+    // Slim athletic techwear jacket torso
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.moveTo(-48, 36); ctx.lineTo(48, 36); ctx.lineTo(36, 152); ctx.lineTo(-36, 152); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = accentHex; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-36, 52); ctx.lineTo(0, 96); ctx.lineTo(36, 52); ctx.stroke();
+
+    // Normal LEFT arm (viewer's left side)
+    ctx.fillStyle = '#263348';
+    ctx.beginPath(); ctx.moveTo(-48, 40); ctx.lineTo(-74, 52); ctx.lineTo(-82, 146); ctx.lineTo(-56, 148); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e0ac84'; ctx.fillRect(-80, 146, 22, 26);
+
+    // Mechanical ROBOTIC RIGHT arm (viewer's right side) with exposed glowing joints
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.moveTo(48, 40); ctx.lineTo(78, 52); ctx.lineTo(88, 152); ctx.lineTo(60, 154); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(68, 92, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = accentHex; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(68, 92, 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(64, 56); ctx.lineTo(76, 144); ctx.stroke();
+    // Robotic hand
+    ctx.fillStyle = '#475569'; ctx.fillRect(62, 152, 26, 26);
+    ctx.fillStyle = accentHex; ctx.fillRect(66, 162, 18, 4);
+  } else {
+    // Shoulders crop for headshot
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.moveTo(-78, 95); ctx.lineTo(-42, 42); ctx.lineTo(42, 42); ctx.lineTo(78, 95); ctx.closePath(); ctx.fill();
+    // High asymmetric collar + robotic shoulder edge
+    ctx.strokeStyle = accentHex; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-32, 48); ctx.lineTo(0, 74); ctx.lineTo(32, 48); ctx.stroke();
+    ctx.fillStyle = '#475569'; ctx.fillRect(42, 42, 28, 36);
+    ctx.fillStyle = accentHex; ctx.fillRect(48, 54, 16, 4);
+  }
+
+  // Neck & sculpted angular head
+  ctx.fillStyle = '#cf9770';
+  ctx.fillRect(-13, 22, 26, 24);
+  ctx.fillStyle = '#e0ac84';
+  ctx.beginPath();
+  ctx.moveTo(-29, -34); ctx.lineTo(29, -34); ctx.lineTo(25, 16); ctx.lineTo(0, 32); ctx.lineTo(-25, 16); ctx.closePath(); ctx.fill();
+
+  // Sharp eyes, angled eyebrows, clean nose & mouth
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(-19, -8, 13, 6); ctx.fillRect(6, -8, 13, 6);
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(-14, -8, 6, 6); ctx.fillRect(9, -8, 6, 6);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-12, -7, 3, 4); ctx.fillRect(10, -7, 3, 4);
+  // Eyebrows
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.moveTo(-22, -14); ctx.lineTo(-5, -11); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(22, -14); ctx.lineTo(5, -11); ctx.stroke();
+  // Nose & sharp mouth
+  ctx.strokeStyle = '#b97b54'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(-2, 8); ctx.lineTo(3, 8); ctx.stroke();
+  ctx.strokeStyle = '#5c3b28'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-8, 17); ctx.lineTo(8, 16); ctx.stroke();
+
+  // Spiky swept-back dark hair
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.moveTo(-34, -14); ctx.lineTo(-42, -46); ctx.lineTo(-18, -38);
+  ctx.lineTo(-26, -64); ctx.lineTo(0, -46); ctx.lineTo(14, -68);
+  ctx.lineTo(24, -44); ctx.lineTo(44, -54); ctx.lineTo(34, -18);
+  ctx.lineTo(24, -30); ctx.lineTo(-24, -30); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = accentHex; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(-22, -56); ctx.lineTo(8, -42); ctx.lineTo(36, -50); ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+
+  // Subtle corner frame + label
+  ctx.strokeStyle = accentHex; ctx.lineWidth = 2.5;
+  ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
+  ctx.fillStyle = accentHex;
+  ctx.font = '900 13px sans-serif';
+  ctx.fillText('AGENT ZEY', 12, h - 12);
+
+  let url = '';
+  try { url = c.toDataURL('image/webp', 0.9); } catch (_) {}
+  if (!url || !url.startsWith('data:image/webp')) url = c.toDataURL('image/png');
+  _zeyPortraitCache.set(key, url);
+  return url;
+}
+
+// Original Agent 'ZEY' player/bot model (used in EVERY mode with team accent color & LOD)
+function buildCharacterModel(THREE, _charLook, options = {}) {
+  const q = options.quality || 'high';
+  const isVeryLow = q === 'very_very_low' || q === 'very_low';
+  const isLow = q === 'low' || isVeryLow;
+  const isMoon = options.team === 'moon';
+  const accentHex = isMoon ? '#38bdf8' : '#f59e0b';
+  const accentDark = isMoon ? '#0c4a6e' : '#78350f';
   const root = new THREE.Group();
+  root.name = 'agentZey';
   const bodyRoot = new THREE.Group();
   bodyRoot.name = 'bodyRoot';
   root.add(bodyRoot);
 
-  const mkMat = (color, rough = 0.72, metal = 0.12) => isLow
+  const mkMat = (color, rough = 0.68, metal = 0.14) => isLow
     ? new THREE.MeshLambertMaterial({ color })
     : new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 
-  const matSkin = mkMat(ch.skinTone || '#dba57e', 0.68, 0.03);
-  const matOutfit = mkMat(ch.outfitColor || '#263348', 0.62, 0.14);
-  const matPants = mkMat(ch.outfit === 'tracksuit' ? (ch.outfitColor || '#263348') : '#18202c', 0.72, 0.10);
-  const matArmor = mkMat('#161b24', 0.42, 0.36);
-  const matTrim = mkMat(teamDark, 0.52, 0.25);
-  const matShoes = mkMat(ch.shoes || '#0f172a', 0.62, 0.14);
-  const matSole = mkMat('#e2e8f0', 0.80, 0.05);
-  const matHair = mkMat(ch.hairColor || '#1e293b', 0.76, 0.06);
-  const matTeam = new THREE.MeshBasicMaterial({ color: teamColor });
+  const matSkin = mkMat('#dfa980', 0.66, 0.03);
+  const matJacket = mkMat('#1c2536', 0.58, 0.18);
+  const matPants = mkMat('#121822', 0.74, 0.10);
+  const matArmor = mkMat('#0f172a', 0.40, 0.42);
+  const matMetal = mkMat('#475569', 0.28, 0.78);
+  const matMetalDark = mkMat('#1e293b', 0.34, 0.68);
+  const matTrim = mkMat(accentDark, 0.48, 0.28);
+  const matBoots = mkMat('#090d16', 0.58, 0.18);
+  const matSole = mkMat('#cbd5e1', 0.80, 0.04);
+  const matHair = mkMat('#0f172a', 0.72, 0.10);
+  const matGlow = new THREE.MeshBasicMaterial({ color: accentHex });
 
   const addTo = (parent, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => {
     const m = new THREE.Mesh(geo, mat);
@@ -3913,7 +5347,7 @@ function buildCharacterModel(THREE, charLook, options = {}) {
 
   // Soft radial blob shadow
   const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.1, 1.1),
+    new THREE.PlaneGeometry(1.08, 1.08),
     new THREE.MeshBasicMaterial({ map: getSoftBlobShadowTexture(THREE), transparent: true, depthWrite: false })
   );
   shadow.rotation.x = -Math.PI / 2;
@@ -3921,147 +5355,115 @@ function buildCharacterModel(THREE, charLook, options = {}) {
   shadow.name = 'blobShadow';
   root.add(shadow);
 
-  // Articulated legs with upper thigh, angular knee pad, shin guard, and stylized chunky boot
+  // Slim athletic legs with angular knee plates & combat boots
   const makeLeg = (xOff) => {
     const hip = new THREE.Group();
     hip.position.set(xOff, 0.88, 0);
-    addTo(hip, new THREE.BoxGeometry(0.155, 0.40, 0.17), matPants, 0, -0.19, 0);
+    addTo(hip, new THREE.BoxGeometry(0.145, 0.41, 0.16), matPants, 0, -0.20, 0);
     const knee = new THREE.Group();
-    knee.position.set(0, -0.40, 0);
-    if (!isLow) addTo(knee, new THREE.BoxGeometry(0.135, 0.11, 0.10), matArmor, 0, 0.0, 0.072);
-    addTo(knee, new THREE.BoxGeometry(0.13, 0.36, 0.145), matPants, 0, -0.18, 0);
-    // Boot & glowing team heel stripe
-    addTo(knee, new THREE.BoxGeometry(0.145, 0.10, 0.25), matShoes, 0, -0.40, 0.042);
-    addTo(knee, new THREE.BoxGeometry(0.152, 0.028, 0.26), matSole, 0, -0.452, 0.042);
-    if (!isLow) addTo(knee, new THREE.BoxGeometry(0.148, 0.024, 0.05), matTeam, 0, -0.37, -0.07);
+    knee.position.set(0, -0.41, 0);
+    if (!isLow) addTo(knee, new THREE.BoxGeometry(0.13, 0.11, 0.09), matArmor, 0, 0.0, 0.072);
+    addTo(knee, new THREE.BoxGeometry(0.122, 0.36, 0.14), matPants, 0, -0.18, 0);
+    addTo(knee, new THREE.BoxGeometry(0.14, 0.11, 0.25), matBoots, 0, -0.40, 0.044);
+    addTo(knee, new THREE.BoxGeometry(0.146, 0.026, 0.26), matSole, 0, -0.454, 0.044);
+    if (!isVeryLow) addTo(knee, new THREE.BoxGeometry(0.144, 0.022, 0.06), matGlow, 0, -0.37, -0.065);
     hip.add(knee);
     hip.userData = { knee };
     bodyRoot.add(hip);
     return hip;
   };
-  const legL = makeLeg(-0.115);
-  const legR = makeLeg(0.115);
+  const legL = makeLeg(-0.11);
+  const legR = makeLeg(0.11);
 
-  // Pelvis & tactical utility belt with team buckle
-  const hipW = isGirl ? 0.35 : 0.38;
-  addTo(bodyRoot, new THREE.BoxGeometry(hipW, 0.14, 0.22), matArmor, 0, 0.90, 0);
+  // Pelvis & sleek techwear utility belt
+  addTo(bodyRoot, new THREE.BoxGeometry(0.35, 0.13, 0.21), matArmor, 0, 0.90, 0);
   if (!isLow) {
-    addTo(bodyRoot, new THREE.BoxGeometry(0.08, 0.07, 0.04), matTeam, 0, 0.91, 0.12);
-    addTo(bodyRoot, new THREE.BoxGeometry(0.08, 0.11, 0.08), matTrim, -hipW * 0.52, 0.90, 0);
-    addTo(bodyRoot, new THREE.BoxGeometry(0.08, 0.11, 0.08), matTrim, hipW * 0.52, 0.90, 0);
+    addTo(bodyRoot, new THREE.BoxGeometry(0.08, 0.065, 0.04), matGlow, 0, 0.91, 0.115);
+    addTo(bodyRoot, new THREE.BoxGeometry(0.065, 0.11, 0.07), matTrim, -0.185, 0.90, 0);
   }
 
-  // Upper Torso Group (for idle breathe, run lean, shoot recoil & crouch tilt)
+  // Torso: slim athletic V-taper techwear jacket + asymmetric high collar
   const torso = new THREE.Group();
   torso.position.set(0, 0.97, 0);
   bodyRoot.add(torso);
-
-  const waistW = isGirl ? 0.29 : 0.33;
-  const chestW = isGirl ? 0.42 : 0.48;
-  const shX = isGirl ? 0.255 : 0.29;
-  // Tapered V-shape athletic silhouette
-  addTo(torso, new THREE.BoxGeometry(waistW, 0.20, 0.20), matOutfit, 0, 0.10, 0);
-  addTo(torso, new THREE.BoxGeometry(chestW, 0.30, 0.25), matOutfit, 0, 0.33, 0);
-  // Stylized armored tactical vest + collar + team chest chevron
-  addTo(torso, new THREE.BoxGeometry(chestW + 0.03, 0.26, 0.28), matArmor, 0, 0.31, 0.005);
-  addTo(torso, new THREE.BoxGeometry(chestW * 0.72, 0.038, 0.02), matTeam, 0, 0.39, 0.15);
-  addTo(torso, new THREE.BoxGeometry(0.24, 0.07, 0.22), matTrim, 0, 0.49, 0);
+  const chestW = 0.44;
+  addTo(torso, new THREE.BoxGeometry(0.29, 0.20, 0.19), matJacket, 0, 0.10, 0);
+  addTo(torso, new THREE.BoxGeometry(chestW, 0.30, 0.24), matJacket, 0, 0.33, 0);
+  addTo(torso, new THREE.BoxGeometry(chestW + 0.02, 0.25, 0.26), matArmor, 0, 0.31, 0.004);
+  addTo(torso, new THREE.BoxGeometry(0.28, 0.032, 0.018), matGlow, 0, 0.39, 0.145);
+  // High asymmetric assassin-tech collar lapels
+  addTo(torso, new THREE.BoxGeometry(0.23, 0.085, 0.21), matTrim, 0, 0.495, 0);
   if (!isLow) {
-    // Magazine pouches & high stylized collar lapels
-    addTo(torso, new THREE.BoxGeometry(0.11, 0.10, 0.05), matTrim, -0.10, 0.22, 0.145);
-    addTo(torso, new THREE.BoxGeometry(0.11, 0.10, 0.05), matTrim, 0.10, 0.22, 0.145);
-    addTo(torso, new THREE.BoxGeometry(0.05, 0.10, 0.16), matTeam, -0.125, 0.51, 0.02, 0, 0, -0.18);
-    addTo(torso, new THREE.BoxGeometry(0.05, 0.10, 0.16), matTeam, 0.125, 0.51, 0.02, 0, 0, 0.18);
-  }
-  // Backpack
-  if (ch.backpack && ch.backpack !== 'none') {
-    if (ch.backpack === 'jetpack_look') {
-      const matJet = mkMat('#64748b', 0.35, 0.55);
-      addTo(torso, new THREE.CylinderGeometry(0.055, 0.068, 0.34, 8), matJet, -0.095, 0.28, -0.19);
-      addTo(torso, new THREE.CylinderGeometry(0.055, 0.068, 0.34, 8), matJet, 0.095, 0.28, -0.19);
-      addTo(torso, new THREE.BoxGeometry(0.25, 0.16, 0.10), matArmor, 0, 0.32, -0.16);
-    } else {
-      addTo(torso, new THREE.BoxGeometry(0.28, 0.34, 0.13), matArmor, 0, 0.29, -0.18);
-      addTo(torso, new THREE.BoxGeometry(0.18, 0.04, 0.02), matTeam, 0, 0.39, -0.25);
-    }
+    addTo(torso, new THREE.BoxGeometry(0.045, 0.12, 0.16), matGlow, -0.125, 0.515, 0.015, 0, 0, -0.18);
+    addTo(torso, new THREE.BoxGeometry(0.045, 0.10, 0.16), matMetal, 0.125, 0.505, 0.015, 0, 0, 0.18);
+    addTo(torso, new THREE.BoxGeometry(0.16, 0.26, 0.08), matArmor, 0, 0.31, -0.155);
+    addTo(torso, new THREE.BoxGeometry(0.14, 0.026, 0.02), matGlow, 0, 0.39, -0.198);
   }
   // Neck
-  addTo(torso, new THREE.CylinderGeometry(0.056, 0.068, 0.10, 8), matSkin, 0, 0.53, 0.01);
+  addTo(torso, new THREE.CylinderGeometry(0.052, 0.064, 0.10, isLow ? 6 : 8), matSkin, 0, 0.535, 0.01);
 
-  // Sculpted angular head + expressive face + stylized hair + comms headset
+  // Head: sculpted angular face, sharp eyes, eyebrows, nose, mouth & spiky swept-back hair
   const head = new THREE.Group();
-  head.position.set(0, 0.67, 0.01);
+  head.position.set(0, 0.675, 0.01);
   torso.add(head);
 
-  addTo(head, new THREE.BoxGeometry(0.23, 0.24, 0.23), matSkin, 0, 0.02, 0);
-  addTo(head, new THREE.BoxGeometry(0.18, 0.09, 0.17), matSkin, 0, -0.075, 0.03); // angular jaw
-  addTo(head, new THREE.BoxGeometry(0.034, 0.05, 0.045), matSkin, 0, 0.0, 0.125); // stylized nose
-  if (!isLow) {
-    addTo(head, new THREE.BoxGeometry(0.035, 0.068, 0.04), matSkin, -0.125, 0.01, -0.01);
-    addTo(head, new THREE.BoxGeometry(0.035, 0.068, 0.04), matSkin, 0.125, 0.01, -0.01);
-  }
-  // Expressive layered eyes (white sclera + colored iris + sharp brow)
+  addTo(head, new THREE.BoxGeometry(0.215, 0.235, 0.215), matSkin, 0, 0.02, 0);
+  addTo(head, new THREE.BoxGeometry(0.165, 0.085, 0.16), matSkin, 0, -0.078, 0.03); // sharp jaw
+  addTo(head, new THREE.BoxGeometry(0.030, 0.048, 0.044), matSkin, 0, -0.002, 0.118); // nose
+  // Sharp eyes + glowing iris + eyebrows + mouth
   const matWhite = new THREE.MeshBasicMaterial({ color: '#f8fafc' });
-  const eyeColor = ch.face === 2 ? '#38bdf8' : ch.face === 3 ? '#f59e0b' : '#0f172a';
-  const matEye = new THREE.MeshBasicMaterial({ color: eyeColor });
-  const browTilt = ch.face === 1 || ch.face === 3 ? 0.24 : 0.08;
-  addTo(head, new THREE.BoxGeometry(0.056, 0.030, 0.014), matWhite, -0.056, 0.032, 0.116);
-  addTo(head, new THREE.BoxGeometry(0.056, 0.030, 0.014), matWhite, 0.056, 0.032, 0.116);
-  addTo(head, new THREE.BoxGeometry(0.030, 0.028, 0.018), matEye, -0.052, 0.032, 0.119);
-  addTo(head, new THREE.BoxGeometry(0.030, 0.028, 0.018), matEye, 0.052, 0.032, 0.119);
-  addTo(head, new THREE.BoxGeometry(0.064, 0.020, 0.020), matHair, -0.058, 0.062, 0.118, 0, 0, -browTilt);
-  addTo(head, new THREE.BoxGeometry(0.064, 0.020, 0.020), matHair, 0.058, 0.062, 0.118, 0, 0, browTilt);
-  addTo(head, new THREE.BoxGeometry(ch.face === 1 ? 0.072 : 0.054, 0.014, 0.015), matArmor, 0, -0.048, 0.115);
+  addTo(head, new THREE.BoxGeometry(0.054, 0.026, 0.012), matWhite, -0.052, 0.030, 0.109);
+  addTo(head, new THREE.BoxGeometry(0.054, 0.026, 0.012), matWhite, 0.052, 0.030, 0.109);
+  addTo(head, new THREE.BoxGeometry(0.026, 0.024, 0.016), matGlow, -0.048, 0.030, 0.112);
+  addTo(head, new THREE.BoxGeometry(0.026, 0.024, 0.016), matGlow, 0.048, 0.030, 0.112);
+  addTo(head, new THREE.BoxGeometry(0.062, 0.018, 0.018), matHair, -0.054, 0.058, 0.112, 0, 0, -0.22);
+  addTo(head, new THREE.BoxGeometry(0.062, 0.018, 0.018), matHair, 0.054, 0.058, 0.112, 0, 0, 0.22);
+  addTo(head, new THREE.BoxGeometry(0.054, 0.012, 0.014), matArmor, 0, -0.048, 0.108);
 
-  // Hair / Cap / Helmet / Visor / Mask
-  const capOn = ch.cap && ch.cap !== 'none';
-  const helmOn = ch.helmet && ch.helmet !== 'none';
-  if (ch.helmet !== 'heavy') {
-    addTo(head, new THREE.BoxGeometry(0.255, 0.11, 0.255), matHair, 0, 0.115, -0.005);
-    addTo(head, new THREE.BoxGeometry(0.24, 0.18, 0.10), matHair, 0, 0.04, -0.095);
-    if (!capOn && !helmOn) {
-      addTo(head, new THREE.BoxGeometry(0.11, 0.08, 0.22), matHair, 0.03, 0.175, 0.03, 0.16, 0, -0.18);
-      if (isGirl) addTo(head, new THREE.BoxGeometry(0.22, 0.24, 0.09), matHair, 0, -0.04, -0.125);
-    }
+  // Spiky swept-back hair (LOD scales spike count)
+  addTo(head, new THREE.BoxGeometry(0.24, 0.095, 0.24), matHair, 0, 0.115, -0.01);
+  addTo(head, new THREE.BoxGeometry(0.225, 0.17, 0.09), matHair, 0, 0.04, -0.095);
+  addTo(head, new THREE.BoxGeometry(0.068, 0.075, 0.17), matHair, 0, 0.175, -0.03, 0.36, 0, 0);
+  if (!isVeryLow) {
+    addTo(head, new THREE.BoxGeometry(0.056, 0.068, 0.16), matHair, -0.07, 0.165, -0.02, 0.32, -0.18, 0.22);
+    addTo(head, new THREE.BoxGeometry(0.056, 0.068, 0.16), matHair, 0.07, 0.165, -0.02, 0.32, 0.18, -0.22);
   }
-  if (capOn) {
-    const cMat = mkMat(ch.cap === 'army_cap' ? '#365314' : '#1e293b', 0.72, 0.12);
-    addTo(head, new THREE.BoxGeometry(0.26, 0.09, 0.26), cMat, 0, 0.135, 0);
-    addTo(head, new THREE.BoxGeometry(0.22, 0.022, 0.14), cMat, 0, 0.105, 0.16, 0.10);
-  }
-  if (helmOn) {
-    const hMat = mkMat(ch.helmet === 'heavy' ? '#1e293b' : '#334155', 0.42, 0.42);
-    addTo(head, new THREE.BoxGeometry(0.28, 0.14, 0.28), hMat, 0, 0.125, -0.005);
-    addTo(head, new THREE.BoxGeometry(0.16, 0.028, 0.025), matTeam, 0, 0.14, 0.142);
-  }
-  if (ch.mask && ch.mask !== 'none') {
-    const mMat = mkMat(ch.mask === 'bandana' ? '#dc2626' : '#0f172a', 0.72, 0.15);
-    addTo(head, new THREE.BoxGeometry(0.245, 0.105, 0.20), mMat, 0, -0.055, 0.035);
-  }
-  if (ch.glasses && ch.glasses !== 'none') {
-    const gCol = ch.glasses === 'visor' ? '#22d3ee' : ch.glasses === 'tactical' ? '#f59e0b' : '#09090b';
-    addTo(head, new THREE.BoxGeometry(0.23, 0.052, 0.04), new THREE.MeshBasicMaterial({ color: gCol }), 0, 0.035, 0.125);
-  } else if (!isLow) {
-    // Sleek comms earpiece + boom mic
-    addTo(head, new THREE.BoxGeometry(0.03, 0.07, 0.06), matTeam, -0.135, 0.015, 0.0);
-    addTo(head, new THREE.BoxGeometry(0.02, 0.015, 0.12), matArmor, -0.10, -0.03, 0.08, 0, -0.35);
+  if (!isLow) {
+    addTo(head, new THREE.BoxGeometry(0.042, 0.058, 0.14), matHair, -0.04, 0.20, -0.06, 0.52, -0.12, 0.15);
+    addTo(head, new THREE.BoxGeometry(0.042, 0.058, 0.14), matHair, 0.04, 0.20, -0.06, 0.52, 0.12, -0.15);
+    addTo(head, new THREE.BoxGeometry(0.026, 0.06, 0.05), matGlow, -0.12, 0.01, 0); // subtle comm earpiece
   }
 
-  // Articulated arms with shoulder pauldrons, forearm bracers & team armband
-  const makeArm = (side) => {
-    const grp = new THREE.Group();
-    grp.position.set(side * shX, 0.43, 0.01);
-    addTo(grp, new THREE.BoxGeometry(0.14, 0.12, 0.15), matArmor, 0, 0.02, 0); // angular pauldron
-    addTo(grp, new THREE.BoxGeometry(0.11, 0.028, 0.155), matTeam, side * 0.025, 0.06, 0);
-    addTo(grp, new THREE.BoxGeometry(0.105, 0.26, 0.11), matOutfit, 0, -0.13, 0);
-    addTo(grp, new THREE.BoxGeometry(0.095, 0.24, 0.10), isLow ? matOutfit : matArmor, 0, -0.32, 0.07, -0.52);
-    addTo(grp, new THREE.BoxGeometry(0.09, 0.085, 0.10), matArmor, 0, -0.43, 0.17, -0.52); // gloved hand
-    if (side < 0) addTo(grp, new THREE.BoxGeometry(0.115, 0.055, 0.12), matTeam, 0, -0.12, 0);
-    torso.add(grp);
-    return grp;
-  };
-  const armL = makeArm(-1);
-  const armR = makeArm(1);
+  // Normal human LEFT arm (sleeve + skin wrist + tactical glove + wrist ability bar)
+  const armL = new THREE.Group();
+  armL.position.set(-0.275, 0.43, 0.01);
+  addTo(armL, new THREE.BoxGeometry(0.13, 0.11, 0.14), matJacket, 0, 0.02, 0);
+  addTo(armL, new THREE.BoxGeometry(0.098, 0.25, 0.105), matJacket, 0, -0.13, 0);
+  addTo(armL, new THREE.BoxGeometry(0.090, 0.23, 0.096), matJacket, 0, -0.32, 0.07, -0.52);
+  addTo(armL, new THREE.BoxGeometry(0.078, 0.05, 0.078), matSkin, 0, -0.38, 0.13, -0.52);
+  addTo(armL, new THREE.BoxGeometry(0.088, 0.082, 0.098), matArmor, 0, -0.43, 0.17, -0.52);
+  // Subtle glowing ability bar on left wrist
+  addTo(armL, new THREE.BoxGeometry(0.096, 0.028, 0.048), matGlow, -0.01, -0.34, 0.11, -0.52);
+  torso.add(armL);
+
+  // Mechanical ROBOTIC RIGHT arm and hand (exposed joints, titanium armor, glowing lines!)
+  const armR = new THREE.Group();
+  armR.position.set(0.275, 0.43, 0.01);
+  addTo(armR, new THREE.BoxGeometry(0.145, 0.12, 0.155), matMetal, 0, 0.025, 0); // robotic pauldron
+  addTo(armR, new THREE.BoxGeometry(0.15, 0.024, 0.12), matGlow, 0.01, 0.07, 0);
+  addTo(armR, new THREE.BoxGeometry(0.096, 0.23, 0.10), matMetalDark, 0, -0.11, 0);
+  // Exposed glowing elbow joint cylinder
+  addTo(armR, new THREE.CylinderGeometry(0.052, 0.052, 0.12, isLow ? 6 : 10), matGlow, 0, -0.23, 0.01, 0, 0, Math.PI / 2);
+  addTo(armR, new THREE.BoxGeometry(0.096, 0.24, 0.102), matMetal, 0, -0.32, 0.07, -0.52);
+  if (!isVeryLow) {
+    addTo(armR, new THREE.BoxGeometry(0.022, 0.22, 0.026), matGlow, 0.045, -0.32, 0.085, -0.52);
+    addTo(armR, new THREE.BoxGeometry(0.022, 0.18, 0.022), matGlow, -0.045, -0.32, 0.085, -0.52);
+  }
+  // Articulated robotic hand
+  addTo(armR, new THREE.BoxGeometry(0.094, 0.088, 0.106), matMetal, 0, -0.43, 0.17, -0.52);
+  addTo(armR, new THREE.BoxGeometry(0.072, 0.022, 0.032), matGlow, 0, -0.425, 0.225, -0.52);
+  torso.add(armR);
+
   armL.rotation.set(-0.38, 0.12, 0.06);
   armR.rotation.set(-0.72, -0.08, -0.06);
 
@@ -4080,24 +5482,83 @@ function buildCharacterModel(THREE, charLook, options = {}) {
   gun.add(muzzleFlash);
   torso.add(gun);
 
-  // Optional aura ring
-  if (ch.aura && ch.aura !== 'none') {
-    const auraMap = { fire: '#f97316', ice: '#38bdf8', lightning: '#facc15', rainbow: '#ec4899', stars: '#c084fc' };
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.46, 0.54, 16),
-      new THREE.MeshBasicMaterial({ color: auraMap[ch.aura] || '#f59e0b', side: THREE.DoubleSide, transparent: true, opacity: 0.58 })
-    );
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.04;
-    ring.name = 'auraRing';
-    root.add(ring);
-  }
+  // Whole-body enemy outline helper (never attaches to teammates; silhouette fallback on weak tiers)
+  const outlineGroup = new THREE.Group();
+  outlineGroup.name = 'enemyOutline';
+  outlineGroup.visible = false;
+  const silMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.30, 1.82, 8),
+    new THREE.MeshBasicMaterial({ color: '#ef4444', side: THREE.BackSide, transparent: true, opacity: 0.9, depthWrite: false })
+  );
+  silMesh.position.y = 0.92;
+  silMesh.name = 'enemyOutlineSilhouette';
+  outlineGroup.add(silMesh);
+
+  const hullGroup = new THREE.Group();
+  hullGroup.name = 'enemyOutlineHull';
+  const hullMat = new THREE.MeshBasicMaterial({ color: '#ef4444', side: THREE.BackSide, transparent: true, opacity: 0.9, depthWrite: false });
+  const addHullBox = (parent, w, h, d, x, y, z) => {
+    const hm = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), hullMat);
+    hm.position.set(x, y, z);
+    hm.userData = { isOutlineHull: true, baseW: w, baseH: h, baseD: d };
+    parent.add(hm);
+    return hm;
+  };
+  const outlineHulls = [];
+  outlineHulls.push(addHullBox(hullGroup, chestW + 0.08, 0.56, 0.34, 0, 1.24, 0));
+  outlineHulls.push(addHullBox(hullGroup, 0.28, 0.30, 0.28, 0, 1.66, 0.01));
+  outlineHulls.push(addHullBox(hullGroup, 0.19, 0.88, 0.21, -0.11, 0.44, 0));
+  outlineHulls.push(addHullBox(hullGroup, 0.19, 0.88, 0.21, 0.11, 0.44, 0));
+  outlineGroup.add(hullGroup);
+  bodyRoot.add(outlineGroup);
 
   root.userData = {
     bodyRoot, torso, head, legL, legR, armL, armR, gun, muzzleFlash, shadow,
+    outlineGroup, outlineSil: silMesh, outlineHullGroup: hullGroup, outlineHullMat: hullMat, outlineHulls,
     walkPhase: Math.random() * 6.28, idlePhase: Math.random() * 6.28, crouchBlend: 0, deathBlend: 0
   };
+  if (options.isEnemy && options.enemyOutline) {
+    applyEnemyOutlineToMesh(root, options.enemyOutline, true, isVeryLow);
+  }
   return root;
+}
+
+const ENEMY_OUTLINE_PRESETS = {
+  red: '#ef4444',
+  purple: '#a855f7',
+  yellow: '#facc15',
+  cyan: '#06b6d4',
+  green: '#22c55e'
+};
+
+function applyEnemyOutlineToMesh(mesh, outlineCfg, isEnemy, isWeakTier) {
+  if (!mesh || !mesh.userData || !mesh.userData.outlineGroup) return;
+  const u = mesh.userData;
+  const cfg = outlineCfg || { enabled: true, color: '#ef4444', thickness: 1.0, opacity: 0.9 };
+  if (!isEnemy || cfg.enabled === false) {
+    u.outlineGroup.visible = false;
+    return;
+  }
+  u.outlineGroup.visible = true;
+  const col = chNormHex(cfg.color, '#ef4444');
+  const op = chClamp(cfg.opacity, 0.15, 1.0, 0.9);
+  const thick = chClamp(cfg.thickness, 0.5, 2.5, 1.0);
+  const useSil = Boolean(isWeakTier);
+  u.outlineSil.visible = useSil;
+  u.outlineHullGroup.visible = !useSil;
+  if (useSil) {
+    u.outlineSil.material.color.set(col);
+    u.outlineSil.material.opacity = op;
+    const s = 1 + (thick - 1) * 0.14;
+    u.outlineSil.scale.set(s, 1.0 + (thick - 1) * 0.04, s);
+  } else {
+    u.outlineHullMat.color.set(col);
+    u.outlineHullMat.opacity = op;
+    const inflate = 1 + (thick - 1) * 0.12;
+    u.outlineHulls.forEach((hm) => {
+      hm.scale.set(inflate, 1 + (thick - 1) * 0.04, inflate);
+    });
+  }
 }
 
 function animateCharacterModel(root, stateOrMoving, speed, dt) {
@@ -4219,33 +5680,59 @@ class FirstPersonRig {
 
   buildHands() {
     const THREE = this.THREE;
-    const ch = this.save.character || {};
-    const matSleeve = new THREE.MeshStandardMaterial({ color: ch.outfitColor || '#263348', roughness: 0.72, metalness: 0.08 });
-    const matTrim = new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.5, metalness: 0.25 });
-    const matSkin = new THREE.MeshStandardMaterial({ color: ch.skinTone || '#dba57e', roughness: 0.65, metalness: 0.02 });
-    const matGlove = new THREE.MeshStandardMaterial({ color: '#141820', roughness: 0.55, metalness: 0.24 });
-    const matKnuckle = new THREE.MeshStandardMaterial({ color: '#272f3d', roughness: 0.42, metalness: 0.45 });
+    // Agent Zey FP hands: NORMAL left arm/hand + MECHANICAL ROBOTIC RIGHT arm/hand
+    const matSleeve = new THREE.MeshStandardMaterial({ color: '#1c2536', roughness: 0.68, metalness: 0.12 });
+    const matTrim = new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: 0.35, metalness: 0.35 });
+    const matSkin = new THREE.MeshStandardMaterial({ color: '#dfa980', roughness: 0.65, metalness: 0.02 });
+    const matGlove = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.50, metalness: 0.28 });
+    const matKnuckle = new THREE.MeshStandardMaterial({ color: '#273449', roughness: 0.38, metalness: 0.55 });
+    const matRobot = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.26, metalness: 0.82 });
+    const matRobotDark = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.34, metalness: 0.72 });
+    const matGlow = new THREE.MeshBasicMaterial({ color: '#38bdf8' });
 
     const makeArm = (grp, isLeft) => {
-      // Tactical forearm sleeve + cuff trim + wrist + armored fingerless glove + palm + curled gripping fingers & thumb
-      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.068, 0.34), matSleeve);
-      sleeve.position.set(0, -0.008, 0.22);
-      const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.072, 0.022), matTrim);
-      cuff.position.set(0, -0.006, 0.055);
-      const wrist = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.054, 0.048), matSkin);
-      wrist.position.set(0, -0.003, 0.026);
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.056, 0.082), matGlove);
-      palm.position.set(0, 0.0, -0.022);
-      const knuckle = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.020, 0.036), matKnuckle);
-      knuckle.position.set(0, 0.024, -0.042);
-      // Curled finger wrap (closes directly onto grip / knife handle!)
-      const fingers = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.040, 0.038), matSkin);
-      fingers.position.set(isLeft ? 0.016 : -0.016, -0.004, -0.068);
-      fingers.rotation.x = 0.35;
-      const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.052), matSkin);
-      thumb.position.set(isLeft ? 0.030 : -0.030, 0.026, -0.022);
-      thumb.rotation.set(-0.22, isLeft ? -0.35 : 0.35, 0);
-      grp.add(sleeve, cuff, wrist, palm, knuckle, fingers, thumb);
+      if (isLeft) {
+        // Normal human left arm + glowing wrist ability bar
+        const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.070, 0.066, 0.34), matSleeve);
+        sleeve.position.set(0, -0.008, 0.22);
+        const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.070, 0.024), matTrim);
+        cuff.position.set(0, -0.006, 0.055);
+        const wrist = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.052, 0.048), matSkin);
+        wrist.position.set(0, -0.003, 0.026);
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.060, 0.054, 0.080), matGlove);
+        palm.position.set(0, 0.0, -0.022);
+        const knuckle = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.018, 0.034), matKnuckle);
+        knuckle.position.set(0, 0.023, -0.042);
+        const fingers = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.038, 0.036), matSkin);
+        fingers.position.set(0.016, -0.004, -0.068);
+        fingers.rotation.x = 0.35;
+        const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.050), matSkin);
+        thumb.position.set(0.030, 0.025, -0.022);
+        thumb.rotation.set(-0.22, -0.35, 0);
+        grp.add(sleeve, cuff, wrist, palm, knuckle, fingers, thumb);
+      } else {
+        // Mechanical robotic RIGHT arm: titanium chassis, exposed glowing wrist joint, conduits & alloy fingers
+        const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.066, 0.32), matRobotDark);
+        forearm.position.set(0, -0.008, 0.21);
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.024, 0.26), matRobot);
+        plate.position.set(0, 0.022, 0.19);
+        const conduit = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.27), matGlow);
+        conduit.position.set(0.036, 0.008, 0.19);
+        const joint = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.078, 10), matGlow);
+        joint.rotation.z = Math.PI / 2;
+        joint.position.set(0, -0.002, 0.035);
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.056, 0.082), matRobot);
+        palm.position.set(0, 0.0, -0.022);
+        const coreBar = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.012, 0.024), matGlow);
+        coreBar.position.set(0, 0.028, -0.036);
+        const fingers = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.040, 0.038), matRobotDark);
+        fingers.position.set(-0.016, -0.004, -0.068);
+        fingers.rotation.x = 0.35;
+        const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.052), matRobot);
+        thumb.position.set(-0.030, 0.026, -0.022);
+        thumb.rotation.set(-0.22, 0.35, 0);
+        grp.add(forearm, plate, conduit, joint, palm, coreBar, fingers, thumb);
+      }
     };
 
     makeArm(this.leftArm, true);
@@ -4349,9 +5836,11 @@ class FirstPersonRig {
       this.boltRestZ = this.boltMesh.position.z;
     }
 
-    const pos = weaponCfg?.viewModelPos || 'right';
+    const vm = (this.save && this.save.settings && this.save.settings.viewmodel) || {};
+    const pos = vm.side || weaponCfg?.viewModelPos || 'right';
     const mag = Math.abs(this.pose.baseX);
     this.sideOffset = pos === 'left' ? -mag : pos === 'center' ? 0.0 : mag;
+    this.applyViewmodelSettings(vm);
     this.swapDur = Math.max(0.18, Math.min(0.45, weaponDef?.equipTime ? weaponDef.equipTime * 0.55 : 0.22));
     this.swapT = this.swapDur;
     this.reloadT = 0;
@@ -4387,7 +5876,27 @@ class FirstPersonRig {
     else this.slashT = 0.36;
   }
 
-  update(dt, moveSpeed, scoped, grounded = true, vy = 0, lookDX = 0, lookDY = 0, walking = false) {
+  applyViewmodelSettings(vm) {
+    const cfg = vm || (this.save && this.save.settings && this.save.settings.viewmodel) || {};
+    this.vmSide = ['left', 'center', 'right'].includes(cfg.side) ? cfg.side : 'right';
+    this.vmX = chClamp(cfg.x, -0.15, 0.15, 0);
+    this.vmY = chClamp(cfg.y, -0.12, 0.12, 0);
+    this.vmZ = chClamp(cfg.z, -0.18, 0.18, 0);
+    this.vmFov = chClamp(cfg.fov, 50, 90, 68);
+    this.vmShowHands = cfg.showHands !== false;
+    if (this.pose) {
+      const mag = Math.abs(this.pose.baseX);
+      this.sideOffset = this.vmSide === 'left' ? -mag : this.vmSide === 'center' ? 0.0 : mag;
+    }
+    if (this.leftArm) this.leftArm.visible = this.vmShowHands;
+    if (this.rightArm) this.rightArm.visible = this.vmShowHands;
+    if (this.weaponPivot) {
+      const s = Math.max(0.68, Math.min(1.35, Math.tan((68 * Math.PI) / 360) / Math.tan((this.vmFov * Math.PI) / 360)));
+      this.weaponPivot.scale.setScalar(s);
+    }
+  }
+
+  update(dt, moveSpeed, scoped, grounded = true, vy = 0, lookDX = 0, lookDY = 0, walking = false, wallPull = 0) {
     const isRunning = moveSpeed > 3.6 && !walking;
     const isWalking = moveSpeed > 0.35 && !isRunning;
     const rate = !grounded ? 1.6 : isRunning ? 11.5 : isWalking ? 6.4 : 2.1;
@@ -4430,9 +5939,9 @@ class FirstPersonRig {
     const adsZ = !isSniper && this.scopeBlend > 0.01 ? 0.095 * this.scopeBlend : 0;
     const sniperEyePull = isSniper && this.scopeBlend > 0.01 ? 0.12 * this.scopeBlend : 0;
 
-    const baseX = this.sideOffset * (1 - this.scopeBlend) + this.swayX * (1 - this.scopeBlend * 0.8);
-    const baseY = p.baseY + adsLiftY - swapEase * 0.18 - this.landDip + this.airLift + this.swayY * (1 - this.scopeBlend * 0.8);
-    let baseZ = p.baseZ + adsZ + sniperEyePull + this.recoilZ;
+    const baseX = (this.sideOffset + (this.vmX || 0)) * (1 - this.scopeBlend) + this.swayX * (1 - this.scopeBlend * 0.8);
+    const baseY = p.baseY + (this.vmY || 0) * (1 - this.scopeBlend) + adsLiftY - swapEase * 0.18 - this.landDip + this.airLift + this.swayY * (1 - this.scopeBlend * 0.8);
+    let baseZ = p.baseZ + (this.vmZ || 0) * (1 - this.scopeBlend) + adsZ + sniperEyePull + this.recoilZ;
 
     let rotX = this.recoilPitch + this.airPitch - swapEase * 0.38;
     let rotY = -this.swayX * 1.3 + (isMelee ? 0.14 : 0) * (1 - this.scopeBlend);
@@ -4518,9 +6027,19 @@ class FirstPersonRig {
       }
     }
 
+    // Smooth weapon pullback & lower when close to a wall so barrel never clips through walls
+    const wp = typeof wallPull === 'number' ? Math.max(0, Math.min(1, wallPull)) : 0;
+    this.wallPull = (this.wallPull || 0) + (wp - (this.wallPull || 0)) * Math.min(1, dt * 16);
+    if (this.wallPull > 0.01 && this.scopeBlend < 0.5) {
+      const pAmt = this.wallPull * (1 - this.scopeBlend);
+      baseZ += pAmt * 0.22;
+      rotX -= pAmt * 0.42;
+      rotY += pAmt * 0.14;
+    }
+
     this.weaponPivot.position.set(
       baseX + Math.cos(this.bobT * 0.5) * ampX * (1 - this.scopeBlend * 0.85),
-      baseY + Math.sin(this.bobT) * ampY * (1 - this.scopeBlend * 0.85),
+      baseY - this.wallPull * 0.08 * (1 - this.scopeBlend) + Math.sin(this.bobT) * ampY * (1 - this.scopeBlend * 0.85),
       baseZ
     );
     this.weaponPivot.rotation.set(rotX, rotY, rotZ);
@@ -4635,6 +6154,7 @@ function mergeBoxSpecs(THREE, specs) {
   const pos = [];
   const norm = [];
   const uv = [];
+  const col = [];
   const idx = [];
   let vertOffset = 0;
   for (let s = 0; s < specs.length; s++) {
@@ -4651,8 +6171,27 @@ function mergeBoxSpecs(THREE, specs) {
     const uScale = Math.max(1, Math.round(Math.max(sp.w, sp.d) / 4));
     const vScale = Math.max(1, Math.round(sp.h / 2));
     for (let i = 0; i < p.length; i += 3) {
-      pos.push(p[i] + sp.x, p[i + 1] + cy, p[i + 2] + sp.z);
-      norm.push(n[i], n[i + 1], n[i + 2]);
+      const vx = p[i] + sp.x;
+      const vy = p[i + 1] + cy;
+      const vz = p[i + 2] + sp.z;
+      const nx = n[i], ny = n[i + 1], nz = n[i + 2];
+      pos.push(vx, vy, vz);
+      norm.push(nx, ny, nz);
+      // Cheap baked vertex lighting + ground-contact ambient occlusion (zero runtime GPU cost)
+      const groundAO = vy <= 0.2 ? 0.72 : (vy <= 0.85 ? 0.72 + (vy - 0.2) * 0.43 : 1.0);
+      let shade = 0.94;
+      if (ny > 0.5) shade = 1.06;
+      else if (ny < -0.5) shade = 0.68;
+      else {
+        const sunDot = nx * 0.55 + nz * 0.42;
+        shade = 0.88 + sunDot * 0.12;
+      }
+      const c = Math.max(0.55, Math.min(1.08, shade * groundAO));
+      // Subtle warm sky lift on tops, cool bounce tint near ground
+      const r = Math.min(1, c * (ny > 0.5 ? 1.02 : 0.99));
+      const gr = Math.min(1, c * 1.0);
+      const b = Math.min(1, c * (vy <= 0.4 ? 1.04 : (ny < 0.2 ? 1.02 : 0.98)));
+      col.push(r, gr, b);
     }
     for (let i = 0; i < u.length; i += 2) {
       uv.push(u[i] * uScale, u[i + 1] * vScale);
@@ -4667,6 +6206,7 @@ function mergeBoxSpecs(THREE, specs) {
   merged.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   merged.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
   merged.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  merged.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   merged.setIndex(idx);
   return merged;
 }
@@ -4706,18 +6246,19 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
   const woodTex = makeTileTexture(THREE, `${cfg.id}_wd_${theme}`, pal.wood || '#b45309', 'rgba(69,26,3,0.24)', null, 3);
 
   const matGround = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.90, metalness: 0.04 });
-  const matWall = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.82, metalness: 0.08 });
-  const matCrate = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.60, metalness: 0.24 });
-  const matAccent = new THREE.MeshStandardMaterial({ color: pal.accent, roughness: 0.48, metalness: 0.24 });
-  const matBlue = new THREE.MeshStandardMaterial({ color: pal.thin || '#0284c7', roughness: 0.52, metalness: 0.24 });
-  const matWood = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78, metalness: 0.05 });
+  const matWall = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.82, metalness: 0.08, vertexColors: true });
+  const matCrate = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.60, metalness: 0.24, vertexColors: true });
+  const matAccent = new THREE.MeshStandardMaterial({ color: pal.accent, roughness: 0.48, metalness: 0.24, vertexColors: true });
+  const matBlue = new THREE.MeshStandardMaterial({ color: pal.thin || '#0284c7', roughness: 0.52, metalness: 0.24, vertexColors: true });
+  const matWood = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78, metalness: 0.05, vertexColors: true });
 
-  // Lazily upgrade to real seamless 2048x2048 HD PNG textures when HD Pack is enabled
+  // Lazily upgrade to real seamless PNG textures capped at preset maxTexSize (256/512 on weak tiers)
   if (hdEnabled) {
-    HDPackManager.applyRealTextureToMaterial(THREE, `./assets/textures/${cfg.id}_floor.png`, matGround, fRepX / 2, fRepZ / 2);
-    HDPackManager.applyRealTextureToMaterial(THREE, `./assets/textures/${cfg.id}_wall.png`, matWall, 1, 1);
-    HDPackManager.applyRealTextureToMaterial(THREE, `./assets/textures/${cfg.id}_crate.png`, matCrate, 1, 1);
-    HDPackManager.applyRealTextureToMaterial(THREE, './assets/textures/shared_wood.png', matWood, 1, 1);
+    const texCap = options.maxTexSize || (HDPackManager.isLowMemoryDevice() ? 512 : 2048);
+    HDPackManager.applyRealTextureToMaterial(THREE, `./assets/textures/${cfg.id}_floor.png`, matGround, fRepX / 2, fRepZ / 2, 4, texCap);
+    HDPackManager.applyRealTextureToMaterial(THREE, `./assets/textures/${cfg.id}_wall.png`, matWall, 1, 1, 4, texCap);
+    HDPackManager.applyRealTextureToMaterial(THREE, `./assets/textures/${cfg.id}_crate.png`, matCrate, 1, 1, 4, texCap);
+    HDPackManager.applyRealTextureToMaterial(THREE, './assets/textures/shared_wood.png', matWood, 1, 1, 4, texCap);
   }
   const matGlass = new THREE.MeshBasicMaterial({
     color: pal.glass || '#38bdf8',
@@ -4728,6 +6269,7 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
   // Opaque unbreakable frosted wallbang glass: solid, cannot see through, cannot break, allows bullet penetration
   const matFrosted = new THREE.MeshStandardMaterial({
     color: pal.frosted || '#94a3b8',
+    vertexColors: true,
     roughness: 0.26,
     metalness: 0.34,
     emissive: pal.thin || '#1e3a8a',
@@ -5017,6 +6559,92 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
 
     world.spawnsSun = [{ x: -22, y: 0, z: -18.5 }, { x: -11, y: 0, z: -18.5 }, { x: 0, y: 0, z: -18.5 }, { x: 11, y: 0, z: -18.5 }, { x: 22, y: 0, z: -18.5 }];
     world.spawnsMoon = [{ x: 22, y: 0, z: 18.5 }, { x: 11, y: 0, z: 18.5 }, { x: 0, y: 0, z: 18.5 }, { x: -11, y: 0, z: 18.5 }, { x: -22, y: 0, z: 18.5 }];
+  } else if (cfg.id === 'citadel_tri') {
+    // Big 3-site Spike fortress: A (West), B (Mid North), C (East)
+    // Site divider bastions
+    addBox(-19, 0, -6, 2.2, 4.0, 20, false, 'wall');
+    addBox(-19, 0, 14, 2.2, 4.0, 10, false, 'wall');
+    addBox(19, 0, -6, 2.2, 4.0, 20, false, 'wall');
+    addBox(19, 0, 14, 2.2, 4.0, 10, false, 'wall');
+    // Mid courtyard arches & glass gallery
+    addBox(-8, 0, 6, 8, 3.4, 1.4, false, 'wall');
+    addBox(8, 0, 6, 8, 3.4, 1.4, false, 'wall');
+    addBox(0, 0, 10, 6.2, 2.8, 0.28, true, 'glass');
+    addBox(-7, 0, -9, 1.6, 3.6, 9, false, 'wall');
+    addBox(7, 0, -9, 1.6, 3.6, 9, false, 'wall');
+    // Site cover stacks
+    addBox(-31, 0, 1.5, 3.2, 1.9, 3.2, true, 'crate');
+    addBox(-29, 1.9, 1.5, 1.7, 1.2, 1.7, true, 'accent');
+    addBox(0, 0, -14, 3.4, 1.8, 2.6, true, 'wood');
+    addBox(31, 0, 1.5, 3.2, 1.9, 3.2, true, 'crate');
+    addBox(29, 1.9, 1.5, 1.7, 1.2, 1.7, true, 'blue');
+    // Defender rotation walls
+    addBox(-13, 0, -21, 9, 3.2, 1.5, false, 'wall');
+    addBox(13, 0, -21, 9, 3.2, 1.5, false, 'wall');
+    addBox(0, 0, -2, 2.4, 1.4, 2.4, true, 'crate');
+    world.sites = [
+      { id: 'A', label: 'A', x: -30.5, z: -4.5, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'A SITE' },
+      { id: 'B', label: 'B', x: 0, z: -18.5, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'B SITE' },
+      { id: 'C', label: 'C', x: 30.5, z: -4.5, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'C SITE' }
+    ];
+    world.callouts = [
+      { name: 'A MAIN', x: -30, z: 12 }, { name: 'MID', x: 0, z: 3 }, { name: 'C MAIN', x: 30, z: 12 },
+      { name: 'CT', x: 0, z: -27 }, { name: 'T SPAWN', x: 0, z: 26 }
+    ];
+    world.spawnsSun = [{ x: -12, y: 0, z: 27 }, { x: -6, y: 0, z: 27 }, { x: 0, y: 0, z: 27 }, { x: 6, y: 0, z: 27 }, { x: 12, y: 0, z: 27 }];
+    world.spawnsMoon = [{ x: -18, y: 0, z: -27 }, { x: -9, y: 0, z: -27 }, { x: 0, y: 0, z: -27 }, { x: 9, y: 0, z: -27 }, { x: 18, y: 0, z: -27 }];
+  } else if (cfg.id === 'foundry_ab') {
+    // Big 2-site Spike industrial map: A (West), B (East), Mid Furnace Hall
+    addBox(-14, 0, -2, 1.8, 4.2, 22, false, 'wall');
+    addBox(14, 0, -2, 1.8, 4.2, 22, false, 'wall');
+    addBox(-26, 0, 8, 12, 3.6, 1.6, false, 'wall');
+    addBox(26, 0, 8, 12, 3.6, 1.6, false, 'wall');
+    // Mid furnace block + glass control window
+    addBox(0, 0, 0, 7.0, 2.8, 5.2, false, 'wall');
+    addBox(0, 2.8, 0, 7.2, 0.4, 5.4, false, 'accent');
+    addBox(-6.5, 0, -10, 5.0, 2.8, 0.28, true, 'glass');
+    addBox(6.5, 0, -10, 5.0, 2.8, 0.28, true, 'glass');
+    // Site A & B cover
+    addBox(-27, 0, -10, 3.2, 1.8, 3.2, true, 'crate');
+    addBox(-23, 0, -16, 2.2, 1.5, 2.2, true, 'wood');
+    addBox(27, 0, -10, 3.2, 1.8, 3.2, true, 'crate');
+    addBox(23, 0, -16, 2.2, 1.5, 2.2, true, 'wood');
+    addBox(0, 0, 14, 3.4, 1.6, 2.2, true, 'crate');
+    world.sites = [
+      { id: 'A', label: 'A', x: -27, z: -15, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'A SITE' },
+      { id: 'B', label: 'B', x: 27, z: -15, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'B SITE' }
+    ];
+    world.callouts = [
+      { name: 'A MAIN', x: -27, z: 14 }, { name: 'FURNACE', x: 0, z: 0 }, { name: 'B MAIN', x: 27, z: 14 },
+      { name: 'CT', x: 0, z: -22 }, { name: 'T SPAWN', x: 0, z: 23 }
+    ];
+    world.spawnsSun = [{ x: -12, y: 0, z: 24 }, { x: -6, y: 0, z: 24 }, { x: 0, y: 0, z: 24 }, { x: 6, y: 0, z: 24 }, { x: 12, y: 0, z: 24 }];
+    world.spawnsMoon = [{ x: -12, y: 0, z: -24 }, { x: -6, y: 0, z: -24 }, { x: 0, y: 0, z: -24 }, { x: 6, y: 0, z: -24 }, { x: 12, y: 0, z: -24 }];
+  } else if (cfg.id === 'harbor_ab') {
+    // Big 2-site coastal container Spike map
+    addBox(-15, 0, -10, 2.8, 3.2, 12, false, 'blue');
+    addBox(15, 0, -10, 2.8, 3.2, 12, false, 'accent');
+    addBox(-15, 0, 10, 2.8, 3.2, 10, false, 'crate');
+    addBox(15, 0, 10, 2.8, 3.2, 10, false, 'crate');
+    // Mid canal bridge pillars + glass customs booth
+    addBox(-4.5, 0, 0, 1.8, 3.2, 10, false, 'wall');
+    addBox(4.5, 0, 0, 1.8, 3.2, 10, false, 'wall');
+    addBox(0, 0, -6.5, 6.2, 2.6, 0.28, true, 'glass');
+    // Site crates
+    addBox(-28, 0, -10, 3.6, 2.1, 2.4, true, 'wood');
+    addBox(-25, 0, -18, 2.4, 1.5, 2.4, true, 'blue');
+    addBox(28, 0, -10, 3.6, 2.1, 2.4, true, 'wood');
+    addBox(25, 0, -18, 2.4, 1.5, 2.4, true, 'accent');
+    world.sites = [
+      { id: 'A', label: 'A', x: -27, z: -14, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'A DOCK' },
+      { id: 'B', label: 'B', x: 27, z: -14, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'B PIER' }
+    ];
+    world.callouts = [
+      { name: 'A LANE', x: -27, z: 10 }, { name: 'CANAL', x: 0, z: 0 }, { name: 'B LANE', x: 27, z: 10 },
+      { name: 'CUSTOMS', x: 0, z: -20 }, { name: 'T SPAWN', x: 0, z: 23 }
+    ];
+    world.spawnsSun = [{ x: -12, y: 0, z: 24 }, { x: -6, y: 0, z: 24 }, { x: 0, y: 0, z: 24 }, { x: 6, y: 0, z: 24 }, { x: 12, y: 0, z: 24 }];
+    world.spawnsMoon = [{ x: -12, y: 0, z: -24 }, { x: -6, y: 0, z: -24 }, { x: 0, y: 0, z: -24 }, { x: 6, y: 0, z: -24 }, { x: 12, y: 0, z: -24 }];
   } else {
     // yard (default 3-lane)
     [-12.5, 12.5].forEach((x, idx) => {
@@ -5045,6 +6673,17 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
 
     world.spawnsSun = [{ x: -24, y: 0, z: -20 }, { x: -16, y: 0, z: -20 }, { x: 0, y: 0, z: -20 }, { x: 16, y: 0, z: -20 }, { x: 24, y: 0, z: -20 }];
     world.spawnsMoon = [{ x: 24, y: 0, z: 20 }, { x: 16, y: 0, z: 20 }, { x: 0, y: 0, z: 20 }, { x: -16, y: 0, z: 20 }, { x: -24, y: 0, z: 20 }];
+  }
+
+  // Fallback A/B sites for older maps when launched in Arena Strike Spike mode
+  if (!Array.isArray(world.sites) || world.sites.length === 0) {
+    world.sites = [
+      { id: 'A', label: 'A', x: -Math.min(19, bx * 0.32), z: 0, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'A SITE' },
+      { id: 'B', label: 'B', x: Math.min(19, bx * 0.32), z: 0, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'B SITE' }
+    ];
+  }
+  if (!Array.isArray(world.callouts)) {
+    world.callouts = [{ name: 'A SITE', x: world.sites[0].x, z: world.sites[0].z }, { name: 'B SITE', x: world.sites[1].x, z: world.sites[1].z }];
   }
 
   // Unique non-colliding architectural & thematic props per map (merged into batches -> fast!)
@@ -5080,7 +6719,110 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
   } else if (cfg.id === 'sky_bridge') {
     p(-14, 2.6, -4.5, 1.0, 9.5, 1.0, 'wall'); p(14, 2.6, -4.5, 1.0, 9.5, 1.0, 'wall');
     p(0, 11.4, -4.5, 29.0, 0.7, 0.7, 'accent');
+  } else if (cfg.id === 'citadel_tri') {
+    p(-38, 0, -28, 4.2, 11.5, 4.2, 'wall'); p(38, 0, -28, 4.2, 11.5, 4.2, 'wall');
+    p(0, 0, -30, 8.0, 8.5, 1.4, 'accent');
+  } else if (cfg.id === 'foundry_ab') {
+    p(-35, 0, -24, 2.8, 12.5, 2.8, 'wall'); p(35, 0, -24, 2.8, 12.5, 2.8, 'wall');
+    p(0, 7.4, 0, 74, 0.7, 0.9, 'accent');
+  } else if (cfg.id === 'harbor_ab') {
+    p(-35, 0, -25, 1.8, 13.0, 1.8, 'accent'); p(35, 0, -25, 1.8, 13.0, 1.8, 'blue');
+    p(-35, 12.0, -25, 18.0, 0.8, 0.8, 'accent'); p(35, 12.0, -25, 18.0, 0.8, 0.8, 'blue');
   }
+
+  // Half-open solid tactical doors for peeking & ambush cover (Task 7)
+  const addDoor = (x, z, w = 2.0, h = 2.8, d = 0.24, angleY = 0.58) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matWood);
+    mesh.position.set(x, h / 2, z);
+    mesh.rotation.y = angleY;
+    world.group.add(mesh);
+    // Conservative solid AABB covering the door leaf so players cannot walk through it
+    const effW = Math.max(0.35, Math.abs(w * Math.cos(angleY)) + Math.abs(d * Math.sin(angleY)));
+    const effD = Math.max(0.35, Math.abs(w * Math.sin(angleY)) + Math.abs(d * Math.cos(angleY)));
+    world.boxes.push({
+      minX: x - effW / 2, maxX: x + effW / 2,
+      minY: 0, maxY: h,
+      minZ: z - effD / 2, maxZ: z + effD / 2,
+      isDoor: true, thin: false
+    });
+  };
+  if (cfg.id === 'yard') {
+    addDoor(-10.8, 1.5, 2.2, 2.9, 0.24, 0.52);
+    addDoor(10.8, -6.5, 2.2, 2.9, 0.24, -0.52);
+  } else if (cfg.id === 'maze') {
+    addDoor(-12, 0, 2.2, 2.9, 0.24, 0.62);
+    addDoor(12, 0, 2.2, 2.9, 0.24, -0.62);
+  } else if (cfg.id === 'tower') {
+    addDoor(-8.5, 3, 2.1, 2.8, 0.24, 0.55);
+    addDoor(8.5, -3, 2.1, 2.8, 0.24, -0.55);
+  } else if (cfg.id === 'corridor') {
+    addDoor(-14, 5.2, 2.3, 3.0, 0.24, 0.48);
+    addDoor(14, -5.2, 2.3, 3.0, 0.24, -0.48);
+  } else if (cfg.id === 'bunker_split') {
+    addDoor(-9, -2, 2.2, 2.9, 0.24, 0.58);
+    addDoor(9, 2, 2.2, 2.9, 0.24, -0.58);
+  } else if (cfg.id === 'glass_hall') {
+    addDoor(-10, -4, 2.2, 2.9, 0.24, 0.45);
+    addDoor(10, 4, 2.2, 2.9, 0.24, -0.45);
+  } else if (cfg.id === 'neon_vault') {
+    addDoor(-8, 0, 2.2, 2.9, 0.24, 0.52);
+    addDoor(8, 0, 2.2, 2.9, 0.24, -0.52);
+  } else if (cfg.id === 'sky_bridge') {
+    addDoor(-6.5, 0, 2.0, 2.8, 0.24, 0.55);
+    addDoor(6.5, 0, 2.0, 2.8, 0.24, -0.55);
+  } else if (cfg.id === 'citadel_tri') {
+    addDoor(-19, 6.2, 2.4, 3.0, 0.24, 0.55);
+    addDoor(19, 6.2, 2.4, 3.0, 0.24, -0.55);
+    addDoor(0, -10.5, 2.3, 3.0, 0.24, 0.42);
+  } else if (cfg.id === 'foundry_ab') {
+    addDoor(-14, 11.2, 2.3, 3.0, 0.24, 0.52);
+    addDoor(14, 11.2, 2.3, 3.0, 0.24, -0.52);
+  } else if (cfg.id === 'harbor_ab') {
+    addDoor(-15, 0, 2.3, 3.0, 0.24, 0.55);
+    addDoor(15, 0, 2.3, 3.0, 0.24, -0.55);
+  }
+
+  // Visible glowing plant-zone rings & A/B/C site markers (shown when Spike mode runs)
+  const siteGroup = new THREE.Group();
+  siteGroup.visible = Boolean(options.showSites);
+  world.siteMarkersGroup = siteGroup;
+  world.sites.forEach((s) => {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(s.radius - 0.25, s.radius, 32),
+      new THREE.MeshBasicMaterial({ color: '#facc15', side: THREE.DoubleSide, transparent: true, opacity: 0.72, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(s.x, 0.04, s.z);
+    siteGroup.add(ring);
+
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(s.radius - 0.25, 24),
+      new THREE.MeshBasicMaterial({ color: '#facc15', side: THREE.DoubleSide, transparent: true, opacity: 0.14, depthWrite: false })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(s.x, 0.03, s.z);
+    siteGroup.add(disc);
+
+    const lc = document.createElement('canvas');
+    lc.width = 128; lc.height = 128;
+    const lctx = lc.getContext('2d');
+    if (lctx) {
+      lctx.fillStyle = 'rgba(15,23,42,0.72)';
+      lctx.beginPath(); lctx.arc(64, 64, 52, 0, Math.PI * 2); lctx.fill();
+      lctx.strokeStyle = '#facc15'; lctx.lineWidth = 7; lctx.stroke();
+      lctx.fillStyle = '#fef08a'; lctx.font = '900 68px sans-serif';
+      lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
+      lctx.fillText(s.label, 64, 68);
+      const spTex = new THREE.CanvasTexture(lc);
+      spTex.colorSpace = THREE.SRGBColorSpace;
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: spTex, transparent: true, depthTest: false }));
+      sprite.position.set(s.x, 4.4, s.z);
+      sprite.scale.set(2.4, 2.4, 1);
+      sprite.renderOrder = 8;
+      siteGroup.add(sprite);
+    }
+  });
+  world.group.add(siteGroup);
 
   // Soft blob shadows under courtyard crates (zero shadow-map overhead)
   if (shadowPads.length > 0) {
@@ -5316,17 +7058,43 @@ class FxPool {
     this.decalIdx = 0;
     this.barrierRings = [];
     this.barrierRingIdx = 0;
+    this._tmpMat = new THREE.Matrix4();
+    this._tmpQuat = new THREE.Quaternion();
+    this._tmpPos = new THREE.Vector3();
+    this._tmpScale = new THREE.Vector3(1, 1, 1);
+    this._tmpColor = new THREE.Color();
 
+    // Shared geometry + material (1 shared material cuts ~39 shader state switches)
     const pGeo = new THREE.BoxGeometry(0.065, 0.065, 0.065);
-    for (let i = 0; i < MAX_FX_PARTICLES; i++) {
-      const m = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: '#d6c7b2', transparent: true, opacity: 0.85 }));
-      m.visible = false;
-      scene.add(m);
-      this.particles.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.35 });
+    const pMat = new THREE.MeshBasicMaterial({ color: '#d6c7b2', transparent: true, opacity: 0.85 });
+    this._pGeo = pGeo;
+    this._pMat = pMat;
+    this._particleInst = typeof THREE.InstancedMesh === 'function' ? new THREE.InstancedMesh(pGeo, pMat, MAX_FX_PARTICLES) : null;
+    if (this._particleInst) {
+      this._particleInst.frustumCulled = false;
+      this._tmpScale.set(0, 0, 0);
+      this._tmpMat.compose(this._tmpPos, this._tmpQuat, this._tmpScale);
+      for (let i = 0; i < MAX_FX_PARTICLES; i++) {
+        this._particleInst.setMatrixAt(i, this._tmpMat);
+        if (this._particleInst.setColorAt) this._particleInst.setColorAt(i, this._tmpColor.set('#d6c7b2'));
+        this.particles.push({ x: 0, y: -999, z: 0, s: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.35 });
+      }
+      this._particleInst.instanceMatrix.needsUpdate = true;
+      if (this._particleInst.instanceColor) this._particleInst.instanceColor.needsUpdate = true;
+      scene.add(this._particleInst);
+    } else {
+      for (let i = 0; i < MAX_FX_PARTICLES; i++) {
+        const m = new THREE.Mesh(pGeo, pMat);
+        m.visible = false;
+        scene.add(m);
+        this.particles.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.35 });
+      }
     }
 
     const sGeo = new THREE.BoxGeometry(0.16, 0.20, 0.03);
     const sMat = new THREE.MeshBasicMaterial({ color: '#bae6fd', transparent: true, opacity: 0.78 });
+    this._sGeo = sGeo;
+    this._sMat = sMat;
     for (let i = 0; i < MAX_GLASS_SHARDS; i++) {
       const m = new THREE.Mesh(sGeo, sMat);
       m.visible = false;
@@ -5336,6 +7104,8 @@ class FxPool {
 
     const dGeo = new THREE.PlaneGeometry(0.14, 0.14);
     const dMat = new THREE.MeshBasicMaterial({ color: '#09090b', side: THREE.DoubleSide, depthWrite: false, transparent: true, opacity: 0.88 });
+    this._dGeo = dGeo;
+    this._dMat = dMat;
     for (let i = 0; i < MAX_FX_DECALS; i++) {
       const m = new THREE.Mesh(dGeo, dMat);
       m.visible = false;
@@ -5343,31 +7113,56 @@ class FxPool {
       this.decals.push(m);
     }
 
-    const rGeo = new THREE.RingGeometry(0.08, 0.15, 20);
-    for (let i = 0; i < 16; i++) {
-      const rm = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({
-        color: '#38bdf8',
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.9,
-        depthWrite: false
-      }));
+    const rGeo = new THREE.RingGeometry(0.08, 0.15, 16);
+    const rMat = new THREE.MeshBasicMaterial({
+      color: '#38bdf8',
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false
+    });
+    this._rGeo = rGeo;
+    this._rMat = rMat;
+    for (let i = 0; i < 12; i++) {
+      const rm = new THREE.Mesh(rGeo, rMat);
       rm.visible = false;
       rm.renderOrder = 8;
       scene.add(rm);
       this.barrierRings.push({ mesh: rm, life: 0, maxLife: 0.45, baseScale: 1.0 });
     }
 
-    for (let i = 0; i < 16; i++) {
+    const tMat = new THREE.LineBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.8 });
+    this._tMat = tMat;
+    for (let i = 0; i < 12; i++) {
       const geo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(0, 0, 0),
         new THREE.Vector3(0, 0, -1)
       ]);
-      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.8 }));
+      const line = new THREE.Line(geo, tMat);
       line.visible = false;
       scene.add(line);
       this.tracers.push({ line, life: 0 });
     }
+  }
+
+  dispose() {
+    if (this._particleInst) { try { this.scene.remove(this._particleInst); } catch (_) {} }
+    if (this._pGeo) try { this._pGeo.dispose(); } catch (_) {}
+    if (this._pMat) try { this._pMat.dispose(); } catch (_) {}
+    for (let i = 0; i < this.shards.length; i++) this.scene.remove(this.shards[i].mesh);
+    if (this._sGeo) try { this._sGeo.dispose(); } catch (_) {}
+    if (this._sMat) try { this._sMat.dispose(); } catch (_) {}
+    for (let i = 0; i < this.decals.length; i++) this.scene.remove(this.decals[i]);
+    if (this._dGeo) try { this._dGeo.dispose(); } catch (_) {}
+    if (this._dMat) try { this._dMat.dispose(); } catch (_) {}
+    for (let i = 0; i < this.barrierRings.length; i++) this.scene.remove(this.barrierRings[i].mesh);
+    if (this._rGeo) try { this._rGeo.dispose(); } catch (_) {}
+    if (this._rMat) try { this._rMat.dispose(); } catch (_) {}
+    for (let i = 0; i < this.tracers.length; i++) {
+      this.scene.remove(this.tracers[i].line);
+      try { this.tracers[i].line.geometry.dispose(); } catch (_) {}
+    }
+    if (this._tMat) try { this._tMat.dispose(); } catch (_) {}
   }
 
   spawnTracer(ax, ay, az, bx, by, bz, color = '#fde047') {
@@ -5390,22 +7185,32 @@ class FxPool {
     const cap = Math.min(MAX_FX_PARTICLES, this.perf ? this.perf.getMaxParticles() : MAX_FX_PARTICLES);
     if (cap <= 0) return;
     let spawned = 0;
+    const useInst = Boolean(this._particleInst);
     for (let i = 0; i < cap && spawned < count; i++) {
       const p = this.particles[i];
       if (p.life <= 0) {
-        p.mesh.position.set(x, y, z);
-        p.mesh.material.color.set(color);
-        p.mesh.material.opacity = 0.9;
-        p.mesh.scale.setScalar(0.8 + Math.random() * 0.7);
-        p.mesh.visible = true;
+        const sc = 0.8 + Math.random() * 0.7;
         p.vx = (Math.random() - 0.5) * 4.2;
         p.vy = 0.8 + Math.random() * 3.0;
         p.vz = (Math.random() - 0.5) * 4.2;
         p.maxLife = 0.26 + Math.random() * 0.16;
         p.life = p.maxLife;
+        if (useInst) {
+          p.x = x; p.y = y; p.z = z; p.s = sc;
+          if (this._particleInst.setColorAt) {
+            this._tmpColor.set(color);
+            this._particleInst.setColorAt(i, this._tmpColor);
+            this._particleInst.instanceColor.needsUpdate = true;
+          }
+        } else {
+          p.mesh.position.set(x, y, z);
+          p.mesh.scale.setScalar(sc);
+          p.mesh.visible = true;
+        }
         spawned++;
       }
     }
+    if (spawned > 0 && useInst) this._particlesDirty = true;
   }
 
   spawnGlassShards(box, count = 8) {
@@ -5473,17 +7278,40 @@ class FxPool {
   }
 
   update(dt) {
+    const useInst = Boolean(this._particleInst);
+    let instChanged = Boolean(this._particlesDirty);
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
       if (p.life > 0) {
         p.life -= dt;
         p.vy -= 10 * dt;
-        p.mesh.position.x += p.vx * dt;
-        p.mesh.position.y += p.vy * dt;
-        p.mesh.position.z += p.vz * dt;
-        p.mesh.material.opacity = Math.max(0, (p.life / p.maxLife) * 0.9);
-        if (p.life <= 0) p.mesh.visible = false;
+        if (useInst) {
+          if (p.life <= 0) {
+            p.s = 0;
+            this._tmpPos.set(0, -999, 0);
+            this._tmpScale.set(0, 0, 0);
+          } else {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.z += p.vz * dt;
+            const fade = Math.max(0.05, p.life / p.maxLife);
+            this._tmpPos.set(p.x, p.y, p.z);
+            this._tmpScale.setScalar(p.s * fade);
+          }
+          this._tmpMat.compose(this._tmpPos, this._tmpQuat, this._tmpScale);
+          this._particleInst.setMatrixAt(i, this._tmpMat);
+          instChanged = true;
+        } else {
+          p.mesh.position.x += p.vx * dt;
+          p.mesh.position.y += p.vy * dt;
+          p.mesh.position.z += p.vz * dt;
+          if (p.life <= 0) p.mesh.visible = false;
+        }
       }
+    }
+    if (useInst && instChanged) {
+      this._particleInst.instanceMatrix.needsUpdate = true;
+      this._particlesDirty = false;
     }
     for (let i = 0; i < this.shards.length; i++) {
       const s = this.shards[i];
@@ -5537,10 +7365,79 @@ function getMovementRules(_ruleset) {
   };
 }
 
-function computeSpreadDegrees(weapon, state, _ruleset) {
+/**
+ * Per-weapon tactical accuracy error table (in degrees).
+ * Used by computeSpreadDegrees() in NORMAL (tactical) and EASY (forgiving) modes.
+ * - baseDeg: standing first-shot inaccuracy
+ * - moveDeg: max inaccuracy added while running at full speed
+ * - jumpDeg: inaccuracy added while airborne
+ * - crouchMult: multiplier while crouched (< 1 = tighter)
+ * - sprayPerShot: bloom added per consecutive shot when spamming
+ * - maxSprayDeg: maximum bloom cap from sustained firing
+ */
+const WEAPON_ACCURACY_ERROR = {
+  // Sidearms
+  pop:     { baseDeg: 0.25, moveDeg: 2.1, jumpDeg: 4.5, crouchMult: 0.72, sprayPerShot: 0.42, maxSprayDeg: 3.4 },
+  blink:   { baseDeg: 0.30, moveDeg: 1.9, jumpDeg: 4.0, crouchMult: 0.74, sprayPerShot: 0.38, maxSprayDeg: 3.2 },
+  hornet:  { baseDeg: 0.42, moveDeg: 2.0, jumpDeg: 4.2, crouchMult: 0.75, sprayPerShot: 0.46, maxSprayDeg: 4.2 },
+  thunder: { baseDeg: 0.14, moveDeg: 3.0, jumpDeg: 6.0, crouchMult: 0.68, sprayPerShot: 0.85, maxSprayDeg: 4.8 },
+  // SMGs (better run-and-gun than rifles, still punished in NORMAL)
+  zip:     { baseDeg: 0.38, moveDeg: 1.6, jumpDeg: 3.8, crouchMult: 0.76, sprayPerShot: 0.32, maxSprayDeg: 3.8 },
+  buzz:    { baseDeg: 0.32, moveDeg: 1.8, jumpDeg: 4.0, crouchMult: 0.74, sprayPerShot: 0.30, maxSprayDeg: 3.6 },
+  // Shotguns (fixed pellet spread base + moderate jump error)
+  boom:    { baseDeg: 3.80, moveDeg: 1.5, jumpDeg: 3.2, crouchMult: 0.84, sprayPerShot: 0.45, maxSprayDeg: 5.5 },
+  pump:    { baseDeg: 3.10, moveDeg: 1.4, jumpDeg: 3.0, crouchMult: 0.82, sprayPerShot: 0.40, maxSprayDeg: 4.8 },
+  // Rifles (crisp first shot when stopped/counter-strafed, heavy run/jump penalty)
+  arenful: { baseDeg: 0.12, moveDeg: 3.8, jumpDeg: 6.8, crouchMult: 0.68, sprayPerShot: 0.55, maxSprayDeg: 5.8 },
+  // Snipers (razor sharp scoped/standing, massive noscope/jump/run penalty in NORMAL)
+  falcon:  { baseDeg: 0.10, moveDeg: 4.2, jumpDeg: 7.5, crouchMult: 0.65, sprayPerShot: 0.70, maxSprayDeg: 6.5 },
+  skyline: { baseDeg: 0.08, moveDeg: 5.2, jumpDeg: 9.0, crouchMult: 0.65, sprayPerShot: 0.90, maxSprayDeg: 7.5 },
+  titan:   { baseDeg: 0.06, moveDeg: 6.0, jumpDeg: 10.5, crouchMult: 0.60, sprayPerShot: 1.10, maxSprayDeg: 8.0 },
+  // Machine Guns (heavy move/jump error, fast spam bloom, tight crouch)
+  rumble:  { baseDeg: 0.45, moveDeg: 4.4, jumpDeg: 7.8, crouchMult: 0.62, sprayPerShot: 0.42, maxSprayDeg: 6.4 },
+  tank:    { baseDeg: 0.55, moveDeg: 4.8, jumpDeg: 8.2, crouchMult: 0.58, sprayPerShot: 0.38, maxSprayDeg: 6.2 },
+  // Fallback defaults
+  _default:{ baseDeg: 0.28, moveDeg: 2.8, jumpDeg: 5.2, crouchMult: 0.72, sprayPerShot: 0.40, maxSprayDeg: 4.5 }
+};
+
+function computeSpreadDegrees(weapon, state, _ruleset, accuracyMode = 'normal') {
   if (weapon.fireMode === 'melee') return 0;
-  // Smooth crisp accuracy while moving & bunnyhopping; tiny spray bloom only
-  return Math.min(1.4, state.sprayCount * 0.11);
+  const err = WEAPON_ACCURACY_ERROR[weapon.id] || WEAPON_ACCURACY_ERROR._default;
+  const isEasy = accuracyMode === 'easy';
+  const spd = Number(state.speed) || 0;
+  const grounded = state.grounded !== false;
+  const crouched = Boolean(state.crouched);
+  const walking = Boolean(state.walking);
+  const sprayCount = Number(state.sprayCount) || 0;
+  const scoped = (state.scopeIdx || 0) > 0;
+
+  let spread = isEasy ? err.baseDeg * 0.45 : err.baseDeg;
+  if (crouched) spread *= err.crouchMult;
+
+  // Counter-strafe recovery: stopRecoverT quickly drops lingering movement error
+  const moveFactor = spd <= 0.35
+    ? 0
+    : Math.min(1, Math.max(0, (spd - 0.35) / 4.2)) * (walking ? 0.38 : 1.0);
+  const counterStrafeMult = state.stopRecoverT > 0 ? 0.2 : 1.0;
+
+  // Unscoped sniper hipfire penalty in NORMAL mode
+  const unscopedSniperAdd = (!isEasy && weapon.category === 'sniper' && !scoped) ? 3.2 : 0;
+
+  if (isEasy) {
+    // EASY mode: forgiving movement/jump error and low spray bloom
+    spread += err.moveDeg * moveFactor * 0.20 * counterStrafeMult;
+    if (!grounded) spread += err.jumpDeg * 0.18;
+    spread += Math.min(err.maxSprayDeg * 0.35, sprayCount * err.sprayPerShot * 0.40);
+  } else {
+    // NORMAL mode: tactical shooter accuracy
+    spread += err.moveDeg * moveFactor * counterStrafeMult;
+    if (!grounded) spread += err.jumpDeg;
+    spread += unscopedSniperAdd;
+    // Spamming builds bloom quickly
+    const spamMult = sprayCount >= 3 ? 1.35 : 1.0;
+    spread += Math.min(err.maxSprayDeg, sprayCount * err.sprayPerShot * spamMult);
+  }
+  return spread;
 }
 
 function applySpreadToDir(dx, dy, dz, spreadDeg) {
@@ -5619,7 +7516,7 @@ function fireHitscanRay(origin, dir, shooter, actors, world, weapon, ruleset, mo
   for (let i = 0; i < actors.length; i++) {
     const a = actors[i];
     if (a.id === shooter.id || !a.alive) continue;
-    if (mode === 'arena_strike' && a.team === shooter.team) continue; // No friendly fire
+    if (isTeamMode(mode) && a.team === shooter.team) continue; // No friendly fire
     const hit = raycastActorHit(origin.x, origin.y, origin.z, dir[0], dir[1], dir[2], a, worldHit.maxDist, headScale);
     if (hit && (!best || hit.dist < best.dist)) {
       best = hit;
@@ -5705,7 +7602,7 @@ class GameHud {
 
   buildDom() {
     const l = this.save.hudLayout || DEFAULT_HUD_LAYOUT;
-    const isArena = this.modeInfo.mode === 'arena_strike';
+    const isArena = isTeamMode(this.modeInfo.mode);
     const ch = this.save.settings.crosshair;
     const doubleFire = this.save.settings.doubleFire;
 
@@ -5784,6 +7681,7 @@ class GameHud {
       </div>
       <canvas id="hud-minimap" class="hud-minimap hidden" width="136" height="136" aria-label="Minimap"></canvas>
       <div id="hud-top-center" class="hud-top-center"></div>
+      <div id="hud-spike-status" class="hud-spike-status hidden"></div>
       <button id="hud-pause" class="hud-pause-btn hud-interactive" aria-label="Pause Settings"><span class="hud-stats-inner">⚙</span></button>
       <button id="hud-stats" class="hud-stats-btn hud-interactive" aria-label="Stats"><span class="hud-stats-inner">☰</span></button>
 
@@ -5791,12 +7689,40 @@ class GameHud {
         <button data-slot="1" class="hud-slot-btn">1</button>
         <button data-slot="2" class="hud-slot-btn">2 Classic</button>
         <button data-slot="3" class="hud-slot-btn">3 Knife</button>
+        <button data-slot="4" class="hud-slot-btn hud-spike-slot hidden">4 Spike</button>
       </div>
+
+      <div id="hud-ability-bar" class="hud-ability-bar hud-interactive ${areAbilitiesEnabled(this.config.mode) ? '' : 'hidden'}">
+        <button data-ab="smoke" id="ab-btn-smoke" class="hud-ab-btn"><span class="hud-ab-key">Q</span><span class="hud-ab-name">SMOKE</span><span class="hud-ab-meta" id="ab-meta-smoke">1</span></button>
+        <button data-ab="dash" id="ab-btn-dash" class="hud-ab-btn"><span class="hud-ab-key">E</span><span class="hud-ab-name">DASH</span><span class="hud-ab-meta" id="ab-meta-dash">RDY</span></button>
+        <button data-ab="flash" id="ab-btn-flash" class="hud-ab-btn"><span class="hud-ab-key">C</span><span class="hud-ab-name">FLASH</span><span class="hud-ab-meta" id="ab-meta-flash">1</span></button>
+        <button data-ab="ult" id="ab-btn-ult" class="hud-ab-btn"><span class="hud-ab-key">X</span><span class="hud-ab-name">ULT</span><span class="hud-ab-meta" id="ab-meta-ult">0/8</span></button>
+      </div>
+      <div id="hud-ab-prompt" class="hud-ab-prompt hud-interactive hidden">
+        <span id="hud-ab-prompt-txt">AIMING</span>
+        <button id="hud-ab-confirm" class="btn btn-primary" style="padding:4px 10px;font-size:11px;">CONFIRM</button>
+        <button id="hud-ab-cancel" class="btn" style="padding:4px 10px;font-size:11px;">CANCEL</button>
+      </div>
+      <div id="hud-smoke-overlay" class="hud-smoke-overlay hidden">
+        <div style="font-size:13px;font-weight:900;color:#38bdf8;letter-spacing:0.1em;">TAP MAP TO PLACE SMOKE (MAX 32m)</div>
+        <canvas id="hud-smoke-canvas" class="hud-smoke-canvas" width="280" height="280"></canvas>
+        <button id="hud-smoke-cancel" class="btn">CANCEL</button>
+      </div>
+      <div id="hud-flash-overlay" class="hud-flash-overlay"></div>
+      <div id="hud-ult-banner" class="hud-ult-banner hidden">REVIVE ACTIVE — 10.0s | NEED 2K or 1K+1A</div>
 
       <div id="hud-killfeed" class="hud-killfeed"></div>
       <div id="hud-banner" class="hud-banner hidden"></div>
       <div id="hud-net-banner" class="hud-net-banner hidden"></div>
       <div id="hud-spectate-bar" class="hud-spectate-bar hud-interactive hidden"></div>
+
+      <div id="hud-spike-prog" class="hud-spike-prog hidden">
+        <div id="hud-spike-prog-label" class="hud-spike-prog-label">PLANTING...</div>
+        <div class="hud-spike-bar">
+          <div id="hud-spike-bar-fill" class="hud-spike-bar-fill"></div>
+          <div id="hud-spike-half-tick" class="hud-spike-half-tick hidden"></div>
+        </div>
+      </div>
 
       <div id="hud-vitals" class="hud-vitals">
         <div id="hud-bonus-wrap" class="hidden" style="display:flex;align-items:center;gap:6px;">
@@ -5815,6 +7741,7 @@ class GameHud {
       <div id="hud-perf" class="hud-perf ${(this.save.settings.showFps || this.save.settings.showFpsPing) ? '' : 'hidden'}">60 FPS</div>
 
       <button id="hud-buy-btn" class="btn btn-primary hud-interactive hidden" style="position:absolute;top:54px;left:50%;transform:translateX(-50%);">${t('hud_buy_btn', this.lang)}</button>
+      <button id="ctrl-spike-act" class="hud-spike-act hud-interactive hidden">HOLD: PLANT</button>
 
       <!-- Touch Controls -->
       <div id="ctrl-joy" class="hud-joystick-base hud-interactive" style="left:${(l.joystick || DEFAULT_HUD_LAYOUT.joystick).x}%;top:${(l.joystick || DEFAULT_HUD_LAYOUT.joystick).y}%;">
@@ -5913,6 +7840,15 @@ class GameHud {
       e.currentTarget.classList.toggle('active-toggle', active);
     };
 
+    const spikeActBtn = document.getElementById('ctrl-spike-act');
+    if (spikeActBtn) {
+      const startHold = (e) => { e.preventDefault(); e.stopPropagation(); this.input.spikeHold = true; spikeActBtn.classList.add('holding'); };
+      const stopHold = (e) => { if (e) e.stopPropagation(); this.input.spikeHold = false; spikeActBtn.classList.remove('holding'); };
+      spikeActBtn.onpointerdown = startHold;
+      spikeActBtn.onpointerup = stopHold;
+      spikeActBtn.onpointercancel = stopHold;
+      spikeActBtn.onpointerleave = stopHold;
+    }
 
     root.querySelectorAll('[data-slot]').forEach((b) => {
       b.onpointerdown = (e) => {
@@ -5921,6 +7857,19 @@ class GameHud {
         this.cb.onSlot(slot);
       };
     });
+
+    root.querySelectorAll('[data-ab]').forEach((b) => {
+      b.onpointerdown = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        this.cb.onAbilityTap?.(b.getAttribute('data-ab'));
+      };
+    });
+    const abConf = document.getElementById('hud-ab-confirm');
+    const abCanc = document.getElementById('hud-ab-cancel');
+    const smCanc = document.getElementById('hud-smoke-cancel');
+    if (abConf) abConf.onclick = () => this.cb.onAbilityConfirm?.();
+    if (abCanc) abCanc.onclick = () => this.cb.onAbilityCancel?.();
+    if (smCanc) smCanc.onclick = () => this.cb.onAbilityCancel?.();
 
     document.getElementById('hud-quit').onclick = () => this.cb.onQuitRequest();
     document.getElementById('hud-pause').onclick = () => this.cb.onPause?.();
@@ -6013,6 +7962,7 @@ class GameHud {
         if (prev) {
           this.input.lookDX += e.clientX - prev.x;
           this.input.lookDY += e.clientY - prev.y;
+          this.input.lastLookType = e.pointerType === 'mouse' ? 'mouse' : 'touch';
         }
         this.lastLook.set(e.pointerId, { x: e.clientX, y: e.clientY });
       }
@@ -6062,9 +8012,10 @@ class GameHud {
   consumeLookDelta() {
     const dx = this.input.lookDX;
     const dy = this.input.lookDY;
+    const type = this.input.lastLookType || 'touch';
     this.input.lookDX = 0;
     this.input.lookDY = 0;
-    return { dx, dy };
+    return { dx, dy, type };
   }
 
   setSpectateMode(active) {
@@ -6151,6 +8102,9 @@ class GameHud {
         if (p.sidearmId && WEAPONS[p.sidearmId]) b.textContent = `2 ${WEAPONS[p.sidearmId].name}`;
       } else if (slot === 3) {
         b.textContent = '3 Knife';
+      } else if (slot === 4) {
+        b.classList.toggle('hidden', !p.hasSpike);
+        b.textContent = '4 Spike';
       }
     });
 
@@ -6273,8 +8227,14 @@ class GameHud {
   showKillBanner(tags = []) {
     const km = this.save.settings.killMarker;
     const b = document.getElementById('hud-banner');
-    const hasMajor = tags.includes('ACE') || tags.includes('FLAWLESS') || tags.includes(t('banner_ace', this.lang)) || tags.includes(t('banner_flawless', this.lang));
-    const accent = hasMajor ? '#facc15' : km.color;
+    const majorSet = ['ACE', 'TEAM ACE', 'CLUTCH', 'FLAWLESS', 'THRIFTY', 'SPIKE PLANTED', 'SPIKE DEFUSED', 'SPIKE DETONATED',
+      t('banner_ace', this.lang), t('banner_team_ace', this.lang), t('banner_clutch', this.lang),
+      t('banner_flawless', this.lang), t('banner_thrifty', this.lang),
+      t('banner_spike_planted', this.lang), t('banner_spike_defused', this.lang), t('banner_spike_exploded', this.lang)];
+    const hasMajor = tags.some((tg) => majorSet.includes(tg));
+    const accent = tags.some((tg) => String(tg).includes('DETONATED') || String(tg).includes('PLANTED')) ? '#ef4444'
+      : tags.some((tg) => String(tg).includes('DEFUSED')) ? '#38bdf8'
+      : hasMajor ? '#facc15' : km.color;
     const svg = renderKillMarkerSvg(km.shape, accent, Math.round(46 * (km.size || 1)));
     const wing = `<svg width="160" height="18" viewBox="0 0 160 18" aria-hidden="true" style="display:block;margin:0 auto;">
       <polygon points="80,2 146,9 80,16 14,9" fill="rgba(15,23,42,0.84)" stroke="${accent}" stroke-width="1.4"/>
@@ -6283,7 +8243,52 @@ class GameHud {
     b.innerHTML = `<div class="kill-banner-card">${svg}${wing}<div class="kill-banner-text" style="color:${accent}">${tags.slice(0, 3).join(' • ')}</div></div>`;
     b.classList.remove('hidden');
     clearTimeout(this.kbTimer);
-    this.kbTimer = setTimeout(() => b.classList.add('hidden'), hasMajor ? 2400 : 1800);
+    this.kbTimer = setTimeout(() => b.classList.add('hidden'), hasMajor ? 2600 : 1800);
+  }
+
+  updateSpikeHud(info) {
+    const statusEl = document.getElementById('hud-spike-status');
+    const actBtn = document.getElementById('ctrl-spike-act');
+    const progWrap = document.getElementById('hud-spike-prog');
+    const progLbl = document.getElementById('hud-spike-prog-label');
+    const progFill = document.getElementById('hud-spike-bar-fill');
+    const halfTick = document.getElementById('hud-spike-half-tick');
+    if (!info || !info.enabled) {
+      if (statusEl) statusEl.classList.add('hidden');
+      if (actBtn) actBtn.classList.add('hidden');
+      if (progWrap) progWrap.classList.add('hidden');
+      return;
+    }
+    if (statusEl) {
+      if (info.statusText) {
+        statusEl.textContent = info.statusText;
+        statusEl.classList.remove('hidden', 'planted', 'defused');
+        if (info.statusKind) statusEl.classList.add(info.statusKind);
+      } else {
+        statusEl.classList.add('hidden');
+      }
+    }
+    if (actBtn) {
+      if (info.actionLabel) {
+        actBtn.textContent = info.actionLabel;
+        actBtn.classList.remove('hidden');
+        actBtn.classList.toggle('defuse', info.actionKind === 'defuse');
+      } else {
+        actBtn.classList.add('hidden');
+        actBtn.classList.remove('holding');
+      }
+    }
+    if (progWrap && progLbl && progFill && halfTick) {
+      if (info.progressFrac > 0) {
+        progWrap.classList.remove('hidden');
+        progWrap.classList.toggle('defuse', info.progressKind === 'defuse');
+        progLbl.textContent = info.progressLabel || '';
+        progFill.style.width = `${Math.max(0, Math.min(100, info.progressFrac * 100)).toFixed(1)}%`;
+        halfTick.classList.toggle('hidden', info.progressKind !== 'defuse');
+      } else {
+        progWrap.classList.add('hidden');
+      }
+    }
   }
 
   showDamageFlash() {
@@ -6383,7 +8388,7 @@ class GameHud {
     btn.title = statusText || (!enabled ? 'Voice disabled in Settings' : !available ? 'Voice: online only' : talking ? 'Tap to mute' : 'Tap to talk');
   }
 
-  updateMinimap(world, localActor, actors, spottedMap, nowMs, isArena) {
+  updateMinimap(world, localActor, actors, spottedMap, nowMs, isArena, spikeInfo = null) {
     const canvas = document.getElementById('hud-minimap');
     if (!canvas) return;
     const cfg = (this.save.settings && this.save.settings.minimap) || { enabled: true, size: 136, position: 'top-left' };
@@ -6441,6 +8446,45 @@ class GameHud {
       ctx.fillRect(toX(box.minX), toY(box.minZ), Math.max(1.5, (box.maxX - box.minX) * scale), Math.max(1.5, (box.maxZ - box.minZ) * scale));
     }
 
+    // Spike mode: plant zones (A/B/C), callouts & spike indicator
+    if (spikeInfo && spikeInfo.enabled && Array.isArray(world.sites)) {
+      world.sites.forEach((s) => {
+        const sx = toX(s.x), sy = toY(s.z);
+        const sr = Math.max(5, s.radius * scale);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 9px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(s.label, sx, sy);
+      });
+      if (Array.isArray(world.callouts)) {
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.58)';
+        ctx.font = '700 6px sans-serif';
+        ctx.textAlign = 'center';
+        world.callouts.forEach((co) => {
+          ctx.fillText(co.name, toX(co.x), toY(co.z));
+        });
+      }
+      if (spikeInfo.state === 'dropped' || spikeInfo.state === 'planted') {
+        const spx = toX(spikeInfo.x), spy = toY(spikeInfo.z);
+        if (spikeInfo.state === 'planted') {
+          const pulse = 5 + ((Math.sin(nowMs * 0.012) + 1) * 4);
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(spx, spy, pulse, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#ef4444';
+        } else {
+          ctx.fillStyle = '#facc15';
+        }
+        ctx.beginPath();
+        ctx.moveTo(spx, spy - 4); ctx.lineTo(spx + 4, spy); ctx.lineTo(spx, spy + 4); ctx.lineTo(spx - 4, spy);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
     // Teammates (always visible) & enemies (only while spotted within ~2s Valorant fade)
     for (let i = 0; i < actors.length; i++) {
       const a = actors[i];
@@ -6455,6 +8499,11 @@ class GameHud {
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 1;
         ctx.stroke();
+        if (spikeInfo && spikeInfo.enabled && a.hasSpike) {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(ax, ay, 5.8, 0, Math.PI * 2); ctx.stroke();
+        }
       } else {
         const entry = spottedMap && spottedMap.get(a.id);
         if (!entry || nowMs > entry.until) continue;
@@ -6499,8 +8548,10 @@ class GameHud {
   }
 
   setPerfText(text) {
-    const el = document.getElementById('hud-perf');
-    if (el) el.textContent = text;
+    if (this._lastPerfText === text) return;
+    this._lastPerfText = text;
+    if (!this._perfEl) this._perfEl = document.getElementById('hud-perf');
+    if (this._perfEl) this._perfEl.textContent = text;
   }
 
   destroy() {
@@ -6871,6 +8922,37 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
             `;
           }).join('')}
         </div>
+
+        ${opts.abilitiesEnabled ? (() => {
+          const ab = ensureActorAbilities(player);
+          const smMax = ab.smoke >= ZEY_ABILITIES.smoke.maxCharges;
+          const flMax = ab.flash >= ZEY_ABILITIES.flash.maxCharges;
+          const canSm = !smMax && player.money >= ZEY_ABILITIES.smoke.cost;
+          const canFl = !flMax && player.money >= ZEY_ABILITIES.flash.cost;
+          return `
+            <div style="margin-top:10px;">
+              <div style="font-size:11px;font-weight:900;color:#38bdf8;letter-spacing:0.08em;margin-bottom:6px;">AGENT ZEY ABILITIES</div>
+              <div class="grid-2" style="gap:8px;">
+                <button data-buy-ab="smoke" class="buy-item ${!canSm && !smMax ? 'cant-afford' : ''} ${smMax ? 'is-owned' : ''}" ${!canSm ? 'disabled' : ''}>
+                  <div class="row-between"><strong>Q • SMOKE (${ab.smoke}/${ZEY_ABILITIES.smoke.maxCharges})</strong><span style="color:${smMax ? '#4ade80' : canSm ? '#facc15' : '#ef4444'};font-weight:800;">${smMax ? 'FULL' : `$${ZEY_ABILITIES.smoke.cost}`}</span></div>
+                  <div class="buy-refund-note">Map-placed vision smoke (15s)</div>
+                </button>
+                <button data-buy-ab="flash" class="buy-item ${!canFl && !flMax ? 'cant-afford' : ''} ${flMax ? 'is-owned' : ''}" ${!canFl ? 'disabled' : ''}>
+                  <div class="row-between"><strong>C • FLASH (${ab.flash}/${ZEY_ABILITIES.flash.maxCharges})</strong><span style="color:${flMax ? '#4ade80' : canFl ? '#facc15' : '#ef4444'};font-weight:800;">${flMax ? 'FULL' : `$${ZEY_ABILITIES.flash.cost}`}</span></div>
+                  <div class="buy-refund-note">Wall-bounce 3s blind, zero delay</div>
+                </button>
+                <div class="buy-item is-owned" style="opacity:0.9;">
+                  <div class="row-between"><strong>E • DASH</strong><span style="color:#4ade80;font-weight:800;">FREE</span></div>
+                  <div class="buy-refund-note">Recharges every 12s • Shoot mid-dash</div>
+                </div>
+                <div class="buy-item" style="opacity:0.9;">
+                  <div class="row-between"><strong>X • REVIVE ULT</strong><span style="color:#f59e0b;font-weight:800;">${ab.ultPts}/${ZEY_ABILITIES.ult.reqPts} PTS</span></div>
+                  <div class="buy-refund-note">Kills/Assists/Plants charge revive</div>
+                </div>
+              </div>
+            </div>
+          `;
+        })() : ''}
       </div>
     `;
 
@@ -6899,6 +8981,19 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
           feedbackMsg = formatPurchaseMsg(out, lang);
           feedbackColor = out.netDelta > 0 ? '#4ade80' : '#7dd3fc';
           audio.playClick(1.15);
+          render();
+        }
+      };
+    });
+
+    modal.querySelectorAll('[data-buy-ab]').forEach((b) => {
+      b.onclick = () => {
+        const abId = b.getAttribute('data-buy-ab');
+        const out = callbacks.onBuyAbility?.(abId);
+        if (out && out.ok) {
+          feedbackMsg = out.msg;
+          feedbackColor = '#38bdf8';
+          audio.playClick(1.18);
           render();
         }
       };
@@ -7425,7 +9520,7 @@ function updateBotAI(bot, actors, world, dt, nowMs, config, onFireBot) {
     const e = actors[i];
     if (!e.alive || e.id === bot.id) continue;
     if (e.spawnProtectUntil && nowMs < e.spawnProtectUntil) continue;
-    if (config.mode === 'arena_strike' && e.team === bot.team) continue;
+    if (isTeamMode(config.mode) && e.team === bot.team) continue;
     const d = Math.hypot(e.x - bot.x, e.z - bot.z);
     if (d <= bestDist && hasLineOfSight(bot.x, bot.y + 1.5, bot.z, e.x, e.y + 1.4, e.z, world)) {
       bestDist = d;
@@ -7472,7 +9567,7 @@ function updateBotAI(bot, actors, world, dt, nowMs, config, onFireBot) {
   // Group lightly with nearest alive teammate in 5v5 so bots don't feed one by one
   let nearestAlly = null;
   let nearestAllyDist = Infinity;
-  if (!config.freezeInSpawn && config.mode === 'arena_strike') {
+  if (!config.freezeInSpawn && isTeamMode(config.mode)) {
     for (let i = 0; i < actors.length; i++) {
       const al = actors[i];
       if (!al.alive || al.id === bot.id || al.team !== bot.team) continue;
@@ -7542,13 +9637,18 @@ function updateBotAI(bot, actors, world, dt, nowMs, config, onFireBot) {
 
       let missChance = dp.missRate;
       const targetSpd = bestEnemy.speed || 0;
+      const timeVisibleSec = (nowMs - ai.spottedAt) / 1000;
       if (targetSpd > 1.2) missChance += dp.moveMissBonus;
       if (targetSpd > 2.6) missChance += dp.strafeMissBonus;
       if (!bestEnemy.grounded) missChance += dp.jumpMissBonus;
-      missChance = Math.min(0.94, Math.max(0.05, missChance));
+      // Harder for bots to laser players who just peeked around a corner
+      if (timeVisibleSec < dp.reactSec + 0.45) {
+        missChance += diffKey === 'easy' ? 0.20 : diffKey === 'normal' ? 0.16 : diffKey === 'hard' ? 0.09 : 0.05;
+      }
+      missChance = Math.min(0.95, Math.max(0.08, missChance));
 
       const isMiss = Math.random() < missChance;
-      const allowHeadshot = !isMiss && Math.random() < dp.headshotChance;
+      const allowHeadshot = !isMiss && timeVisibleSec > dp.reactSec + 0.3 && Math.random() < dp.headshotChance;
       const aimY = allowHeadshot ? (bestEnemy.y + 1.62) : (bestEnemy.y + 1.05);
 
       let dirX = dx / Math.max(0.5, bestDist);
@@ -7556,16 +9656,17 @@ function updateBotAI(bot, actors, world, dt, nowMs, config, onFireBot) {
       let dirZ = dz / Math.max(0.5, bestDist);
 
       if (isMiss) {
-        const err = dp.aimErrorRad * (0.7 + Math.random() * 0.9);
+        const err = dp.aimErrorRad * (0.75 + Math.random() * 0.9);
         const side = Math.random() < 0.5 ? -1 : 1;
         dirX += (-dz / Math.max(0.5, bestDist)) * side * err;
         dirZ += (dx / Math.max(0.5, bestDist)) * side * err;
         dirY += (Math.random() - 0.5) * err * 0.7;
       } else {
-        const tiny = 0.014;
-        dirX += (Math.random() - 0.5) * tiny;
-        dirY += (Math.random() - 0.5) * tiny;
-        dirZ += (Math.random() - 0.5) * tiny;
+        // Natural human dispersion scaled by difficulty (no robotic dead-center snaps)
+        const disp = Math.min(0.05, dp.aimErrorRad * 0.22);
+        dirX += (Math.random() - 0.5) * disp;
+        dirY += (Math.random() - 0.5) * disp * 0.8;
+        dirZ += (Math.random() - 0.5) * disp;
       }
 
       const len = Math.hypot(dirX, dirY, dirZ) || 1;
@@ -7619,6 +9720,38 @@ function updateBotAI(bot, actors, world, dt, nowMs, config, onFireBot) {
       const sd = Math.max(0.4, nearestAllyDist);
       vx += (sx / sd) * 1.4;
       vz += (sz / sd) * 1.4;
+    }
+    // Spike mode objective steering (carrier plants; attackers push dropped/planted; defenders rotate & defuse)
+    if (!config.freezeInSpawn && config.isSpikeMode && config.spikeState && world.sites && world.sites.length > 0) {
+      const sp = config.spikeState;
+      const isAttacker = bot.team === config.attackerTeam;
+      let goal = null;
+      if (isAttacker && bot.hasSpike && sp.state === 'carried') {
+        if (ai.targetSiteIdx === undefined) ai.targetSiteIdx = Math.floor(Math.random() * world.sites.length);
+        goal = world.sites[ai.targetSiteIdx % world.sites.length];
+      } else if (isAttacker && sp.state === 'dropped') {
+        goal = { x: sp.x, z: sp.z };
+      } else if (!isAttacker && sp.state === 'planted') {
+        goal = { x: sp.x, z: sp.z };
+      } else if (isAttacker && sp.state === 'planted') {
+        goal = { x: sp.x, z: sp.z };
+      } else if (!isAttacker && sp.state === 'carried') {
+        if (ai.targetSiteIdx === undefined) ai.targetSiteIdx = Math.abs((bot.id || '').charCodeAt(0) || 0) % world.sites.length;
+        goal = world.sites[ai.targetSiteIdx % world.sites.length];
+      }
+      if (goal) {
+        const ox = goal.x - bot.x;
+        const oz = goal.z - bot.z;
+        const od = Math.hypot(ox, oz);
+        const stopDist = (sp.state === 'planted' && !isAttacker) ? 1.5 : (bot.hasSpike && isAttacker ? 1.8 : 4.2);
+        if (od > stopDist) {
+          vx = (ox / od) * moveSpeed * 0.92;
+          vz = (oz / od) * moveSpeed * 0.92;
+        } else {
+          vx *= 0.15;
+          vz *= 0.15;
+        }
+      }
     }
     const travelYaw = Math.atan2(-vx, -vz);
     bot.yaw = turnTowardAngle(bot.yaw, travelYaw, dp.turnSpeedRad * dt);
@@ -9241,9 +11374,15 @@ class MatchEngine {
     fill.position.set(-16, 14, -18);
     this.scene.add(hemi, dir, fill);
 
+    const mapId = this.config.mapId || 'yard';
+    HDPackManager.disposeMapTextures(null);
+    audio.evictAmbienceBuffers(mapId);
+    audio.setVoiceLimitForPreset(initGfx.id);
     const hdWarm = await HDPackManager.warmMemoryIfEnabled(Boolean(this.save.settings.hdPackEnabled));
-    this.world = buildGameMap(THREE, this.scene, this.config.mapId || 'yard', this.save.settings.theme, this.config.seed || 1337, {
-      hdPackEnabled: Boolean(this.save.settings.hdPackEnabled && hdWarm)
+    this.world = buildGameMap(THREE, this.scene, mapId, this.save.settings.theme, this.config.seed || 1337, {
+      hdPackEnabled: Boolean(this.save.settings.hdPackEnabled && hdWarm),
+      maxTexSize: initGfx.maxTexSize || 512,
+      showSites: this.config.mode === 'arena_strike'
     });
     if (this.world.lighting) {
       const L = this.world.lighting;
@@ -9253,16 +11392,28 @@ class MatchEngine {
       fill.color.set(L.fillCol); fill.intensity = L.fillInt;
     }
     if (this.save.settings.hdPackEnabled) {
-      audio.preloadWeaponSfx(true);
-      audio.startMapAmbience(this.config.mapId || 'yard', true);
+      audio.preloadWeaponSfx(true, initGfx.id);
+      audio.startMapAmbience(mapId, true);
     }
+    this.perf.onMemoryFallback = (saferPreset) => {
+      this.save = updateSave((sv) => {
+        sv.settings.graphicsQuality = saferPreset;
+        sv.settings.renderScaleOverride = 0;
+        sv.settings.adaptiveQuality = true;
+      });
+      this.perf.settings = this.save.settings;
+      audio.setQualityTier(saferPreset);
+      this.applyGraphicsSettingsLive();
+      showTransientToast(`Low memory detected — switched safely to ${saferPreset.replace(/_/g, ' ').toUpperCase()}`);
+    };
     this.fx = new FxPool(THREE, this.scene, this.perf);
     this.fpRig = new FirstPersonRig(THREE, this.camera, this.save);
     this.applyGraphicsSettingsLive();
 
     this.initRoundState();
     this.initActors();
-    this.setBuyBarriersActive(this.config.mode === 'arena_strike' && this.roundState.phase === 'buy');
+    this.initSpikeForRound();
+    this.setBuyBarriersActive(isTeamMode(this.config.mode) && this.roundState.phase === 'buy');
 
     this.hud = new GameHud(hudRoot, this.save, this.config, {
       onJump: () => this.tryJump(true),
@@ -9280,7 +11431,10 @@ class MatchEngine {
       onSwitchToBots: () => this.switchToBotsFallback(),
       onQuickChat: (idx) => this.sendQuickChat(idx),
       onSendChat: (text) => this.sendTextChat(text),
-      onToggleMic: () => this.toggleVoiceMic()
+      onToggleMic: () => this.toggleVoiceMic(),
+      onAbilityTap: (abId) => this.enterAbilityAim(abId),
+      onAbilityConfirm: () => this.confirmAbilityAim(),
+      onAbilityCancel: () => this.cancelAbilityAim()
     });
 
     this.voice = new VoiceChatManager(
@@ -9335,6 +11489,31 @@ class MatchEngine {
       this.renderer.render(this.scene, this.camera);
     };
     this.rafId = requestAnimationFrame(loop);
+
+    // Task 13: Short skippable in-engine Agent Zey match-start intro sting & portrait card
+    try {
+      audio.playZeyIntroSting();
+      const introCard = document.createElement('div');
+      introCard.id = 'zey-match-intro';
+      introCard.style.cssText = 'position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:radial-gradient(circle at 50% 45%, rgba(56,189,248,0.18), rgba(2,6,23,0.72));transition:opacity 0.28s ease;';
+      const portrait = getZeyPortraitDataUrl('headshot', this.config.team === 'moon' ? '#38bdf8' : '#f59e0b');
+      introCard.innerHTML = `<div style="display:flex;align-items:center;gap:16px;padding:16px 24px;border-radius:16px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.45);box-shadow:0 18px 40px rgba(0,0,0,0.45);">
+        <img src="${portrait}" alt="Agent Zey" style="width:72px;height:72px;border-radius:12px;object-fit:cover;border:2px solid #38bdf8;" />
+        <div>
+          <div style="font-size:11px;letter-spacing:0.14em;color:#38bdf8;font-weight:700;">${AGENT_ZEY.role}</div>
+          <div style="font-size:28px;font-weight:900;color:#f8fafc;line-height:1.05;">AGENT ${AGENT_ZEY.name}</div>
+          <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Tap to skip</div>
+        </div>
+      </div>`;
+      const dismissIntro = () => {
+        if (!introCard.parentNode) return;
+        introCard.style.opacity = '0';
+        setTimeout(() => introCard.remove(), 280);
+      };
+      introCard.onclick = dismissIntro;
+      hudRoot.appendChild(introCard);
+      setTimeout(dismissIntro, 2400);
+    } catch (_) {}
   }
 
   applyGraphicsSettingsLive() {
@@ -9358,7 +11537,12 @@ class MatchEngine {
       this.perf.renderer = this.renderer;
     }
 
-    this.scene.fog = null;
+    // Cheap soft distance fog for clean depth separation (no blur, zero heavy shader cost)
+    const skyCol = (this.scene && this.scene.background && this.scene.background.isColor) ? this.scene.background : new this.THREE.Color('#1e293b');
+    const vd = gfx.viewDistance || 140;
+    this.scene.fog = gfx.id === 'very_very_low' ? null : new this.THREE.Fog(skyCol, vd * 0.44, vd * 0.98);
+    // Clean color grading without heavy post-processing passes
+    this.renderer.domElement.classList.toggle('gfx-graded', gfx.id !== 'very_very_low');
     this.renderer.toneMapping = this.THREE.NoToneMapping;
     this.renderer.shadowMap.enabled = gfx.shadows === 'soft';
     this.renderer.shadowMap.type = this.THREE.BasicShadowMap;
@@ -9368,10 +11552,19 @@ class MatchEngine {
     this.perf.settings = this.save.settings;
     this.perf.applyScale();
 
-    // Update view distance live
-    if (this.camera && this.camera.far !== gfx.viewDistance) {
-      this.camera.far = gfx.viewDistance;
-      this.camera.updateProjectionMatrix();
+    // Update view distance & base FOV live
+    if (this.camera) {
+      const baseFov = chClamp(this.save.settings.fov, 60, 105, 75);
+      const z = (this.local && this.getActiveWeapon(this.local)?.scopeZooms?.[this.local.scopeIdx]) || 1.0;
+      const targetFov = z > 1.05 ? Math.max(9, Math.round(baseFov / z)) : baseFov;
+      if (this.camera.far !== gfx.viewDistance || this.camera.fov !== targetFov) {
+        this.camera.far = gfx.viewDistance;
+        this.camera.fov = targetFov;
+        this.camera.updateProjectionMatrix();
+      }
+    }
+    if (this.fpRig && typeof this.fpRig.applyViewmodelSettings === 'function') {
+      this.fpRig.applyViewmodelSettings(this.save.settings.viewmodel);
     }
 
     // Update texture anisotropy for crispness
@@ -9387,11 +11580,18 @@ class MatchEngine {
       }
     });
 
-    // Toggle blob shadows & shadow map flags live
+    // Toggle blob shadows, enemy outlines & shadow map flags live
     const showBlob = gfx.shadows !== 'off';
+    const isWeakTier = gfx.id === 'very_very_low' || gfx.id === 'very_low';
+    const outlineCfg = this.save.settings.enemyOutline;
     if (this.meshes) {
-      this.meshes.forEach((mesh) => {
+      this.meshes.forEach((mesh, actorId) => {
         if (mesh?.userData?.shadow) mesh.userData.shadow.visible = showBlob;
+        const actor = this.actors ? this.actors.find((a) => a.id === actorId) : null;
+        if (actor && !actor.isLocal) {
+          const isEnemy = !isTeamMode(this.config.mode) || (this.local && actor.team !== this.local.team);
+          applyEnemyOutlineToMesh(mesh, outlineCfg, isEnemy, isWeakTier);
+        }
       });
     }
     if (this.world?.group) {
@@ -9417,36 +11617,347 @@ class MatchEngine {
       }
     }
 
-    // Toggle FPS counter live
+    // Apply voice limit & flat shading live for weak presets
+    audio.setVoiceLimitForPreset(gfx.id);
+    if (this.world?.group) {
+      const wantFlat = Boolean(gfx.flatShading);
+      this.world.group.traverse((obj) => {
+        if (obj.isMesh && obj.material && !obj.material.transparent && typeof obj.material.flatShading === 'boolean' && obj.material.flatShading !== wantFlat) {
+          obj.material.flatShading = wantFlat;
+          obj.material.needsUpdate = true;
+        }
+      });
+    }
+
+    // Toggle FPS / detailed Perf Overlay live
     const perfEl = document.getElementById('hud-perf');
-    if (perfEl) perfEl.classList.toggle('hidden', !(this.save.settings.showFps || this.save.settings.showFpsPing));
+    if (perfEl) {
+      const showPerf = Boolean(this.save.settings.showFps || this.save.settings.showFpsPing || this.save.settings.showPerfOverlay);
+      perfEl.classList.toggle('hidden', !showPerf);
+      perfEl.classList.toggle('hud-perf-detailed', Boolean(this.save.settings.showPerfOverlay));
+      if (!perfEl.dataset.boundToggle) {
+        perfEl.dataset.boundToggle = '1';
+        perfEl.style.pointerEvents = 'auto';
+        perfEl.style.cursor = 'pointer';
+        perfEl.title = 'Tap to toggle detailed performance stats';
+        perfEl.onclick = () => {
+          this.save = updateSave((sv) => { sv.settings.showPerfOverlay = !sv.settings.showPerfOverlay; });
+          perfEl.classList.toggle('hud-perf-detailed', Boolean(this.save.settings.showPerfOverlay));
+          if (this.hud && this.perf) {
+            const pMs = this.config.online && this.net?.getPing ? this.net.getPing() : 0;
+            this.hud.setPerfText(this.perf.getOverlayText(pMs, this.config.online));
+          }
+        };
+      }
+    }
   }
 
   initRoundState() {
-    const isSniper = this.config.mode === 'sniper_shooter';
+    const dm = isDeathmatchMode(this.config.mode);
+    const modeDef = getGameModeDef(this.config.mode);
+    const isShort = Boolean(this.config.shortGame);
+    this.abilitiesEnabled = areAbilitiesEnabled(this.config.mode);
+    this.isSpikeMode = this.config.mode === 'arena_strike';
     this.roundState = {
       round: 1,
-      maxRounds: this.config.shortGame ? 7 : 15,
-      winTarget: this.config.shortGame ? 4 : 8,
+      maxRounds: dm ? 1 : (isShort ? (modeDef.shortMaxRounds || 6) : (modeDef.maxRounds || 12)),
+      winTarget: dm ? (modeDef.killLimit || 25) : (isShort ? (modeDef.shortWinTarget || 4) : (modeDef.winTarget || 5)),
+      killLimit: dm ? (modeDef.killLimit || 25) : 0,
       overtime: false,
-      phase: isSniper ? 'fight' : 'buy',
-      timer: isSniper ? 180 : 20,
+      phase: dm ? 'fight' : 'buy',
+      timer: dm ? (modeDef.matchTime || 300) : (this.isSpikeMode ? SPIKE_CONFIG.BUY_TIME : (modeDef.buyTime || 20)),
       sunScore: 0,
       moonScore: 0,
+      attackerTeam: 'sun',
       lossStreakSun: 0,
       lossStreakMoon: 0,
       roundSunDeaths: 0,
-      roundMoonDeaths: 0
+      roundMoonDeaths: 0,
+      sunLoadoutVal: 0,
+      moonLoadoutVal: 0,
+      roundPlanted: false,
+      sunClutchCand: null,
+      moonClutchCand: null
     };
+    this.spike = null;
+    this.spikeKeyHeld = false;
+    this.aimingAbility = null;
+    this.activeSmokes = [];
+    this.activeFlashes = [];
+    if (this.world) this.world.activeSmokes = this.activeSmokes;
+  }
+
+  ensureSpikeMesh() {
+    if (this.spikeMesh || !this.scene || !this.THREE) return;
+    const THREE = this.THREE;
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.32, 0),
+      new THREE.MeshBasicMaterial({ color: '#facc15' })
+    );
+    core.position.y = 0.42;
+    g.add(core);
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.34, 0.22, 8),
+      new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.4, metalness: 0.7 })
+    );
+    base.position.y = 0.11;
+    g.add(base);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.55, 0.78, 24),
+      new THREE.MeshBasicMaterial({ color: '#facc15', side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.05;
+    g.add(ring);
+    g.userData.core = core;
+    g.userData.ring = ring;
+    g.visible = false;
+    this.scene.add(g);
+    this.spikeMesh = g;
+  }
+
+  initSpikeForRound() {
+    if (!this.isSpikeMode) {
+      this.spike = null;
+      if (this.spikeMesh) this.spikeMesh.visible = false;
+      return;
+    }
+    this.ensureSpikeMesh();
+    const atkTeam = this.roundState.attackerTeam || 'sun';
+    this.actors.forEach((a) => {
+      a.hasSpike = false;
+      if (a.activeSlot === 4) a.activeSlot = a.primaryId ? 1 : 2;
+    });
+    const attackers = this.actors.filter((a) => a.team === atkTeam);
+    // Prefer local player if on attacking team so players can immediately test Spike planting
+    const carrier = attackers.find((a) => a.isLocal) || attackers[0] || null;
+    if (carrier) carrier.hasSpike = true;
+    this.spike = {
+      state: carrier ? 'carried' : 'dropped',
+      carrierId: carrier ? carrier.id : null,
+      x: carrier ? carrier.x : 0,
+      y: 0,
+      z: carrier ? carrier.z : 0,
+      siteId: null,
+      fuseTimer: SPIKE_CONFIG.FUSE_TIME,
+      plantProg: 0,
+      defuseProg: 0,
+      halfDefused: false,
+      beepAccum: 0,
+      planterId: null,
+      defuserId: null
+    };
+    this.roundState.roundPlanted = false;
+    this.roundState.sunClutchCand = null;
+    this.roundState.moonClutchCand = null;
+    this.updateSpikeMesh(0);
+    if (this.local && this.local.isLocal) this.syncWeaponVisual();
+  }
+
+  updateSpikeMesh(dt) {
+    if (!this.spikeMesh || !this.spike) return;
+    const sp = this.spike;
+    const visible = sp.state === 'dropped' || sp.state === 'planted';
+    this.spikeMesh.visible = visible;
+    if (!visible) return;
+    this.spikeMesh.position.set(sp.x, sp.y || 0, sp.z);
+    const core = this.spikeMesh.userData.core;
+    const ring = this.spikeMesh.userData.ring;
+    if (core) {
+      core.rotation.y += dt * (sp.state === 'planted' ? 3.8 : 1.4);
+      const col = sp.state === 'planted' ? (Math.sin(performance.now() * 0.015) > 0 ? '#ef4444' : '#facc15') : '#facc15';
+      core.material.color.set(col);
+    }
+    if (ring) {
+      const s = sp.state === 'planted' ? (1 + (Math.sin(performance.now() * 0.012) + 1) * 0.65) : 1.0;
+      ring.scale.set(s, s, 1);
+      ring.material.color.set(sp.state === 'planted' ? '#ef4444' : '#facc15');
+    }
+  }
+
+  getSiteAt(x, z) {
+    const sites = (this.world && this.world.sites) || [];
+    for (let i = 0; i < sites.length; i++) {
+      const s = sites[i];
+      if (Math.hypot(x - s.x, z - s.z) <= s.radius) return s;
+    }
+    return null;
+  }
+
+  dropSpikeAt(x, y, z) {
+    if (!this.isSpikeMode || !this.spike || this.spike.state !== 'carried') return;
+    this.spike.state = 'dropped';
+    this.spike.carrierId = null;
+    this.spike.x = x;
+    this.spike.y = Math.max(0, y || 0);
+    this.spike.z = z;
+    this.spike.plantProg = 0;
+    this.spike.planterId = null;
+    this.actors.forEach((a) => { a.hasSpike = false; });
+    this.broadcastSpikeState();
+  }
+
+  broadcastSpikeState() {
+    if (this.config.online && this.net?.isHost?.() && this.spike) {
+      this.net.send({ type: 'spike', sp: this.spike, atk: this.roundState.attackerTeam });
+    }
+  }
+
+  updateSpikeLogic(dt, nowMs) {
+    if (!this.isSpikeMode || !this.spike) return;
+    const sp = this.spike;
+    const rs = this.roundState;
+    const isHost = !this.config.online || this.net?.isHost?.();
+    const atkTeam = rs.attackerTeam || 'sun';
+    const localHolding = Boolean(this.spikeKeyHeld || (this.hud && this.hud.input && this.hud.input.spikeHold));
+
+    // Track 1v2+ clutch candidates
+    if (rs.phase === 'fight') {
+      const sunAlive = this.actors.filter((a) => a.team === 'sun' && a.alive);
+      const moonAlive = this.actors.filter((a) => a.team === 'moon' && a.alive);
+      if (sunAlive.length === 1 && moonAlive.length >= 2 && !rs.sunClutchCand) rs.sunClutchCand = sunAlive[0].id;
+      if (moonAlive.length === 1 && sunAlive.length >= 2 && !rs.moonClutchCand) rs.moonClutchCand = moonAlive[0].id;
+    }
+
+    if (sp.state === 'carried') {
+      const carrier = this.actors.find((a) => a.id === sp.carrierId && a.alive);
+      if (carrier) {
+        sp.x = carrier.x; sp.y = carrier.y; sp.z = carrier.z;
+      } else if (isHost) {
+        this.dropSpikeAt(sp.x, 0, sp.z);
+      }
+    }
+
+    // Auto-pickup dropped spike by alive attacker within 2.3m
+    if (isHost && rs.phase === 'fight' && sp.state === 'dropped') {
+      for (let i = 0; i < this.actors.length; i++) {
+        const a = this.actors[i];
+        if (!a.alive || a.team !== atkTeam) continue;
+        if (Math.hypot(a.x - sp.x, a.z - sp.z) <= SPIKE_CONFIG.PICKUP_RADIUS) {
+          a.hasSpike = true;
+          sp.state = 'carried';
+          sp.carrierId = a.id;
+          sp.plantProg = 0;
+          if (a.isLocal) this.hud?.pushPersonalKillFeed('You picked up the Spike');
+          this.broadcastSpikeState();
+          break;
+        }
+      }
+    }
+
+    // Planting logic (hold E / touch PLANT inside site while carrying spike)
+    if (rs.phase === 'fight' && sp.state === 'carried' && isHost) {
+      let activePlanter = null;
+      const carrier = this.actors.find((a) => a.id === sp.carrierId && a.alive);
+      if (carrier) {
+        const site = this.getSiteAt(carrier.x, carrier.z);
+        if (site) {
+          const wantsPlant = carrier.isLocal
+            ? localHolding
+            : (carrier.isBot && !(carrier.ai && carrier.ai.targetId));
+          if (wantsPlant) {
+            activePlanter = carrier;
+            sp.planterId = carrier.id;
+            sp.plantProg = Math.min(SPIKE_CONFIG.PLANT_TIME, sp.plantProg + dt);
+            if (sp.plantProg >= SPIKE_CONFIG.PLANT_TIME) {
+              sp.state = 'planted';
+              sp.siteId = site.id;
+              sp.x = carrier.x; sp.y = 0; sp.z = carrier.z;
+              sp.fuseTimer = SPIKE_CONFIG.FUSE_TIME;
+              sp.defuseProg = 0;
+              sp.halfDefused = false;
+              sp.beepAccum = 0;
+              sp.plantProg = 0;
+              carrier.hasSpike = false;
+              if (carrier.activeSlot === 4) {
+                carrier.activeSlot = carrier.primaryId ? 1 : 2;
+                if (carrier.isLocal) this.syncWeaponVisual();
+              }
+              carrier.money = Math.min(ECONOMY.MONEY_CAP, carrier.money + SPIKE_CONFIG.PLANT_BONUS_CREDITS);
+              if (this.abilitiesEnabled) ensureActorAbilities(carrier).ultPts = Math.min(ZEY_ABILITIES.ult.reqPts, ensureActorAbilities(carrier).ultPts + 1);
+              rs.roundPlanted = true;
+              audio.playSpikePlant();
+              this.hud?.showKillBanner([t('banner_spike_planted', this.lang)]);
+              this.hud?.pushPersonalKillFeed(`SPIKE PLANTED @ ${site.id} (+$${SPIKE_CONFIG.PLANT_BONUS_CREDITS})`);
+              this.broadcastSpikeState();
+            }
+          }
+        }
+      }
+      if (!activePlanter) {
+        sp.plantProg = 0;
+        sp.planterId = null;
+      }
+    }
+
+    // Planted fuse countdown + speeding beeps + Defuse (7s with 3.5s half-checkpoint)
+    if (rs.phase === 'fight' && sp.state === 'planted') {
+      sp.fuseTimer -= dt;
+      const urgency = 1 - Math.max(0, sp.fuseTimer / SPIKE_CONFIG.FUSE_TIME);
+      const beepInterval = sp.fuseTimer <= 5 ? 0.14 : sp.fuseTimer <= 10 ? 0.28 : sp.fuseTimer <= 20 ? 0.52 : 0.95;
+      sp.beepAccum += dt;
+      if (sp.beepAccum >= beepInterval) {
+        sp.beepAccum = 0;
+        audio.playSpikeBeep(urgency);
+      }
+
+      if (isHost) {
+        if (sp.fuseTimer <= 0) {
+          sp.state = 'exploded';
+          audio.playSpikeExplode();
+          this.fx?.spawnImpact(sp.x, 1.0, sp.z, '#ef4444', 18);
+          this.hud?.showKillBanner([t('banner_spike_exploded', this.lang)]);
+          this.endArenaRound(atkTeam, 'exploded');
+          return;
+        }
+        let activeDefuser = null;
+        for (let i = 0; i < this.actors.length; i++) {
+          const a = this.actors[i];
+          if (!a.alive || a.team === atkTeam) continue;
+          if (Math.hypot(a.x - sp.x, a.z - sp.z) > SPIKE_CONFIG.DEFUSE_RADIUS) continue;
+          const wantsDefuse = a.isLocal
+            ? localHolding
+            : (a.isBot && !(a.ai && a.ai.targetId));
+          if (wantsDefuse) {
+            activeDefuser = a;
+            break;
+          }
+        }
+        if (activeDefuser) {
+          sp.defuserId = activeDefuser.id;
+          sp.defuseProg = Math.min(SPIKE_CONFIG.DEFUSE_TIME, sp.defuseProg + dt);
+          if (!sp.halfDefused && sp.defuseProg >= SPIKE_CONFIG.HALF_DEFUSE_TIME) {
+            sp.halfDefused = true;
+            audio.playClick(1.6);
+            this.hud?.pushPersonalKillFeed('HALF-DEFUSE SAVED (3.5s)');
+          }
+          if (sp.defuseProg >= SPIKE_CONFIG.DEFUSE_TIME) {
+            sp.state = 'defused';
+            if (this.abilitiesEnabled) ensureActorAbilities(activeDefuser).ultPts = Math.min(ZEY_ABILITIES.ult.reqPts, ensureActorAbilities(activeDefuser).ultPts + 1);
+            audio.playSpikeDefuse();
+            this.hud?.showKillBanner([t('banner_spike_defused', this.lang)]);
+            this.endArenaRound(atkTeam === 'sun' ? 'moon' : 'sun', 'defused');
+            return;
+          }
+        } else {
+          sp.defuserId = null;
+          sp.defuseProg = sp.halfDefused ? SPIKE_CONFIG.HALF_DEFUSE_TIME : 0;
+        }
+      }
+    }
+
+    this.updateSpikeMesh(dt);
   }
 
   initActors() {
     const isSniper = this.config.mode === 'sniper_shooter';
+    const isDm = this.config.mode === 'deathmatch';
     const maxHp = isSniper ? 150 : 100;
     const sniperPick = (this.config.sniperWeapon && WEAPONS[this.config.sniperWeapon]?.category === 'sniper')
       ? this.config.sniperWeapon
       : (['falcon', 'skyline', 'titan'].includes(this.save.equippedPrimary) ? this.save.equippedPrimary : 'skyline');
-    const defaultPrim = isSniper ? sniperPick : null;
+    const defaultPrim = isSniper ? sniperPick : (isDm ? (this.save.equippedPrimary && WEAPONS[this.save.equippedPrimary] ? this.save.equippedPrimary : 'arenful') : null);
     const roster = this.config.players && this.config.players.length > 0
       ? this.config.players
       : this.buildOfflineRoster();
@@ -9468,8 +11979,8 @@ class MatchEngine {
         maxHp,
         bonusHp: 0,
         bonusTimer: 0,
-        armor: 0,
-        armorId: null,
+        armor: isDm ? 25 : 0,
+        armorId: isDm ? 'light' : null,
         money: ECONOMY.START_MONEY,
         primaryId: defaultPrim,
         sidearmId: isSniper ? null : 'pop',
@@ -9508,6 +12019,7 @@ class MatchEngine {
         netTarget: null
       };
       this.resetActorAmmo(actor);
+      ensureActorAbilities(actor);
       this.placeAtSpawn(actor, idx);
       this.actors.push(actor);
       if (actor.isLocal) this.local = actor;
@@ -9517,16 +12029,18 @@ class MatchEngine {
 
   buildOfflineRoster() {
     const list = [{ id: 'local', name: this.save.username || 'Player', isLocal: true, isBot: false, team: 'sun', look: this.save.character }];
-    if (this.config.mode === 'sniper_shooter') {
-      const count = Math.min(9, Math.max(1, this.config.botCount || 9));
+    const count = Math.min(9, Math.max(1, Number(this.config.botCount) || 9));
+    if (!isTeamMode(this.config.mode)) {
       for (let i = 1; i <= count; i++) {
         list.push({ id: `bot_${i}`, name: `noob${i}`, isBot: true, team: `ffa_${i}`, look: this.randomBotLook(i) });
       }
     } else {
-      for (let i = 1; i <= 4; i++) {
+      const allies = Math.floor((count - 1) / 2);
+      const enemies = count - allies;
+      for (let i = 1; i <= allies; i++) {
         list.push({ id: `sun_bot_${i}`, name: `Ally${i}`, isBot: true, team: 'sun', look: this.randomBotLook(i) });
       }
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= enemies; i++) {
         list.push({ id: `moon_bot_${i}`, name: `noob${i}`, isBot: true, team: 'moon', look: this.randomBotLook(i + 5) });
       }
     }
@@ -9551,11 +12065,18 @@ class MatchEngine {
   createRemoteMesh(actor) {
     const wId = actor.primaryId || actor.sidearmId || 'pop';
     const qTier = this.perf ? (this.perf.getEffectiveGfx().weaponModelQuality || 'high') : 'high';
+    const gfxId = this.perf ? this.perf.getEffectiveGfx().id : 'high';
+    const isEnemy = !isTeamMode(this.config.mode) || (this.local && actor.team !== this.local.team);
     const mesh = buildCharacterModel(this.THREE, actor.look, {
       team: this.config.mode === 'sniper_shooter' ? 'sun' : actor.team,
       weaponId: wId,
-      quality: qTier
+      quality: qTier,
+      isEnemy,
+      enemyOutline: this.save.settings.enemyOutline
     });
+    if (isEnemy) {
+      applyEnemyOutlineToMesh(mesh, this.save.settings.enemyOutline, true, gfxId === 'very_very_low' || gfxId === 'very_low');
+    }
     mesh.position.set(actor.x, actor.y, actor.z);
     this.scene.add(mesh);
     this.meshes.set(actor.id, mesh);
@@ -9603,6 +12124,7 @@ class MatchEngine {
   }
 
   getActiveWeapon(actor) {
+    if (actor.activeSlot === 4 && actor.hasSpike) return WEAPONS.spike;
     if (actor.activeSlot === 1 && actor.primaryId) return WEAPONS[actor.primaryId];
     if (actor.activeSlot === 2 && actor.sidearmId) return WEAPONS[actor.sidearmId];
     return WEAPONS.trusty_blade;
@@ -9633,7 +12155,7 @@ class MatchEngine {
     this.lastWeaponQuality = wq;
     this.fpRig.setWeapon(w, cfg, wq);
     this.local.scopeIdx = 0;
-    this.camera.fov = 75;
+    this.camera.fov = chClamp(this.save.settings.fov, 60, 105, 75);
     this.camera.updateProjectionMatrix();
     this.hud.setScope(1.0, w.category, w, 0);
     const sniperFrac = w.category === 'sniper' ? Math.max(0, 1 - this.local.boltCooldown / (w.fireInterval || 1.5)) : 1;
@@ -9642,7 +12164,7 @@ class MatchEngine {
 
   resetScope() {
     this.local.scopeIdx = 0;
-    this.camera.fov = 75;
+    this.camera.fov = chClamp(this.save.settings.fov, 60, 105, 75);
     this.camera.updateProjectionMatrix();
     this.hud?.setScope(1.0, 'rifle', null, 0);
   }
@@ -9652,7 +12174,8 @@ class MatchEngine {
     if (!p) { this.pendingSlot = slot; return false; }
     if (slot === 1 && !p.primaryId) return false;
     if (slot === 2 && !p.sidearmId) return false;
-    if (slot !== 1 && slot !== 2 && slot !== 3) return false;
+    if (slot === 4 && !p.hasSpike) return false;
+    if (slot !== 1 && slot !== 2 && slot !== 3 && slot !== 4) return false;
 
     if (p.activeSlot === slot) {
       this.fpRig.triggerInspect();
@@ -9723,7 +12246,8 @@ class MatchEngine {
     const clamped = Math.max(0, Math.min(zooms.length - 1, idx));
     this.local.scopeIdx = clamped;
     const z = zooms[clamped];
-    this.camera.fov = Math.max(9, Math.round(75 / z));
+    const baseFov = chClamp(this.save.settings.fov, 60, 105, 75);
+    this.camera.fov = Math.max(9, Math.round(baseFov / z));
     this.camera.updateProjectionMatrix();
     this.hud.setScope(z, w.category, w, clamped);
     audio.playClick(1.0 + clamped * 0.14);
@@ -9814,25 +12338,71 @@ class MatchEngine {
   }
 
   attachKeyboard() {
+    this.keysHeld = new Set();
+    const getKb = () => (this.save.settings && this.save.settings.keybinds) || {};
+    const getMb = () => (this.save.settings && this.save.settings.mousebinds) || { fire: 0, scope: 2 };
     this.keyHandler = (e) => {
-      if (!this.running || e.repeat) return;
+      if (!this.running) return;
+      const code = e.code || e.key;
       if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
-        if (this.paused) this.closePauseModal();
-        else this.openPauseModal();
+        if (!e.repeat) {
+          if (this.paused) this.closePauseModal();
+          else this.openPauseModal();
+        }
         return;
       }
       if (this.paused) return;
       const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.key === '1') this.switchSlot(1);
-      else if (e.key === '2') this.switchSlot(2);
-      else if (e.key === '3') this.switchSlot(3);
-      else if (e.key === 'f' || e.key === 'F') this.fpRig.triggerInspect();
-      else if (e.key === 'r' || e.key === 'R') this.startManualReload(true);
-      else if (e.key === ' ') { e.preventDefault(); this.tryJump(true); }
+      this.keysHeld.add(code);
+      if (e.repeat) return;
+      const kb = getKb();
+      if (code === (kb.slot1 || 'Digit1') || e.key === '1') this.switchSlot(1);
+      else if (code === (kb.slot2 || 'Digit2') || e.key === '2') this.switchSlot(2);
+      else if (code === (kb.slot3 || 'Digit3') || e.key === '3') this.switchSlot(3);
+      else if (code === 'Digit4' || e.key === '4') this.switchSlot(4);
+      else if (this.abilitiesEnabled && (code === 'KeyQ' || e.key === 'q' || e.key === 'Q')) this.enterAbilityAim('smoke');
+      else if (this.abilitiesEnabled && (code === 'KeyE' || e.key === 'e' || e.key === 'E')) {
+        const spPrompt = document.getElementById('ctrl-spike-act');
+        if (spPrompt && !spPrompt.classList.contains('hidden')) this.spikeKeyHeld = true;
+        else this.enterAbilityAim('dash');
+      }
+      else if (this.abilitiesEnabled && (code === 'KeyC' || e.key === 'c' || e.key === 'C')) this.enterAbilityAim('flash');
+      else if (this.abilitiesEnabled && (code === 'KeyX' || e.key === 'x' || e.key === 'X')) this.enterAbilityAim('ult');
+      else if (code === 'KeyE' || e.key === 'e' || e.key === 'E') this.spikeKeyHeld = true;
+      else if (code === (kb.inspect || 'KeyF')) this.fpRig.triggerInspect();
+      else if (code === (kb.reload || 'KeyR')) this.startManualReload(true);
+      else if (code === (kb.buy || 'KeyB') && isTeamMode(this.config.mode)) this.openArenaBuy();
+      else if (code === 'ControlLeft' || (!this.abilitiesEnabled && code === (kb.crouch || 'KeyC'))) { this.local.crouched = !this.local.crouched; }
+      else if (code === (kb.walk || 'ShiftLeft')) { if (this.hud) this.hud.input.walking = true; }
+      else if (code === (kb.jump || 'Space') || e.key === ' ') { e.preventDefault(); this.tryJump(true); }
       else if (e.key === '=' || e.key === '+') this.adjustScopeZoom(1);
       else if (e.key === '-' || e.key === '_') this.adjustScopeZoom(-1);
     };
+    this.keyUpHandler = (e) => {
+      const code = e.code || e.key;
+      if (this.keysHeld) this.keysHeld.delete(code);
+      const kb = getKb();
+      if (code === 'KeyE' || e.key === 'e' || e.key === 'E') this.spikeKeyHeld = false;
+      if (code === (kb.walk || 'ShiftLeft') && this.hud) this.hud.input.walking = false;
+    };
+    this.mouseDownHandler = (e) => {
+      if (!this.running || this.paused) return;
+      if (e.target && e.target.closest && e.target.closest('.hud-interactive')) return;
+      const mb = getMb();
+      if (e.button === (mb.fire ?? 0)) {
+        if (this.aimingAbility && this.aimingAbility !== 'smoke') { this.confirmAbilityAim(); return; }
+        if (this.hud) this.hud.input.firing = true;
+      } else if (e.button === (mb.scope ?? 2)) {
+        if (this.aimingAbility) { this.cancelAbilityAim(); return; }
+        this.handleRightAction();
+      }
+    };
+    this.mouseUpHandler = (e) => {
+      const mb = getMb();
+      if (e.button === (mb.fire ?? 0) && this.hud) this.hud.input.firing = false;
+    };
+    this.contextMenuHandler = (e) => { if (this.running && !this.paused) e.preventDefault(); };
     this.wheelHandler = (e) => {
       if (!this.running || this.paused) return;
       if ((this.local?.scopeIdx || 0) > 0) {
@@ -9840,6 +12410,10 @@ class MatchEngine {
       }
     };
     window.addEventListener('keydown', this.keyHandler);
+    window.addEventListener('keyup', this.keyUpHandler);
+    window.addEventListener('mousedown', this.mouseDownHandler);
+    window.addEventListener('mouseup', this.mouseUpHandler);
+    window.addEventListener('contextmenu', this.contextMenuHandler);
     window.addEventListener('wheel', this.wheelHandler, { passive: true });
   }
 
@@ -9866,6 +12440,7 @@ class MatchEngine {
       this.updateDeadCamera(dt);
     }
     this.updateBotsAndRemotes(dt, nowMs);
+    this.updateAbilities(dt);
     this.updateNameplates();
     this.syncHud(dt);
   }
@@ -9874,8 +12449,9 @@ class MatchEngine {
     const rs = this.roundState;
     rs.timer -= dt;
 
-    if (this.config.mode === 'sniper_shooter') {
-      if (rs.timer <= 0) {
+    if (isDeathmatchMode(this.config.mode)) {
+      const killHit = rs.killLimit > 0 && this.actors.some((a) => a.kills >= rs.killLimit);
+      if (rs.timer <= 0 || killHit) {
         this.finishMatch();
         return;
       }
@@ -9907,36 +12483,56 @@ class MatchEngine {
           }
         }
       }
-      this.hud.updateMatchHeader(`${Math.max(0, Math.ceil(rs.timer))}s`);
+      const topKills = this.local ? this.local.kills : 0;
+      const limitStr = rs.killLimit > 0 ? ` | ${topKills}/${rs.killLimit} K` : '';
+      this.hud.updateMatchHeader(`${Math.max(0, Math.ceil(rs.timer))}s${limitStr}`);
     } else {
-      // Arena Strike Buy / Fight phases
+      // Team round-based modes: Arena Strike / Arena / Skirmish
+      const modeDef = getGameModeDef(this.config.mode);
       const isHost = !this.config.online || this.net?.isHost?.();
       this.hud.setBuyVisible(rs.phase === 'buy' && this.local.alive);
       if (rs.phase === 'buy') {
         this.hud.updateMatchHeader(`${t('hud_buy_phase', this.lang)} ${Math.ceil(Math.max(0, rs.timer))}s | ${rs.sunScore} - ${rs.moonScore}`);
         if (rs.timer <= 0 && isHost) {
           rs.phase = 'fight';
-          rs.timer = 90;
+          rs.timer = this.isSpikeMode ? SPIKE_CONFIG.ROUND_TIME : (modeDef.roundTime || 90);
+          rs.sunLoadoutVal = this.actors.filter((a) => a.team === 'sun').reduce((s, a) => s + actorLoadoutValue(a), 0);
+          rs.moonLoadoutVal = this.actors.filter((a) => a.team === 'moon').reduce((s, a) => s + actorLoadoutValue(a), 0);
           this.setBuyBarriersActive(false);
           this.actors.forEach((a) => this.resetActorAmmo(a));
           audio.playClick(1.4);
           this.broadcastRoundState();
         }
       } else {
-        this.hud.updateMatchHeader(`${rs.sunScore} | ${Math.ceil(Math.max(0, rs.timer))}s | ${rs.moonScore}`);
+        if (this.isSpikeMode && this.spike && this.spike.state === 'planted') {
+          this.hud.updateMatchHeader(`${rs.sunScore} | 💣 ${Math.ceil(Math.max(0, this.spike.fuseTimer))}s | ${rs.moonScore}`);
+        } else {
+          this.hud.updateMatchHeader(`${rs.sunScore} | ${Math.ceil(Math.max(0, rs.timer))}s | ${rs.moonScore}`);
+        }
+        if (this.isSpikeMode) {
+          this.updateSpikeLogic(dt, nowMs);
+          if (rs.phase !== 'fight') return;
+        }
         if (isHost) {
           const sunAlive = this.actors.filter((a) => a.team === 'sun' && a.alive);
           const moonAlive = this.actors.filter((a) => a.team === 'moon' && a.alive);
-          if (sunAlive.length === 0 || moonAlive.length === 0 || rs.timer <= 0) {
-            let winner = 'sun';
-            if (sunAlive.length === 0) winner = 'moon';
-            else if (moonAlive.length === 0) winner = 'sun';
-            else {
+          const atkTeam = rs.attackerTeam || 'sun';
+          const defTeam = atkTeam === 'sun' ? 'moon' : 'sun';
+          const atkAlive = atkTeam === 'sun' ? sunAlive : moonAlive;
+          const defAlive = atkTeam === 'sun' ? moonAlive : sunAlive;
+          const spikePlanted = Boolean(this.isSpikeMode && this.spike && this.spike.state === 'planted');
+          if (defAlive.length === 0) {
+            this.endArenaRound(atkTeam, 'elim');
+          } else if (atkAlive.length === 0 && !spikePlanted) {
+            this.endArenaRound(defTeam, 'elim');
+          } else if (rs.timer <= 0 && !spikePlanted) {
+            if (this.isSpikeMode) {
+              this.endArenaRound(defTeam, 'time');
+            } else {
               const sunHp = sunAlive.reduce((s, a) => s + a.hp, 0);
               const moonHp = moonAlive.reduce((s, a) => s + a.hp, 0);
-              winner = sunHp >= moonHp ? 'sun' : 'moon';
+              this.endArenaRound(sunHp >= moonHp ? 'sun' : 'moon', 'time');
             }
-            this.endArenaRound(winner);
           }
         }
       }
@@ -9948,10 +12544,21 @@ class MatchEngine {
     }
   }
 
-  endArenaRound(winner) {
+  endArenaRound(winner, reason = 'elim') {
     const rs = this.roundState;
     const winnerDeaths = winner === 'sun' ? (rs.roundSunDeaths || 0) : (rs.roundMoonDeaths || 0);
     const isFlawless = winnerDeaths === 0;
+    const winActors = this.actors.filter((a) => a.team === winner);
+    const winLoadout = winner === 'sun' ? (rs.sunLoadoutVal || 0) : (rs.moonLoadoutVal || 0);
+    const loseLoadout = winner === 'sun' ? (rs.moonLoadoutVal || 0) : (rs.sunLoadoutVal || 0);
+    const isThrifty = loseLoadout >= 2000 && winLoadout < loseLoadout * 0.65;
+    const hasAce = winActors.some((a) => (a.roundKills || 0) >= 5);
+    const isTeamAce = !hasAce && winActors.length >= 5 && winActors.every((a) => (a.roundKills || 0) >= 1);
+    const clutchCandId = winner === 'sun' ? rs.sunClutchCand : rs.moonClutchCand;
+    const isClutch = Boolean(clutchCandId && this.actors.some((a) => a.id === clutchCandId && a.alive));
+    const wasPlanted = Boolean(rs.roundPlanted);
+    const atkTeamBeforeSwap = rs.attackerTeam || 'sun';
+
     if (winner === 'sun') {
       rs.sunScore++;
       rs.lossStreakSun = 0;
@@ -9978,14 +12585,19 @@ class MatchEngine {
     rs.roundMoonDeaths = 0;
     const halfRound = Math.ceil(rs.maxRounds / 2) + 1;
     const swapSides = rs.round === halfRound;
+    if (swapSides) {
+      rs.attackerTeam = atkTeamBeforeSwap === 'sun' ? 'moon' : 'sun';
+    }
 
     const wonLocalRound = this.local && this.local.team === winner;
     this.actors.forEach((a, idx) => {
+      const wasAttacker = a.team === atkTeamBeforeSwap;
       if (swapSides) a.team = a.team === 'sun' ? 'moon' : 'sun';
       a.roundKills = 0;
-      const won = a.team === winner;
+      const won = swapSides ? (a.team !== winner) : (a.team === winner);
       const streakBonus = a.team === 'sun' ? rs.lossStreakSun : rs.lossStreakMoon;
-      const reward = won ? ECONOMY.WIN_REWARD : ECONOMY.LOSS_REWARD + (streakBonus - ECONOMY.LOSS_STREAK_STEP);
+      let reward = won ? ECONOMY.WIN_REWARD : ECONOMY.LOSS_REWARD + (streakBonus - ECONOMY.LOSS_STREAK_STEP);
+      if (wasPlanted && wasAttacker) reward += SPIKE_CONFIG.PLANT_BONUS_CREDITS;
       a.money = Math.min(ECONOMY.MONEY_CAP, a.money + Math.max(ECONOMY.LOSS_REWARD, reward));
       if (!a.alive) {
         a.primaryId = null;
@@ -9996,12 +12608,20 @@ class MatchEngine {
       }
       this.placeAtSpawn(a, idx);
       this.resetActorAmmo(a);
+      const ab = ensureActorAbilities(a);
+      ab.dashReady = true; ab.dashCd = 0; ab.dashT = 0; ab.blindT = 0;
+      ab.ultActive = false; ab.ultTimer = 0; ab.ultKills = 0; ab.ultAssists = 0;
+      ab.smoke = Math.max(ab.smoke, ZEY_ABILITIES.smoke.startCharges);
+      ab.flash = Math.max(ab.flash, ZEY_ABILITIES.flash.startCharges);
       if (a.isBot) botBuyLoadout(a);
     });
+    this.clearAbilityWorldObjects();
 
+    const modeDef = getGameModeDef(this.config.mode);
     rs.phase = 'buy';
-    rs.timer = 20;
+    rs.timer = this.isSpikeMode ? SPIKE_CONFIG.BUY_TIME : (modeDef.buyTime || 20);
     this.setBuyBarriersActive(true);
+    this.initSpikeForRound();
     this.spectateId = null;
     this.spectateWeaponId = null;
     this.resetGlassPanels();
@@ -10010,14 +12630,20 @@ class MatchEngine {
     }
     this.syncWeaponVisual();
     this.hud.pushPersonalKillFeed(wonLocalRound ? t('round_win', this.lang) : t('round_loss', this.lang));
-    if (isFlawless && wonLocalRound) {
-      this.hud.showKillBanner([t('banner_flawless', this.lang)]);
-    }
+    const banners = [];
+    if (reason === 'defused') banners.push(t('banner_spike_defused', this.lang));
+    else if (reason === 'exploded') banners.push(t('banner_spike_exploded', this.lang));
+    if (hasAce) banners.push(t('banner_ace', this.lang));
+    else if (isTeamAce) banners.push(t('banner_team_ace', this.lang));
+    if (isClutch) banners.push(t('banner_clutch', this.lang));
+    if (isFlawless) banners.push(t('banner_flawless', this.lang));
+    if (isThrifty) banners.push(t('banner_thrifty', this.lang));
+    if (banners.length > 0) this.hud.showKillBanner(banners);
     this.broadcastRoundState();
   }
 
   setBuyBarriersActive(active) {
-    const on = Boolean(active && this.config.mode === 'arena_strike');
+    const on = Boolean(active && isTeamMode(this.config.mode));
     if (this.world?.buyBarriersGroup) {
       this.world.buyBarriersGroup.visible = on;
     }
@@ -10036,13 +12662,13 @@ class MatchEngine {
 
   recordDamage(victim, attacker, nowMs = performance.now()) {
     if (!victim || !attacker || victim.id === attacker.id) return;
-    if (this.config.mode === 'arena_strike' && victim.team === attacker.team) return;
+    if (isTeamMode(this.config.mode) && victim.team === attacker.team) return;
     if (!victim.damageBy) victim.damageBy = {};
     victim.damageBy[attacker.id] = { team: attacker.team, ts: nowMs };
   }
 
   getAssisterIds(killer, victim, nowMs = performance.now()) {
-    if (!victim || !victim.damageBy || this.config.mode !== 'arena_strike') return [];
+    if (!victim || !victim.damageBy || !isTeamMode(this.config.mode)) return [];
     const team = killer ? killer.team : null;
     const out = [];
     const entries = Object.entries(victim.damageBy);
@@ -10056,14 +12682,12 @@ class MatchEngine {
   }
 
   breakGlassPanel(box, broadcast = false) {
-    if (!box || box.broken) return;
-    box.broken = true;
-    const mesh = this.world?.glassPanels?.[box.glassIdx];
-    if (mesh) mesh.visible = false;
+    if (!box) return;
+    // Task 7: clear glass panels let bullets pass through WITHOUT breaking; play glass impact sound & spark
     const cx = (box.minX + box.maxX) / 2;
     const cy = (box.minY + box.maxY) / 2;
     const cz = (box.minZ + box.maxZ) / 2;
-    this.fx.spawnImpact(cx, cy, cz, '#7dd3fc', 12);
+    this.fx.spawnImpact(cx, cy, cz, '#7dd3fc', 4);
     const dist = this.local ? Math.hypot(cx - this.local.x, cz - this.local.z) : 0;
     audio.playGlassBreak(dist, this.computeStereoPan({ x: cx, z: cz }));
     if (broadcast && this.config.online && typeof box.glassIdx === 'number') {
@@ -10111,16 +12735,50 @@ class MatchEngine {
     const rules = getMovementRules(this.config.ruleset);
     let wCfg = getWeaponConfig(this.save, w.id);
 
-    // Look delta + sensitivity + aim assist
+    // Look delta + sensitivity + mild touch aim assist (EASY mode only; respects line-of-sight)
+    const accMode = this.config.accuracyMode || this.save.settings.accuracyMode || 'normal';
+    const isTouchDevice = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
     const look = this.paused ? { dx: 0, dy: 0 } : this.hud.consumeLookDelta();
     const zoom = (w.scopeZooms && w.scopeZooms[p.scopeIdx]) || 1.0;
-    let sens = (zoom > 2 ? this.save.settings.sensScope2 : zoom > 1 ? this.save.settings.sensScope1 : this.save.settings.sensHip);
-    sens *= (wCfg.sensMult || 1.0) * 0.0042;
-    if (rules.aimAssist > 0 && this.isAimingNearEnemy()) sens *= (1 - rules.aimAssist);
+    const isMouseLook = look.type === 'mouse';
+    const baseLookSens = isMouseLook ? (this.save.settings.sensMouse ?? this.save.settings.sensHip ?? 1.0) : (this.save.settings.sensHip ?? 1.0);
+    let sens = (zoom > 2 ? this.save.settings.sensScope2 : zoom > 1 ? this.save.settings.sensScope1 : baseLookSens);
+    sens *= (wCfg.sensMult || 1.0) * (isMouseLook ? 0.0028 : 0.0042);
+    if (accMode === 'easy' && !isMouseLook && isTouchDevice && this.isAimingNearEnemy()) {
+      sens *= (1 - Math.max(0.28, rules.aimAssist || 0.28));
+    }
 
     const inv = this.save.settings.invertY ? -1 : 1;
-    const dYaw = -look.dx * sens;
-    const dPitch = -look.dy * sens * inv;
+    let dYaw = -look.dx * sens;
+    let dPitch = -look.dy * sens * inv;
+    // Gentle magnetic touch assist toward visible enemy torso in EASY mode while actively aiming/dragging
+    if (accMode === 'easy' && isTouchDevice && !this.paused && (Math.abs(look.dx) + Math.abs(look.dy) > 0.2 || this.hud.input.firing)) {
+      const cpA = Math.cos(p.pitch);
+      const fxA = -Math.sin(p.yaw) * cpA, fyA = Math.sin(p.pitch), fzA = -Math.cos(p.yaw) * cpA;
+      let bestTarget = null, bestDot = 0.965;
+      for (let i = 0; i < this.actors.length; i++) {
+        const e = this.actors[i];
+        if (!e.alive || e.isLocal || (isTeamMode(this.config.mode) && e.team === p.team)) continue;
+        const vx = e.x - p.x, vy = (e.y + 1.25) - (p.y + 1.5), vz = e.z - p.z;
+        const d = Math.hypot(vx, vy, vz);
+        if (d > 42 || d < 0.8) continue;
+        const dot = (vx * fxA + vy * fyA + vz * fzA) / d;
+        if (dot > bestDot && hasLineOfSight(p.x, p.y + 1.5, p.z, e.x, e.y + 1.25, e.z, this.world)) {
+          bestDot = dot;
+          bestTarget = { dx: vx, dy: vy, dz: vz, dist: d };
+        }
+      }
+      if (bestTarget) {
+        const tYaw = Math.atan2(-bestTarget.dx, -bestTarget.dz);
+        const tPitch = Math.atan2(bestTarget.dy, bestTarget.dist);
+        let dyawDiff = tYaw - p.yaw;
+        while (dyawDiff > Math.PI) dyawDiff -= Math.PI * 2;
+        while (dyawDiff < -Math.PI) dyawDiff += Math.PI * 2;
+        const pull = Math.min(1, dt * 3.8);
+        dYaw += dyawDiff * pull * 0.45;
+        dPitch += (tPitch - p.pitch) * pull * 0.35;
+      }
+    }
     p.yaw += dYaw;
     p.pitch = Math.max(-1.45, Math.min(1.45, p.pitch + dPitch));
     // Pulling down manually cancels stored upward recoil recovery so aim never over-drops
@@ -10171,18 +12829,36 @@ class MatchEngine {
     if (!p.grounded) speed *= rules.airControl;
     if (freezeInSpawn) speed = 0;
 
-    const ix = this.paused ? 0 : this.hud.input.moveX;
-    const iy = this.paused ? 0 : this.hud.input.moveY;
+    let ix = this.paused ? 0 : this.hud.input.moveX;
+    let iy = this.paused ? 0 : this.hud.input.moveY;
+    if (!this.paused && this.keysHeld && this.keysHeld.size > 0) {
+      const kb = (this.save.settings && this.save.settings.keybinds) || {};
+      let kx = 0, ky = 0;
+      if (this.keysHeld.has(kb.right || 'KeyD') || this.keysHeld.has('ArrowRight')) kx += 1;
+      if (this.keysHeld.has(kb.left || 'KeyA') || this.keysHeld.has('ArrowLeft')) kx -= 1;
+      if (this.keysHeld.has(kb.forward || 'KeyW') || this.keysHeld.has('ArrowUp')) ky -= 1;
+      if (this.keysHeld.has(kb.back || 'KeyS') || this.keysHeld.has('ArrowDown')) ky += 1;
+      if (kx !== 0 || ky !== 0) {
+        const kLen = Math.hypot(kx, ky) || 1;
+        ix = kx / kLen;
+        iy = ky / kLen;
+      }
+    }
     const sinY = Math.sin(p.yaw);
     const cosY = Math.cos(p.yaw);
     const fwdX = -sinY, fwdZ = -cosY;
     const rightX = cosY, rightZ = -sinY;
 
-    const moveX = (rightX * ix - fwdX * iy) * speed;
-    const moveZ = (rightZ * ix - fwdZ * iy) * speed;
+    let moveX = (rightX * ix - fwdX * iy) * speed;
+    let moveZ = (rightZ * ix - fwdZ * iy) * speed;
+    const pab = ensureActorAbilities(p);
+    if (pab.dashT > 0) {
+      moveX = pab.dashVx;
+      moveZ = pab.dashVz;
+    }
     const curSpd = Math.hypot(moveX, moveZ);
 
-    if (p.prevSpd > 2.5 && curSpd <= 0.4) p.stopRecoverT = 0.15;
+    if (p.prevSpd > 2.0 && curSpd <= 0.45) p.stopRecoverT = 0.18;
     p.prevSpd = curSpd;
     p.speed = curSpd;
     p.walking = this.hud.input.walking;
@@ -10239,7 +12915,7 @@ class MatchEngine {
     }
 
     // Firing (NEVER auto-reloads!) & Smooth Tactical Recoil Recovery
-    const firingHeld = !freezeInSpawn && this.hud.input.firing;
+    const firingHeld = !freezeInSpawn && this.hud.input.firing && w.slot !== 4;
     if (firingHeld) {
       this.tryLocalFire(w, wCfg);
       if (w.fireMode === 'semi' || w.fireMode === 'bolt' || w.fireMode === 'pump' || w.fireMode === 'burst3') {
@@ -10272,7 +12948,11 @@ class MatchEngine {
     this.camera.rotation.y = p.yaw;
     this.camera.rotation.x = p.pitch;
 
-    this.fpRig.update(dt, curSpd, zoom > 1.05, p.grounded, p.vy, look.dx, look.dy, p.walking);
+    // Quick forward wall-proximity check so held weapon pulls back instead of clipping into walls
+    const wpCp = Math.cos(p.pitch);
+    const wpHit = raycastWorld(p.x, p.y + eyeH, p.z, -Math.sin(p.yaw) * wpCp, Math.sin(p.pitch), -Math.cos(p.yaw) * wpCp, this.world, 1.15);
+    const wallPull = wpHit && wpHit.hitWallDist > 0 ? Math.max(0, Math.min(1, (1.15 - wpHit.hitWallDist) / 0.72)) : 0;
+    this.fpRig.update(dt, curSpd, zoom > 1.05, p.grounded, p.vy, look.dx, look.dy, p.walking, wallPull);
 
     // Delta-compressed network state at up to 20 Hz with periodic 400ms keyframe
     if (this.config.online && this.net) {
@@ -10355,7 +13035,8 @@ class MatchEngine {
     }
 
     const pellets = w.pellets || 1;
-    const spreadDeg = computeSpreadDegrees(w, p, this.config.ruleset) + (opts.extraSpread || 0);
+    const accMode = this.config.accuracyMode || this.save.settings.accuracyMode || 'normal';
+    const spreadDeg = computeSpreadDegrees(w, p, this.config.ruleset, accMode) + (opts.extraSpread || 0);
     const origin = { x: p.x, y: p.y + (p.crouched ? 1.0 : 1.62), z: p.z };
 
     // Forward vector from camera yaw/pitch
@@ -10452,14 +13133,18 @@ class MatchEngine {
         kickPitchDeg = pt[0];
         kickYawDeg = pt[1] + (step >= 6 ? (Math.random() - 0.5) * 0.42 : (Math.random() - 0.5) * 0.08);
       }
-      const kickPitch = (kickPitchDeg * Math.PI) / 180;
-      const kickYaw = (kickYawDeg * Math.PI) / 180;
+      const step = p.sprayStep || 0;
+      const isEasyAcc = (this.config.accuracyMode || this.save.settings.accuracyMode || 'normal') === 'easy';
+      // EASY reduces recoil heavily; NORMAL ramps recoil faster while spamming
+      const recoilScale = isEasyAcc ? 0.52 : (1 + Math.min(0.65, step * 0.055));
+      const kickPitch = (kickPitchDeg * recoilScale * Math.PI) / 180;
+      const kickYaw = (kickYawDeg * recoilScale * Math.PI) / 180;
       const nextPitch = Math.min(1.45, p.pitch + kickPitch);
       p.recoilPitch = (p.recoilPitch || 0) + (nextPitch - p.pitch);
       p.recoilYaw = (p.recoilYaw || 0) + kickYaw;
       p.pitch = nextPitch;
       p.yaw += kickYaw;
-      p.sprayStep = (p.sprayStep || 0) + 1;
+      p.sprayStep = step + 1;
       p.sprayCount = p.sprayStep;
       p.recoilResetWait = Math.max(0.11, (w.fireInterval || 0.1) * (w.fireMode === 'semi' ? 2.1 : 1.25));
     }
@@ -10481,7 +13166,7 @@ class MatchEngine {
     if (this.multiKill.count === 3) tags.push('TRIPLE');
     if (this.multiKill.count === 4) tags.push('QUAD');
     const nextRoundKills = (killer.roundKills || 0) + 1;
-    if (this.config.mode === 'arena_strike' && nextRoundKills >= 5) {
+    if (isTeamMode(this.config.mode) && nextRoundKills >= 5) {
       tags.unshift(t('banner_ace', this.lang));
     } else if (this.multiKill.count >= 5) {
       tags.unshift(t('banner_ace', this.lang));
@@ -10500,10 +13185,13 @@ class MatchEngine {
     victim.bonusHp = 0;
     victim.bonusTimer = 0;
     victim.deathAnimT = 1.6;
-    if (this.config.mode === 'sniper_shooter') victim.respawnT = 3.0;
-    if (this.config.mode === 'arena_strike' && this.roundState) {
+    if (isDeathmatchMode(this.config.mode)) victim.respawnT = this.config.mode === 'deathmatch' ? 2.0 : 3.0;
+    if (isTeamMode(this.config.mode) && this.roundState) {
       if (victim.team === 'sun') this.roundState.roundSunDeaths = (this.roundState.roundSunDeaths || 0) + 1;
       else if (victim.team === 'moon') this.roundState.roundMoonDeaths = (this.roundState.roundMoonDeaths || 0) + 1;
+    }
+    if (victim.hasSpike && this.isSpikeMode) {
+      this.dropSpikeAt(victim.x, 0, victim.z);
     }
 
     for (let i = 0; i < assisterIds.length; i++) {
@@ -10513,6 +13201,17 @@ class MatchEngine {
       if (assister) {
         assister.assists = (assister.assists || 0) + 1;
         if (assister.isLocal) this.matchStats.assists++;
+        if (this.abilitiesEnabled) {
+          const aab = ensureActorAbilities(assister);
+          aab.ultPts = Math.min(ZEY_ABILITIES.ult.reqPts, aab.ultPts + 1);
+          if (aab.ultActive) {
+            aab.ultAssists++;
+            if (aab.ultKills >= 1 && aab.ultAssists >= 1) {
+              aab.ultActive = false; aab.ultTimer = 0;
+              if (assister.isLocal) this.hud?.showKillBanner(['REVIVE SECURED']);
+            }
+          }
+        }
       }
     }
 
@@ -10520,18 +13219,30 @@ class MatchEngine {
       killer.kills++;
       killer.roundKills = (killer.roundKills || 0) + 1;
       killer.streak++;
+      if (this.abilitiesEnabled) {
+        const kab = ensureActorAbilities(killer);
+        kab.ultPts = Math.min(ZEY_ABILITIES.ult.reqPts, kab.ultPts + 1);
+        if (kab.ultActive) {
+          kab.ultKills++;
+          const enemiesLeft = this.actors.filter((a) => a.team !== killer.team && a.alive).length;
+          if (kab.ultKills >= 2 || (kab.ultKills >= 1 && kab.ultAssists >= 1) || enemiesLeft === 0) {
+            kab.ultActive = false; kab.ultTimer = 0;
+            if (killer.isLocal) this.hud?.showKillBanner(['REVIVE SECURED']);
+          }
+        }
+      }
       if (this.config.mode === 'sniper_shooter' && !this.config.oneShot) {
         killer.bonusHp = 50;
         killer.bonusTimer = Math.min(15, 10 + killer.streak);
       }
-      if (this.config.mode === 'arena_strike') {
+      if (isTeamMode(this.config.mode)) {
         const bonus = killer.currentWeapon?.killBonus || 0;
         killer.money = Math.min(ECONOMY.MONEY_CAP, killer.money + ECONOMY.KILL_REWARD + bonus);
       }
     }
 
     // Alert nearby alive teammates of the victim so bots swing to trade the kill
-    if (killer && victim && this.config.mode === 'arena_strike') {
+    if (killer && victim && isTeamMode(this.config.mode)) {
       const nowTrade = performance.now();
       for (let i = 0; i < this.actors.length; i++) {
         const ally = this.actors[i];
@@ -10598,7 +13309,7 @@ class MatchEngine {
     const fx = -Math.sin(p.yaw) * cp, fy = Math.sin(p.pitch), fz = -Math.cos(p.yaw) * cp;
     for (let i = 0; i < this.actors.length; i++) {
       const e = this.actors[i];
-      if (!e.alive || e.isLocal || (this.config.mode === 'arena_strike' && e.team === p.team)) continue;
+      if (!e.alive || e.isLocal || (isTeamMode(this.config.mode) && e.team === p.team)) continue;
       const vx = e.x - p.x, vy = (e.y + 1.3) - (p.y + 1.5), vz = e.z - p.z;
       const d = Math.hypot(vx, vy, vz);
       if (d > 45 || d < 0.5) continue;
@@ -10609,7 +13320,7 @@ class MatchEngine {
   }
 
   getSpectateCandidates() {
-    const isArena = this.config.mode === 'arena_strike';
+    const isArena = isTeamMode(this.config.mode);
     const allies = this.actors.filter((a) => a.alive && !a.isLocal && (isArena ? a.team === this.local.team : true));
     return allies;
   }
@@ -10662,27 +13373,45 @@ class MatchEngine {
   }
 
   updateBotsAndRemotes(dt, nowMs) {
-    const freeze = this.config.mode === 'arena_strike' && this.roundState.phase === 'buy';
+    const freeze = isTeamMode(this.config.mode) && this.roundState.phase === 'buy';
     const isHost = !this.config.online || this.net?.isHost?.();
+    const gfx = this.perf ? this.perf.getEffectiveGfx() : GRAPHICS_PRESETS.medium;
+    const stagger = Math.max(1, gfx.aiStagger || 1);
+    this._aiFrame = ((this._aiFrame || 0) + 1) % 60000;
+    if (!this._tmpShotOrigin) this._tmpShotOrigin = { x: 0, y: 0, z: 0 };
     for (let i = 0; i < this.actors.length; i++) {
       const a = this.actors[i];
       if (a.isLocal) continue;
       if (a.isBot && isHost) {
-        updateBotAI(a, this.actors, this.world, dt, nowMs, {
-          mode: this.config.mode,
-          ruleset: this.config.ruleset,
-          difficulty: this.config.difficulty || 'normal',
-          freezeInSpawn: freeze
-        }, (bot, w, dir, fireOpts = {}) => {
-          const dist = Math.hypot(bot.x - this.local.x, bot.z - this.local.z);
-          const muffled = !hasLineOfSight(this.local.x, this.local.y + 1.5, this.local.z, bot.x, bot.y + 1.5, bot.z, this.world);
-          bot.shootAnimT = 0.12;
-          audio.playShot(w.id, dist, this.computeStereoPan(bot), muffled);
-          const res = fireHitscanRay({ x: bot.x, y: bot.y + 1.5, z: bot.z }, dir, bot, this.actors, this.world, w, this.config.ruleset, this.config.mode, this.config.oneShot);
-          if (res.hitGlassBoxes && res.hitGlassBoxes.length > 0) {
-            res.hitGlassBoxes.forEach((gb) => this.breakGlassPanel(gb, true));
-          }
-          this.fx.spawnTracer(bot.x, bot.y + 1.4, bot.z, res.endPos.x, res.endPos.y, res.endPos.z, '#fb923c');
+        const bab = ensureActorAbilities(a);
+        if (bab.blindT > 0) { continue; }
+        a._aiDt = (a._aiDt || 0) + dt;
+        const shouldThink = stagger === 1 || ((this._aiFrame + i) % stagger === 0);
+        if (shouldThink) {
+          const stepDt = Math.min(0.12, a._aiDt);
+          a._aiDt = 0;
+          if (this.abilitiesEnabled && a.alive && !freeze) this.updateBotAbilityUse(a, stepDt);
+          updateBotAI(a, this.actors, this.world, stepDt, nowMs, {
+            mode: this.config.mode,
+            ruleset: this.config.ruleset,
+            difficulty: this.config.difficulty || 'normal',
+            freezeInSpawn: freeze,
+            isSpikeMode: this.isSpikeMode,
+            attackerTeam: this.roundState?.attackerTeam || 'sun',
+            spikeState: this.spike
+          }, (bot, w, dir, fireOpts = {}) => {
+            const dist = Math.hypot(bot.x - this.local.x, bot.z - this.local.z);
+            const muffled = !hasLineOfSight(this.local.x, this.local.y + 1.5, this.local.z, bot.x, bot.y + 1.5, bot.z, this.world);
+            bot.shootAnimT = 0.12;
+            audio.playShot(w.id, dist, this.computeStereoPan(bot), muffled);
+            this._tmpShotOrigin.x = bot.x;
+            this._tmpShotOrigin.y = bot.y + 1.5;
+            this._tmpShotOrigin.z = bot.z;
+            const res = fireHitscanRay(this._tmpShotOrigin, dir, bot, this.actors, this.world, w, this.config.ruleset, this.config.mode, this.config.oneShot);
+            if (res.hitGlassBoxes && res.hitGlassBoxes.length > 0) {
+              res.hitGlassBoxes.forEach((gb) => this.breakGlassPanel(gb, true));
+            }
+            this.fx.spawnTracer(bot.x, bot.y + 1.4, bot.z, res.endPos.x, res.endPos.y, res.endPos.z, '#fb923c');
           if (res.hitActor) {
             let zone = res.zone;
             let rawDmg = res.dmg;
@@ -10703,8 +13432,9 @@ class MatchEngine {
                 if (this.config.online) this.net.send({ type: 'kill', killerId: bot.id, victimId: res.hitActor.id, zone, assisterIds });
               }
             }
-          }
-        });
+            }
+          });
+        }
       }
 
       // Smooth interpolation + short capped velocity extrapolation for remote players & non-host bots
@@ -10730,7 +13460,7 @@ class MatchEngine {
       recordActorPosSample(a, nowMs);
 
       const distToLocal = Math.hypot(a.x - this.local.x, a.z - this.local.z);
-      const isEnemy = this.config.mode !== 'arena_strike' || a.team !== this.local.team;
+      const isEnemy = !isTeamMode(this.config.mode) || a.team !== this.local.team;
 
       // Directional 3D footsteps for ENEMIES ONLY (never teammates); silent when walking or crouching
       if (shouldPlayEnemyFootstep(a, isEnemy, distToLocal)) {
@@ -10748,7 +13478,7 @@ class MatchEngine {
         if (!a.alive && a.deathAnimT > 0) a.deathAnimT = Math.max(0, a.deathAnimT - dt);
         const isSpectated = !this.local.alive && a.id === this.spectateId;
         const showDeath = !a.alive && a.deathAnimT > 0 && !isSpectated;
-        const hideEnemyBuyPhase = this.config.mode === 'arena_strike' && this.roundState.phase === 'buy' && isEnemy;
+        const hideEnemyBuyPhase = isTeamMode(this.config.mode) && this.roundState.phase === 'buy' && isEnemy;
         mesh.visible = (a.alive || showDeath) && !isSpectated && !hideEnemyBuyPhase;
         mesh.position.set(a.x, a.y, a.z);
         mesh.rotation.y = a.yaw + Math.PI;
@@ -10771,7 +13501,7 @@ class MatchEngine {
       if (a.isLocal) continue;
       const lbl = this.nameLabels.get(a.id);
       if (!lbl) continue;
-      const isAlly = this.config.mode === 'arena_strike' && a.team === p.team;
+      const isAlly = isTeamMode(this.config.mode) && a.team === p.team;
       const isSpectated = !p.alive && a.id === this.spectateId;
       // Ranked hides all enemy names; Unranked shows enemy name ONLY if visible (never through walls)
       if (!a.alive || isSpectated || (isRanked && !isAlly) || (!isAlly && !hasLineOfSight(p.x, p.y + 1.6, p.z, a.x, a.y + 1.5, a.z, this.world))) {
@@ -10819,14 +13549,58 @@ class MatchEngine {
     if (this.minimapAccum >= 0.08) {
       this.minimapAccum = 0;
       const nowMm = performance.now();
-      const isArena = this.config.mode === 'arena_strike';
+      const isArena = isTeamMode(this.config.mode);
       const hideEnemies = isArena && this.roundState && this.roundState.phase === 'buy';
       if (!hideEnemies) {
         updateMinimapSpotted(this.actors, p, this.world, isArena, nowMm, this.enemySpottedUntil, 2000);
       } else if (this.enemySpottedUntil) {
         this.enemySpottedUntil.clear();
       }
-      this.hud.updateMinimap(this.world, p, this.actors, this.enemySpottedUntil, nowMm, isArena);
+      this.hud.updateMinimap(this.world, p, this.actors, this.enemySpottedUntil, nowMm, isArena,
+        this.isSpikeMode && this.spike ? { enabled: true, state: this.spike.state, x: this.spike.x, z: this.spike.z } : null);
+    }
+
+    if (this.isSpikeMode && this.spike) {
+      const sp = this.spike;
+      const atkTeam = this.roundState?.attackerTeam || 'sun';
+      const isAttacker = p.team === atkTeam;
+      let statusText = '';
+      let statusKind = '';
+      let actionLabel = '';
+      let actionKind = '';
+      let progressFrac = 0;
+      let progressKind = '';
+      let progressLabel = '';
+      if (sp.state === 'planted') {
+        statusText = `SPIKE PLANTED @ ${sp.siteId || '?'} • ${Math.max(0, Math.ceil(sp.fuseTimer))}s`;
+        statusKind = 'planted';
+        if (p.alive && !isAttacker && Math.hypot(p.x - sp.x, p.z - sp.z) <= SPIKE_CONFIG.DEFUSE_RADIUS) {
+          actionLabel = sp.halfDefused ? 'HOLD: DEFUSE (3.5s)' : 'HOLD: DEFUSE (E)';
+          actionKind = 'defuse';
+        }
+        if (sp.defuseProg > 0 && sp.defuserId === p.id) {
+          progressFrac = sp.defuseProg / SPIKE_CONFIG.DEFUSE_TIME;
+          progressKind = 'defuse';
+          progressLabel = sp.halfDefused ? 'DEFUSING (HALF SAVED)' : 'DEFUSING SPIKE...';
+        }
+      } else if (sp.state === 'dropped') {
+        statusText = isAttacker ? 'SPIKE DROPPED — PICK UP' : 'SPIKE DROPPED';
+      } else if (sp.state === 'carried' && p.hasSpike) {
+        const site = this.getSiteAt(p.x, p.z);
+        statusText = site ? `IN ${site.id} SITE — PLANT (E)` : 'CARRYING SPIKE';
+        if (p.alive && site && this.roundState?.phase === 'fight') {
+          actionLabel = `HOLD: PLANT ${site.id} (E)`;
+          actionKind = 'plant';
+        }
+        if (sp.plantProg > 0 && sp.planterId === p.id) {
+          progressFrac = sp.plantProg / SPIKE_CONFIG.PLANT_TIME;
+          progressKind = 'plant';
+          progressLabel = `PLANTING @ ${site ? site.id : ''}...`;
+        }
+      }
+      this.hud.updateSpikeHud({ enabled: true, statusText, statusKind, actionLabel, actionKind, progressFrac, progressKind, progressLabel });
+    } else {
+      this.hud.updateSpikeHud(null);
     }
 
     if (this.config.online) {
@@ -10837,8 +13611,7 @@ class MatchEngine {
     }
 
     if (this.perf.sample(dt)) {
-      const ping = this.config.online && this.net?.getPing ? ` | ${pingVal}ms` : '';
-      this.hud.setPerfText(`${this.perf.fps} FPS (${this.perf.bufW}×${this.perf.bufH})${ping}`);
+      this.hud.setPerfText(this.perf.getOverlayText(pingVal, this.config.online));
       if (this.config.online && !this.reconnecting) {
         if (this.highPingSec >= 5.0) {
           this.hud.setNetStatus(`${t('hud_high_ping_bots', this.lang)} (${pingVal}ms)`, true);
@@ -10918,8 +13691,20 @@ class MatchEngine {
         this.syncWeaponVisual();
         return true;
       },
+      onBuyAbility: (abId) => {
+        const ab = ensureActorAbilities(p);
+        if (abId === 'smoke' && ab.smoke < ZEY_ABILITIES.smoke.maxCharges && p.money >= ZEY_ABILITIES.smoke.cost) {
+          p.money -= ZEY_ABILITIES.smoke.cost; ab.smoke++;
+          return { ok: true, msg: 'Bought Smoke (Q)' };
+        }
+        if (abId === 'flash' && ab.flash < ZEY_ABILITIES.flash.maxCharges && p.money >= ZEY_ABILITIES.flash.cost) {
+          p.money -= ZEY_ABILITIES.flash.cost; ab.flash++;
+          return { ok: true, msg: 'Bought Flash (C)' };
+        }
+        return { ok: false };
+      },
       onClose: () => {}
-    }, { weaponQuality: wq });
+    }, { weaponQuality: wq, abilitiesEnabled: this.abilitiesEnabled });
   }
 
   closePauseModal() {
@@ -10975,7 +13760,7 @@ class MatchEngine {
             <div class="setting-row"><span>${t('settings_graphics', this.lang)}</span>
               <div style="display:flex;gap:6px;align-items:center;">
                 <select id="pm-gfx" class="select-field" style="width:auto;min-height:40px;padding:4px 8px;">
-                  ${['low','medium','high','ultra','custom'].map((q) => `<option value="${q}" ${st.graphicsQuality===q?'selected':''}>${t('gfx_' + q, this.lang)}</option>`).join('')}
+                  ${GRAPHICS_PRESET_ORDER.map((q) => `<option value="${q}" ${st.graphicsQuality===q?'selected':''}>${t('gfx_' + q, this.lang)}</option>`).join('')}
                 </select>
                 <span id="pm-res" style="font-size:11px;color:var(--muted);">${this.perf ? `${this.perf.bufW}×${this.perf.bufH}` : ''}</span>
               </div>
@@ -11151,10 +13936,14 @@ class MatchEngine {
 
   confirmQuit() {
     const modal = document.getElementById('modal-layer');
+    const isPenalizedMatch = Boolean(this.config.online && !this.config.isPrivate);
+    const nextStep = Math.min(ABANDON_PENALTY_STEPS_SEC.length - 1, (loadSave().penalties?.abandonCount || 0));
+    const nextDur = formatPenaltyDuration(ABANDON_PENALTY_STEPS_SEC[nextStep]);
     modal.classList.remove('hidden');
     modal.innerHTML = `
-      <div class="modal-card" style="max-width:340px;text-align:center;">
+      <div class="modal-card" style="max-width:360px;text-align:center;">
         <h3 style="margin-top:0">${t('hud_leave_confirm', this.lang)}</h3>
+        ${isPenalizedMatch ? `<p style="font-size:12px;color:#fbbf24;margin:6px 0 12px;">⚠ Leaving a public match gives a queue penalty (${nextDur}).</p>` : ''}
         <div class="row-between">
           <button id="q-cancel" class="btn">${t('cancel', this.lang)}</button>
           <button id="q-yes" class="btn btn-pro active">${t('confirm', this.lang)}</button>
@@ -11164,6 +13953,10 @@ class MatchEngine {
     document.getElementById('q-cancel').onclick = () => modal.classList.add('hidden');
     document.getElementById('q-yes').onclick = () => {
       modal.classList.add('hidden');
+      if (isPenalizedMatch) {
+        const p = recordMatchAbandon();
+        showTransientToast(`Abandon penalty applied: ${formatPenaltyDuration(p.durationSec)} queue ban.`);
+      }
       this.cleanup();
       this.onExit({ finished: false });
     };
@@ -11230,7 +14023,7 @@ class MatchEngine {
           const shooter = this.actors.find((x) => x.id === shooterId);
           const w = WEAPONS[msg.wId];
           if (!shooter || !w || !this.local.alive) return;
-          if (this.config.mode === 'arena_strike' && shooter.team === this.local.team) return;
+          if (isTeamMode(this.config.mode) && shooter.team === this.local.team) return;
           if (msg.dmg > w.damage.head * 1.1 && !this.config.oneShot) return;
           const hitNow = performance.now();
           if (typeof msg.sx === 'number' && typeof msg.sz === 'number' && typeof msg.rtt === 'number') {
@@ -11266,6 +14059,10 @@ class MatchEngine {
           this.local.activeSlot = 1;
           this.resetActorAmmo(this.local);
           this.syncWeaponVisual();
+        } else if (msg.type === 'spike' && msg.sp && this.isSpikeMode) {
+          this.spike = { ...(this.spike || {}), ...msg.sp };
+          if (msg.atk) this.roundState.attackerTeam = msg.atk;
+          this.actors.forEach((a) => { a.hasSpike = (this.spike.state === 'carried' && a.id === this.spike.carrierId); });
         } else if (msg.type === 'round' && msg.rs) {
           const prevPhase = this.roundState.phase;
           Object.assign(this.roundState, msg.rs);
@@ -11280,13 +14077,16 @@ class MatchEngine {
   }
 
   finishMatch() {
-    const won = this.config.mode === 'sniper_shooter'
+    const dm = isDeathmatchMode(this.config.mode);
+    const won = dm
       ? this.actors.every((a) => a.id === this.local.id || this.local.kills >= a.kills)
       : (this.local.team === 'sun' ? this.roundState.sunScore > this.roundState.moonScore : this.roundState.moonScore > this.roundState.sunScore);
-    const roundDiff = this.config.mode === 'arena_strike'
+    const roundDiff = !dm
       ? Math.abs((this.roundState?.sunScore || 0) - (this.roundState?.moonScore || 0))
       : Math.max(0, this.matchStats.kills - this.matchStats.deaths);
     const isPrivate = Boolean(this.config.online && this.config.isPrivate);
+    const modeKey = getModeRankKey(this.config.mode);
+    const modeDef = getGameModeDef(this.config.mode);
 
     let rankResult = null;
     updateSave((s) => {
@@ -11299,9 +14099,21 @@ class MatchEngine {
       s.stats.matches++;
       if (won) s.stats.wins++;
 
-      if (this.config.online && (this.config.ranked || isPrivate)) {
-        const key = this.config.mode === 'sniper_shooter' ? 'sniper' : 'arena';
-        rankResult = applyMatchRating(s.ranks[key], {
+      if (!s.statsByMode) s.statsByMode = {};
+      const mKey = GAME_MODES[modeKey] ? modeKey : 'deathmatch';
+      const ms = s.statsByMode[mKey] || { matches: 0, wins: 0, kills: 0, deaths: 0, assists: 0, headshots: 0, damage: 0 };
+      ms.matches++;
+      if (won) ms.wins++;
+      ms.kills += this.matchStats.kills;
+      ms.deaths += this.matchStats.deaths;
+      ms.assists += this.matchStats.assists;
+      ms.headshots += this.matchStats.headshots;
+      ms.damage += Math.round(this.matchStats.damage);
+      s.statsByMode[mKey] = ms;
+
+      if (this.config.online && ((this.config.ranked && modeDef.rankedAllowed) || isPrivate)) {
+        if (!s.ranks[modeKey]) s.ranks[modeKey] = { rating: 50, placementsPlayed: 0, privateDaily: { date: '', count: 0 } };
+        rankResult = applyMatchRating(s.ranks[modeKey], {
           won,
           kills: this.matchStats.kills,
           deaths: this.matchStats.deaths,
@@ -11311,7 +14123,7 @@ class MatchEngine {
           ruleset: this.config.ruleset || s.ruleset || 'normal',
           isPrivate
         });
-        s.ranks[key] = rankResult.next;
+        s.ranks[modeKey] = rankResult.next;
       }
     });
 
@@ -11325,14 +14137,399 @@ class MatchEngine {
     audio.stopAmbience();
     window.removeEventListener('resize', this.onResize);
     if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
+    if (this.keyUpHandler) window.removeEventListener('keyup', this.keyUpHandler);
+    if (this.mouseDownHandler) window.removeEventListener('mousedown', this.mouseDownHandler);
+    if (this.mouseUpHandler) window.removeEventListener('mouseup', this.mouseUpHandler);
+    if (this.contextMenuHandler) window.removeEventListener('contextmenu', this.contextMenuHandler);
     if (this.wheelHandler) window.removeEventListener('wheel', this.wheelHandler);
     if (this.gyroHandler) window.removeEventListener('devicemotion', this.gyroHandler);
     if (this.unsubNet) this.unsubNet();
     if (this.unsubLobby) this.unsubLobby();
     if (this.voice) { this.voice.destroy(); this.voice = null; }
+    if (this.fx && typeof this.fx.dispose === 'function') { this.fx.dispose(); this.fx = null; }
+    if (this.spikeMesh) {
+      disposeThreeObject(this.spikeMesh);
+      if (this.scene) this.scene.remove(this.spikeMesh);
+      this.spikeMesh = null;
+    }
+    if (this.world && this.world.group) {
+      disposeThreeObject(this.world.group);
+      if (this.scene) this.scene.remove(this.world.group);
+      this.world = null;
+    }
+    if (this.meshes) {
+      this.meshes.forEach((mesh) => {
+        disposeThreeObject(mesh);
+        if (this.scene) this.scene.remove(mesh);
+      });
+      this.meshes.clear();
+    }
+    if (this.fpRig && this.fpRig.root) {
+      disposeThreeObject(this.fpRig.root);
+      this.fpRig = null;
+    }
+    HDPackManager.disposeMapTextures(null);
+    audio.evictAmbienceBuffers(null);
+    this.clearAbilityWorldObjects();
     if (this.hud) this.hud.destroy();
-    if (this.renderer) this.renderer.dispose();
+    if (this.renderer) {
+      try { this.renderer.dispose(); } catch (_) {}
+      this.renderer = null;
+    }
+    this.scene = null;
     document.getElementById('screen-game').classList.add('hidden');
+  }
+
+  // ===== Task 14: Agent Zey Abilities Runtime =====
+  clearAbilityWorldObjects() {
+    if (this.activeSmokes) {
+      this.activeSmokes.forEach((s) => {
+        if (s.mesh) { disposeThreeObject(s.mesh); if (this.scene) this.scene.remove(s.mesh); }
+      });
+    }
+    if (this.activeFlashes) {
+      this.activeFlashes.forEach((f) => {
+        if (f.mesh) { disposeThreeObject(f.mesh); if (this.scene) this.scene.remove(f.mesh); }
+      });
+    }
+    this.activeSmokes = [];
+    this.activeFlashes = [];
+    if (this.world) this.world.activeSmokes = this.activeSmokes;
+  }
+
+  enterAbilityAim(abId) {
+    if (!this.abilitiesEnabled || !this.local) return;
+    const p = this.local;
+    const ab = ensureActorAbilities(p);
+    if (abId === 'ult') {
+      if (p.alive) {
+        this.hud?.pushPersonalKillFeed('ULT (X): Use after death to revive (10s)');
+        return;
+      }
+      if (ab.ultPts < ZEY_ABILITIES.ult.reqPts) {
+        this.hud?.pushPersonalKillFeed(`ULT needs ${ZEY_ABILITIES.ult.reqPts} pts (${ab.ultPts}/8)`);
+        return;
+      }
+      this.aimingAbility = 'ult';
+      this.showAbilityPrompt('REVIVE ULT (X) — 10s, 2K or 1K+1A');
+      return;
+    }
+    if (!p.alive) return;
+    if (abId === 'smoke' && ab.smoke <= 0) { this.hud?.pushPersonalKillFeed('No Smoke charges (Q)'); return; }
+    if (abId === 'flash' && ab.flash <= 0) { this.hud?.pushPersonalKillFeed('No Flash charges (C)'); return; }
+    if (abId === 'dash' && !ab.dashReady) { this.hud?.pushPersonalKillFeed(`Dash recharging (${Math.ceil(ab.dashCd)}s)`); return; }
+
+    this.aimingAbility = abId;
+    if (abId === 'smoke') {
+      this.openSmokePlacementMap();
+    } else if (abId === 'dash') {
+      this.showAbilityPrompt('DASH (E) — Move dir (or fwd). Confirm/Fire to dash.');
+    } else if (abId === 'flash') {
+      this.showAbilityPrompt('FLASH (C) — Wall bounce, 3s blind. Confirm/Fire to throw.');
+    }
+  }
+
+  showAbilityPrompt(txt) {
+    const el = document.getElementById('hud-ab-prompt');
+    const lb = document.getElementById('hud-ab-prompt-txt');
+    if (lb) lb.textContent = txt;
+    if (el) el.classList.remove('hidden');
+  }
+
+  cancelAbilityAim() {
+    this.aimingAbility = null;
+    document.getElementById('hud-ab-prompt')?.classList.add('hidden');
+    document.getElementById('hud-smoke-overlay')?.classList.add('hidden');
+  }
+
+  confirmAbilityAim() {
+    const id = this.aimingAbility;
+    this.cancelAbilityAim();
+    if (!id || !this.abilitiesEnabled || !this.local) return;
+    if (id === 'dash') this.executeDash(this.local);
+    else if (id === 'flash') this.executeFlash(this.local);
+    else if (id === 'ult') this.executeUlt(this.local);
+  }
+
+  openSmokePlacementMap() {
+    const ov = document.getElementById('hud-smoke-overlay');
+    const cv = document.getElementById('hud-smoke-canvas');
+    if (!ov || !cv || !this.world || !this.local) return;
+    ov.classList.remove('hidden');
+    const ctx = cv.getContext('2d');
+    const b = this.world.bounds || { minX: -40, maxX: 40, minZ: -35, maxZ: 35 };
+    const spanX = Math.max(20, b.maxX - b.minX);
+    const spanZ = Math.max(20, b.maxZ - b.minZ);
+    const toX = (wx) => ((wx - b.minX) / spanX) * cv.width;
+    const toY = (wz) => ((wz - b.minZ) / spanZ) * cv.height;
+
+    ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#334155';
+    for (let i = 0; i < this.world.boxes.length; i++) {
+      const bx = this.world.boxes[i];
+      if (bx.broken || bx.glass) continue;
+      ctx.fillRect(toX(bx.minX), toY(bx.minZ), Math.max(2, toX(bx.maxX) - toX(bx.minX)), Math.max(2, toY(bx.maxZ) - toY(bx.minZ)));
+    }
+    if (this.world.sites) {
+      this.world.sites.forEach((st) => {
+        ctx.fillStyle = 'rgba(250,204,21,0.35)';
+        ctx.beginPath(); ctx.arc(toX(st.x), toY(st.z), 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(st.id, toX(st.x), toY(st.z) + 4);
+      });
+    }
+    // Range ring
+    const rx = (ZEY_ABILITIES.smoke.range / spanX) * cv.width;
+    ctx.strokeStyle = 'rgba(56,189,248,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(toX(this.local.x), toY(this.local.z), rx, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(toX(this.local.x), toY(this.local.z), 5, 0, Math.PI * 2); ctx.fill();
+
+    cv.onclick = (e) => {
+      const rect = cv.getBoundingClientRect();
+      const ux = (e.clientX - rect.left) / rect.width;
+      const uy = (e.clientY - rect.top) / rect.height;
+      let tx = b.minX + ux * spanX;
+      let tz = b.minZ + uy * spanZ;
+      const dx = tx - this.local.x, dz = tz - this.local.z;
+      const d = Math.hypot(dx, dz);
+      if (d > ZEY_ABILITIES.smoke.range) {
+        tx = this.local.x + (dx / d) * ZEY_ABILITIES.smoke.range;
+        tz = this.local.z + (dz / d) * ZEY_ABILITIES.smoke.range;
+      }
+      this.cancelAbilityAim();
+      this.executeSmoke(this.local, tx, tz);
+    };
+  }
+
+  executeSmoke(actor, tx, tz) {
+    const ab = ensureActorAbilities(actor);
+    if (ab.smoke <= 0 || !this.THREE || !this.scene) return;
+    ab.smoke--;
+    audio.playSmokeDeploy();
+    const s = { x: tx, y: 1.8, z: tz, radius: ZEY_ABILITIES.smoke.radius, delay: ZEY_ABILITIES.smoke.delay, life: ZEY_ABILITIES.smoke.duration, active: false, mesh: null };
+    this.activeSmokes.push(s);
+  }
+
+  executeDash(actor) {
+    const ab = ensureActorAbilities(actor);
+    if (!ab.dashReady) return;
+    ab.dashReady = false;
+    ab.dashCd = ZEY_ABILITIES.dash.cooldown;
+    ab.dashT = ZEY_ABILITIES.dash.duration;
+    let ix = actor.isLocal ? (this.hud?.input?.moveX || 0) : 0;
+    let iy = actor.isLocal ? (this.hud?.input?.moveY || 0) : -1;
+    if (actor.isLocal && this.keysHeld && this.keysHeld.size > 0) {
+      let kx = 0, ky = 0;
+      if (this.keysHeld.has('KeyD') || this.keysHeld.has('ArrowRight')) kx += 1;
+      if (this.keysHeld.has('KeyA') || this.keysHeld.has('ArrowLeft')) kx -= 1;
+      if (this.keysHeld.has('KeyW') || this.keysHeld.has('ArrowUp')) ky -= 1;
+      if (this.keysHeld.has('KeyS') || this.keysHeld.has('ArrowDown')) ky += 1;
+      if (kx !== 0 || ky !== 0) { const L = Math.hypot(kx, ky); ix = kx / L; iy = ky / L; }
+    }
+    if (Math.hypot(ix, iy) < 0.15) { ix = 0; iy = -1; }
+    const sinY = Math.sin(actor.yaw), cosY = Math.cos(actor.yaw);
+    const dx = cosY * ix - (-sinY) * iy;
+    const dz = (-sinY) * ix - (-cosY) * iy;
+    const len = Math.hypot(dx, dz) || 1;
+    ab.dashVx = (dx / len) * ZEY_ABILITIES.dash.speed;
+    ab.dashVz = (dz / len) * ZEY_ABILITIES.dash.speed;
+    audio.playDashWhoosh();
+  }
+
+  executeFlash(actor) {
+    const ab = ensureActorAbilities(actor);
+    if (ab.flash <= 0 || !this.THREE || !this.scene) return;
+    ab.flash--;
+    const dirX = -Math.sin(actor.yaw) * Math.cos(actor.pitch || 0);
+    const dirY = Math.sin(actor.pitch || 0) + 0.12;
+    const dirZ = -Math.cos(actor.yaw) * Math.cos(actor.pitch || 0);
+    const L = Math.hypot(dirX, dirY, dirZ) || 1;
+    const mesh = new this.THREE.Mesh(
+      new this.THREE.OctahedronGeometry(0.14, 0),
+      new this.THREE.MeshBasicMaterial({ color: '#fef9c3' })
+    );
+    mesh.position.set(actor.x + (dirX / L) * 0.6, actor.y + 1.4, actor.z + (dirZ / L) * 0.6);
+    this.scene.add(mesh);
+    this.activeFlashes.push({
+      x: mesh.position.x, y: mesh.position.y, z: mesh.position.z,
+      vx: (dirX / L) * ZEY_ABILITIES.flash.speed, vy: (dirY / L) * ZEY_ABILITIES.flash.speed * 0.6, vz: (dirZ / L) * ZEY_ABILITIES.flash.speed,
+      fuse: ZEY_ABILITIES.flash.fuse, bounced: false, mesh, ownerId: actor.id
+    });
+    audio.playFlashBounce();
+  }
+
+  executeUlt(actor) {
+    const ab = ensureActorAbilities(actor);
+    if (actor.alive || ab.ultPts < ZEY_ABILITIES.ult.reqPts) return;
+    ab.ultPts = 0;
+    ab.ultActive = true;
+    ab.ultTimer = ZEY_ABILITIES.ult.reviveDuration;
+    ab.ultKills = 0;
+    ab.ultAssists = 0;
+    actor.alive = true;
+    actor.hp = actor.maxHp || 100;
+    actor.deathAnimT = 0;
+    if (actor.isLocal) {
+      this.spectateId = null;
+      this.syncWeaponVisual();
+      this.hud?.showKillBanner(['REVIVED — 10s']);
+    }
+    audio.playUltRevive();
+  }
+
+  detonateFlash(fl) {
+    if (fl.mesh) { disposeThreeObject(fl.mesh); if (this.scene) this.scene.remove(fl.mesh); fl.mesh = null; }
+    this.fx?.spawnImpact(fl.x, fl.y, fl.z, '#fef08a', 10);
+    let localBlinded = false;
+    for (let i = 0; i < this.actors.length; i++) {
+      const a = this.actors[i];
+      if (!a.alive) continue;
+      const dx = fl.x - a.x, dy = fl.y - (a.y + 1.5), dz = fl.z - a.z;
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist > ZEY_ABILITIES.flash.range) continue;
+      const fwdX = -Math.sin(a.yaw), fwdZ = -Math.cos(a.yaw);
+      const dot = (dx * fwdX + dz * fwdZ) / (Math.hypot(dx, dz) || 1);
+      if (dot < 0.2 && dist > 3.5) continue;
+      if (!hasLineOfSight(a.x, a.y + 1.5, a.z, fl.x, fl.y, fl.z, { boxes: this.world.boxes })) continue;
+      ensureActorAbilities(a).blindT = ZEY_ABILITIES.flash.blindDuration;
+      if (a.isLocal) localBlinded = true;
+    }
+    audio.playFlashPop(localBlinded);
+  }
+
+  updateBotAbilityUse(bot, dt) {
+    const ab = ensureActorAbilities(bot);
+    bot._abCd = (bot._abCd || 3) - dt;
+    if (bot._abCd > 0) return;
+    if (bot.hp < 45 && ab.dashReady) {
+      this.executeDash(bot); bot._abCd = 5; return;
+    }
+    if (bot.ai?.targetId && ab.flash > 0 && Math.random() < 0.14) {
+      this.executeFlash(bot); bot._abCd = 7; return;
+    }
+    if (this.isSpikeMode && bot.hasSpike && ab.smoke > 0 && Math.random() < 0.09) {
+      this.executeSmoke(bot, bot.x + (Math.random() - 0.5) * 6, bot.z + (Math.random() - 0.5) * 6);
+      bot._abCd = 9;
+    }
+  }
+
+  updateAbilities(dt) {
+    if (!this.abilitiesEnabled) return;
+    // Per-actor timers
+    for (let i = 0; i < this.actors.length; i++) {
+      const a = this.actors[i];
+      const ab = ensureActorAbilities(a);
+      if (!ab.dashReady) {
+        ab.dashCd -= dt;
+        if (ab.dashCd <= 0) { ab.dashCd = 0; ab.dashReady = true; }
+      }
+      if (ab.dashT > 0) ab.dashT = Math.max(0, ab.dashT - dt);
+      if (ab.blindT > 0) ab.blindT = Math.max(0, ab.blindT - dt);
+      if (ab.ultActive && a.alive) {
+        ab.ultTimer -= dt;
+        if (ab.ultTimer <= 0) {
+          ab.ultActive = false; ab.ultTimer = 0;
+          if (ab.ultKills < 2 && !(ab.ultKills >= 1 && ab.ultAssists >= 1)) {
+            a.alive = false; a.hp = 0; a.deathAnimT = 1.4;
+            if (a.isLocal) this.hud?.showKillBanner(['REVIVE EXPIRED']);
+          }
+        }
+      }
+    }
+
+    // Active smokes
+    const gfx = this.perf ? this.perf.getEffectiveGfx() : GRAPHICS_PRESETS.medium;
+    const smokePuffs = gfx.particles === 'minimal' ? 4 : gfx.particles === 'low' ? 6 : 10;
+    for (let i = this.activeSmokes.length - 1; i >= 0; i--) {
+      const s = this.activeSmokes[i];
+      if (!s.active) {
+        s.delay -= dt;
+        if (s.delay <= 0) {
+          s.active = true;
+          const grp = new this.THREE.Group();
+          const mat = new this.THREE.MeshBasicMaterial({ color: '#334155', transparent: true, opacity: 0.88, depthWrite: true });
+          for (let p = 0; p < smokePuffs; p++) {
+            const ang = (p / smokePuffs) * Math.PI * 2;
+            const r = p === 0 ? 0 : s.radius * 0.42;
+            const puff = new this.THREE.Mesh(new this.THREE.SphereGeometry(p === 0 ? s.radius * 0.72 : s.radius * 0.56, 8, 6), mat);
+            puff.position.set(Math.cos(ang) * r, (p % 3) * 0.65, Math.sin(ang) * r);
+            grp.add(puff);
+          }
+          grp.position.set(s.x, 1.55, s.z);
+          this.scene.add(grp);
+          s.mesh = grp;
+        }
+      } else {
+        s.life -= dt;
+        if (s.life <= 0) {
+          if (s.mesh) { disposeThreeObject(s.mesh); this.scene.remove(s.mesh); }
+          this.activeSmokes.splice(i, 1);
+        }
+      }
+    }
+
+    // Active bouncing flashes
+    for (let i = this.activeFlashes.length - 1; i >= 0; i--) {
+      const f = this.activeFlashes[i];
+      f.fuse -= dt;
+      f.vy -= 12 * dt;
+      const nx = f.x + f.vx * dt;
+      const ny = Math.max(0.2, f.y + f.vy * dt);
+      const nz = f.z + f.vz * dt;
+      let hitWall = false;
+      for (let j = 0; j < this.world.boxes.length; j++) {
+        const b = this.world.boxes[j];
+        if (b.broken || b.glass) continue;
+        if (nx > b.minX - 0.15 && nx < b.maxX + 0.15 && ny > b.minY && ny < b.maxY && nz > b.minZ - 0.15 && nz < b.maxZ + 0.15) {
+          hitWall = true; break;
+        }
+      }
+      if (hitWall || f.fuse <= 0 || ny <= 0.22) {
+        if (hitWall && !f.bounced) {
+          f.bounced = true;
+          f.vx *= -0.5; f.vz *= -0.5;
+          audio.playFlashBounce();
+          f.fuse = Math.min(f.fuse, 0.08);
+        } else {
+          this.detonateFlash(f);
+          this.activeFlashes.splice(i, 1);
+          continue;
+        }
+      } else {
+        f.x = nx; f.y = ny; f.z = nz;
+        if (f.mesh) f.mesh.position.set(nx, ny, nz);
+      }
+    }
+
+    // Sync local HUD ability bar + flash whiteout + ult banner
+    if (this.local) {
+      const lab = ensureActorAbilities(this.local);
+      const setAb = (id, meta, cls) => {
+        const btn = document.getElementById(`ab-btn-${id}`);
+        const mt = document.getElementById(`ab-meta-${id}`);
+        if (mt && mt.textContent !== meta) mt.textContent = meta;
+        if (btn) {
+          btn.classList.toggle('is-aiming', this.aimingAbility === id);
+          btn.classList.toggle('is-ready', Boolean(cls.ready));
+          btn.classList.toggle('is-empty', Boolean(cls.empty));
+          btn.classList.toggle('is-ult-ready', Boolean(cls.ultReady));
+        }
+      };
+      setAb('smoke', String(lab.smoke), { ready: lab.smoke > 0, empty: lab.smoke <= 0 });
+      setAb('dash', lab.dashReady ? 'RDY' : `${Math.ceil(lab.dashCd)}s`, { ready: lab.dashReady, empty: !lab.dashReady });
+      setAb('flash', String(lab.flash), { ready: lab.flash > 0, empty: lab.flash <= 0 });
+      setAb('ult', `${lab.ultPts}/${ZEY_ABILITIES.ult.reqPts}`, { ultReady: !this.local.alive && lab.ultPts >= ZEY_ABILITIES.ult.reqPts, empty: lab.ultPts < ZEY_ABILITIES.ult.reqPts });
+
+      const flOv = document.getElementById('hud-flash-overlay');
+      if (flOv) flOv.style.opacity = lab.blindT > 0 ? String(Math.min(1, lab.blindT / 0.85)) : '0';
+
+      const ultBn = document.getElementById('hud-ult-banner');
+      if (ultBn) {
+        ultBn.classList.toggle('hidden', !lab.ultActive);
+        if (lab.ultActive) ultBn.textContent = `REVIVE ${lab.ultTimer.toFixed(1)}s | K:${lab.ultKills} A:${lab.ultAssists} (NEED 2K OR 1K+1A)`;
+      }
+    }
   }
 }
 
@@ -11382,6 +14579,233 @@ function delay(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+// ===== Smart Disk Cache Manager (Task 21) =====
+// Downloads assets to Cache Storage (DISK only, never held in RAM) with speed/ETA,
+// Pause/Resume, Download later, versioned manifest diffing, and partial-download repair.
+const SMART_CACHE_META_KEY = 'as_cache_meta_v1';
+
+const SmartCacheManager = {
+  state: 'idle', // idle | checking | downloading | paused | ready | update | offline
+  progress: 0,
+  downloadedBytes: 0,
+  remainingBytes: 0,
+  speedBps: 0,
+  etaSec: 0,
+  paused: false,
+  backgroundMode: false,
+  running: false,
+  listeners: new Set(),
+  _abortCtrl: null,
+  _currentManifest: null,
+
+  subscribe(fn) {
+    this.listeners.add(fn);
+    fn(this.getSnapshot());
+    return () => this.listeners.delete(fn);
+  },
+
+  emit() {
+    const snap = this.getSnapshot();
+    this.listeners.forEach((fn) => {
+      try { fn(snap); } catch (_) {}
+    });
+  },
+
+  getSnapshot() {
+    return {
+      state: this.state,
+      progress: this.progress,
+      downloadedBytes: this.downloadedBytes,
+      remainingBytes: this.remainingBytes,
+      speedBps: this.speedBps,
+      etaSec: this.etaSec,
+      paused: this.paused,
+      backgroundMode: this.backgroundMode
+    };
+  },
+
+  readMeta() {
+    try {
+      const raw = localStorage.getItem(SMART_CACHE_META_KEY);
+      return raw ? JSON.parse(raw) : { version: '', files: {} };
+    } catch (_) {
+      return { version: '', files: {} };
+    }
+  },
+
+  writeMeta(meta) {
+    try { localStorage.setItem(SMART_CACHE_META_KEY, JSON.stringify(meta)); } catch (_) {}
+  },
+
+  getLabel(lang = 'en') {
+    const isAr = lang === 'ar';
+    if (this.state === 'ready') return isAr ? 'جاهز بدون إنترنت' : 'Ready offline';
+    if (this.state === 'update') return isAr ? 'تحديث متاح' : 'Update available';
+    if (this.state === 'downloading') return isAr ? `جاري التحميل ${this.progress}%` : `Downloading ${this.progress}%`;
+    if (this.state === 'paused') return isAr ? `متوقف (${this.progress}%)` : `Paused (${this.progress}%)`;
+    if (this.state === 'offline') return isAr ? 'وضع أوفلاين' : 'Offline';
+    return isAr ? 'جاري الفحص...' : 'Checking cache...';
+  },
+
+  formatStats() {
+    const remMB = (this.remainingBytes / (1024 * 1024)).toFixed(1);
+    const spdMB = this.speedBps > 0 ? (this.speedBps / (1024 * 1024)).toFixed(2) : '0.00';
+    const eta = this.etaSec > 0 && Number.isFinite(this.etaSec)
+      ? (this.etaSec >= 60 ? `${Math.floor(this.etaSec / 60)}m ${Math.round(this.etaSec % 60)}s` : `${Math.round(this.etaSec)}s`)
+      : '—';
+    return `${remMB} MB left · ${spdMB} MB/s · ETA ${eta}`;
+  },
+
+  pause() {
+    this.paused = true;
+    this.state = 'paused';
+    if (this._abortCtrl) {
+      try { this._abortCtrl.abort(); } catch (_) {}
+      this._abortCtrl = null;
+    }
+    this.emit();
+  },
+
+  resume() {
+    this.paused = false;
+    if (!this.running) this.startCaching({ background: this.backgroundMode });
+    else this.emit();
+  },
+
+  async checkStatus() {
+    if (!('caches' in window)) {
+      this.state = 'offline';
+      this.emit();
+      return { missing: [], totalBytes: 0, manifest: null };
+    }
+    this.state = 'checking';
+    this.emit();
+    const manifest = await HDPackManager.loadManifest();
+    this._currentManifest = manifest;
+    const files = HDPackManager.getAllPackFiles(manifest);
+    if (!files.length) {
+      this.state = navigator.onLine ? 'ready' : 'offline';
+      this.progress = 100;
+      this.emit();
+      return { missing: [], totalBytes: 0, manifest };
+    }
+    const cache = await caches.open(HD_CACHE_NAME);
+    const meta = this.readMeta();
+    const verChanged = Boolean(manifest.version && meta.version && meta.version !== manifest.version);
+    const missing = [];
+    let cachedBytes = 0;
+    let totalBytes = 0;
+    for (let i = 0; i < files.length; i++) {
+      const url = files[i];
+      const expected = (manifest.sizes && Number(manifest.sizes[url])) || 0;
+      totalBytes += expected;
+      const res = await cache.match(url);
+      let ok = Boolean(res);
+      if (ok && expected > 0) {
+        const cl = Number(res.headers.get('content-length') || 0);
+        if (cl > 0 && cl !== expected) ok = false; // partial download detected -> repair
+        if (verChanged && meta.files[url] !== expected) ok = false;
+      }
+      if (ok) cachedBytes += expected;
+      else missing.push({ url, expected });
+    }
+    this.downloadedBytes = cachedBytes;
+    this.remainingBytes = Math.max(0, totalBytes - cachedBytes);
+    this.progress = totalBytes > 0 ? Math.min(100, Math.round((cachedBytes / totalBytes) * 100)) : 100;
+    if (missing.length === 0) {
+      this.state = 'ready';
+      this.writeMeta({ version: manifest.version || window.APP_VERSION || '1.11.0', files: manifest.sizes || {} });
+    } else if (!navigator.onLine) {
+      this.state = 'offline';
+    } else if (verChanged) {
+      this.state = 'update';
+    }
+    this.emit();
+    return { missing, totalBytes, manifest };
+  },
+
+  async startCaching(opts = {}) {
+    if (this.running) return;
+    if (this.paused) {
+      this.state = 'paused';
+      this.emit();
+      return;
+    }
+    if (!('caches' in window) || !navigator.onLine) {
+      this.state = 'offline';
+      this.emit();
+      return;
+    }
+    this.backgroundMode = Boolean(opts.background);
+    this.running = true;
+    try {
+      const info = await this.checkStatus();
+      const missing = info.missing || [];
+      if (!missing.length) {
+        this.running = false;
+        return;
+      }
+      this.state = 'downloading';
+      this.emit();
+      const cache = await caches.open(HD_CACHE_NAME);
+      const meta = this.readMeta();
+      const nextFiles = { ...(meta.files || {}) };
+      const startedAt = performance.now();
+      let sessionBytes = 0;
+
+      for (let i = 0; i < missing.length; i++) {
+        if (this.paused || !navigator.onLine) break;
+        const item = missing[i];
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        this._abortCtrl = ctrl;
+        try {
+          const res = await fetch(item.url, ctrl ? { signal: ctrl.signal } : undefined);
+          if (!res.ok) continue;
+          const buf = await res.clone().arrayBuffer();
+          // Verify completeness before committing to cache (repair partial downloads on next run)
+          if (item.expected > 0 && buf.byteLength < Math.floor(item.expected * 0.95)) continue;
+          await cache.put(item.url, res);
+          const got = buf.byteLength || item.expected || 0;
+          sessionBytes += got;
+          this.downloadedBytes += got;
+          this.remainingBytes = Math.max(0, this.remainingBytes - (item.expected || got));
+          nextFiles[item.url] = item.expected || got;
+          const elapsedSec = Math.max(0.2, (performance.now() - startedAt) / 1000);
+          this.speedBps = sessionBytes / elapsedSec;
+          this.etaSec = this.speedBps > 0 ? this.remainingBytes / this.speedBps : 0;
+          const total = this.downloadedBytes + this.remainingBytes;
+          this.progress = total > 0 ? Math.min(100, Math.round((this.downloadedBytes / total) * 100)) : 100;
+          this.emit();
+          // On slow networks yield gently between files so UI stays responsive
+          if (this.backgroundMode || this.speedBps < 800 * 1024) {
+            await delay(120);
+          }
+        } catch (err) {
+          if (this.paused || (err && err.name === 'AbortError')) break;
+        } finally {
+          this._abortCtrl = null;
+        }
+      }
+
+      if (this.remainingBytes <= 0 && !this.paused) {
+        this.state = 'ready';
+        this.progress = 100;
+        this.writeMeta({ version: info.manifest?.version || window.APP_VERSION || '1.11.0', files: info.manifest?.sizes || nextFiles });
+      } else if (this.paused) {
+        this.state = 'paused';
+      } else if (!navigator.onLine) {
+        this.state = 'offline';
+      } else {
+        this.writeMeta({ version: meta.version || '', files: nextFiles });
+        this.state = 'update';
+      }
+      this.emit();
+    } finally {
+      this.running = false;
+    }
+  }
+};
+
 async function runLoadingScreen(lang, onComplete) {
   const screen = document.getElementById('screen-loading');
   const fill = document.getElementById('loading-bar-fill');
@@ -11389,6 +14813,11 @@ async function runLoadingScreen(lang, onComplete) {
   const statusEl = document.getElementById('loading-status');
   const pctEl = document.getElementById('loading-percent');
   const tipEl = document.getElementById('loading-tip-rotating');
+  const cacheBox = document.getElementById('loading-cache-controls');
+  const cacheStateEl = document.getElementById('loading-cache-state');
+  const cacheStatsEl = document.getElementById('loading-cache-stats');
+  const pauseBtn = document.getElementById('btn-cache-pause');
+  const laterBtn = document.getElementById('btn-cache-later');
 
   screen.classList.remove('hidden');
 
@@ -11411,11 +14840,11 @@ async function runLoadingScreen(lang, onComplete) {
 
   setProgress(15, 'load_storage');
   const storageOk = testStorage();
-  await delay(180);
+  await delay(140);
 
   setProgress(45, 'load_audio');
   const audioOk = await audio.runSelfTest();
-  await delay(180);
+  await delay(140);
 
   setProgress(75, 'load_assets');
   let threeReady = false;
@@ -11425,14 +14854,46 @@ async function runLoadingScreen(lang, onComplete) {
   } catch (_) {
     threeReady = false;
   }
-  await delay(200);
+  await delay(140);
 
-  setProgress(100, 'load_ready');
-  await delay(220);
+  // Check disk cache status; never block the game from starting on slow/offline networks
+  const unsub = SmartCacheManager.subscribe((snap) => {
+    if (cacheStateEl) cacheStateEl.textContent = SmartCacheManager.getLabel(lang);
+    if (cacheStatsEl) cacheStatsEl.textContent = snap.state === 'downloading' ? SmartCacheManager.formatStats() : '';
+    if (pauseBtn) pauseBtn.textContent = snap.paused ? (lang === 'ar' ? 'استئناف' : 'Resume') : (lang === 'ar' ? 'إيقاف مؤقت' : 'Pause');
+  });
 
-  clearInterval(tipTimer);
-  screen.classList.add('hidden');
-  onComplete({ storageOk, audioOk, threeReady });
+  if (pauseBtn) pauseBtn.onclick = () => {
+    if (SmartCacheManager.paused) SmartCacheManager.resume();
+    else SmartCacheManager.pause();
+  };
+
+  let completed = false;
+  const finishNow = (continueInBg = true) => {
+    if (completed) return;
+    completed = true;
+    unsub();
+    clearInterval(tipTimer);
+    setProgress(100, 'load_ready');
+    screen.classList.add('hidden');
+    if (continueInBg && navigator.onLine && SmartCacheManager.state !== 'ready' && !SmartCacheManager.paused) {
+      SmartCacheManager.backgroundMode = true;
+      SmartCacheManager.startCaching({ background: true });
+    }
+    onComplete({ storageOk, audioOk, threeReady });
+  };
+
+  if (laterBtn) laterBtn.onclick = () => finishNow(true);
+
+  const info = await SmartCacheManager.checkStatus();
+  if (info.missing && info.missing.length > 0 && navigator.onLine && cacheBox) {
+    cacheBox.classList.remove('hidden');
+    setProgress(90, 'load_assets');
+    // Start disk caching gently; auto-enter menu shortly so player is never blocked
+    SmartCacheManager.startCaching({ background: true });
+    await delay(1600);
+  }
+  finishNow(true);
 }
 
 // ===== src/ui/firstRun.js =====
@@ -11833,6 +15294,10 @@ class MenuPreview {
     this.renderer = renderer;
     this.scene = scene;
     this.camera = camera;
+    this.introPlaying = false;
+    this.introT = 0;
+    this.introSmoke = null;
+    this.introFlash = null;
     this.rebuildModel();
 
     this.onResize = () => {
@@ -11845,16 +15310,86 @@ class MenuPreview {
     };
     window.addEventListener('resize', this.onResize);
 
+    if (this.mode === 'zey_intro') this.replayIntro();
+
     const frameMs = 1000 / (this.save.settings.fpsTarget || 30);
     const tick = (now) => {
       if (this.disposed) return;
       this.rafId = requestAnimationFrame(tick);
       if (now - this.lastFrame < frameMs) return;
+      const dt = Math.min(0.08, (now - (this.lastFrame || now)) / 1000);
       this.lastFrame = now;
-      if (this.group) this.group.rotation.y += 0.016;
+      if (this.group && this.mode === 'weapon') {
+        this.group.rotation.y += 0.016;
+      } else if (this.group) {
+        if (this.introPlaying) {
+          this.introT += dt;
+          const t = this.introT;
+          const u = this.group.userData || {};
+          // 0..0.7s: tap left wrist ability bar | 0.7..1.4s: gray smoke drop | 1.4..2.0s: flash burst | 2.0..2.8s: pull weapon
+          if (u.armL) u.armL.rotation.x = t < 0.7 ? -0.95 : -0.38;
+          if (u.armR) u.armR.rotation.x = t < 0.7 ? -1.15 : t < 2.0 ? -0.95 : -0.72;
+          if (u.gun) u.gun.visible = t >= 1.9;
+          if (this.introSmoke) {
+            const showS = t >= 0.65 && t <= 2.3;
+            this.introSmoke.visible = showS;
+            if (showS) {
+              const p = Math.min(1, (t - 0.65) / 0.6);
+              this.introSmoke.scale.setScalar(0.4 + p * 1.9);
+              this.introSmoke.material.opacity = t > 1.7 ? Math.max(0, 1 - (t - 1.7) / 0.6) * 0.58 : 0.58;
+            }
+          }
+          if (this.introFlash) {
+            const showF = t >= 1.38 && t <= 1.72;
+            this.introFlash.visible = showF;
+            if (showF) {
+              const fp = (t - 1.38) / 0.34;
+              this.introFlash.scale.setScalar(0.3 + fp * 2.2);
+              this.introFlash.material.opacity = Math.max(0, (1 - fp) * 0.9);
+            }
+          }
+          this.group.rotation.y = Math.sin(t * 1.1) * 0.28;
+          this.camera.position.set(Math.sin(t * 0.7) * 0.35, 1.12, 2.9 - Math.min(0.4, t * 0.16));
+          this.camera.lookAt(0, 1.0, 0);
+          if (t >= 2.8) {
+            this.introPlaying = false;
+            if (u.gun) u.gun.visible = true;
+            if (this.introSmoke) this.introSmoke.visible = false;
+            if (this.introFlash) this.introFlash.visible = false;
+          }
+        } else {
+          this.group.rotation.y += 0.011;
+          animateCharacterModel(this.group, { moving: false, crouched: false, shooting: false, dead: false }, 0, dt);
+        }
+      }
       renderer.render(scene, camera);
     };
     this.rafId = requestAnimationFrame(tick);
+  }
+
+  replayIntro() {
+    if (!this.THREE || !this.scene) return;
+    this.introPlaying = true;
+    this.introT = 0;
+    if (!this.introSmoke) {
+      this.introSmoke = new this.THREE.Mesh(
+        new this.THREE.SphereGeometry(0.48, 10, 8),
+        new this.THREE.MeshBasicMaterial({ color: '#475569', transparent: true, opacity: 0.55, depthWrite: false })
+      );
+      this.introSmoke.position.set(-0.35, 0.52, 0.55);
+      this.introSmoke.visible = false;
+      this.scene.add(this.introSmoke);
+    }
+    if (!this.introFlash) {
+      this.introFlash = new this.THREE.Mesh(
+        new this.THREE.SphereGeometry(0.28, 10, 8),
+        new this.THREE.MeshBasicMaterial({ color: '#fef9c3', transparent: true, opacity: 0.9, depthWrite: false })
+      );
+      this.introFlash.position.set(0.35, 1.25, 0.65);
+      this.introFlash.visible = false;
+      this.scene.add(this.introFlash);
+    }
+    try { audio.playZeyIntroSting(); } catch (_) {}
   }
 
   rebuildModel(nextSave = this.save, weaponId = this.weaponId) {
@@ -11897,6 +15432,16 @@ class MenuPreview {
     cancelAnimationFrame(this.rafId);
     this.rafId = 0;
     if (this.onResize) window.removeEventListener('resize', this.onResize);
+    if (this.introSmoke) {
+      this.introSmoke.geometry?.dispose?.();
+      this.introSmoke.material?.dispose?.();
+      this.introSmoke = null;
+    }
+    if (this.introFlash) {
+      this.introFlash.geometry?.dispose?.();
+      this.introFlash.material?.dispose?.();
+      this.introFlash = null;
+    }
     if (this.renderer) {
       this.renderer.dispose();
       this.renderer = null;
@@ -11905,7 +15450,8 @@ class MenuPreview {
 }
 
 // ===== src/ui/characterScreen.js =====
-// Character Creator screen: realistic low-poly body, skin, faces, 8 hair styles, 6 outfits, cap, helmet, glasses, mask, shoes, backpack, auras, Random look.
+// Task 13: Agent Zey Showcase (replaces legacy skin/character customization).
+// Shows WebP headshot & full-body portraits, role/bio, Q/E/C/X ability overview, live 3D Zey intro preview, and Replay Intro.
 
 function showCharacterScreen(onBack) {
   const screen = document.getElementById('screen-sub');
@@ -11913,184 +15459,84 @@ function showCharacterScreen(onBack) {
   const lang = save.language;
   let preview = null;
 
-  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const headshotSun = getZeyPortraitDataUrl('headshot', '#f59e0b');
+  const headshotMoon = getZeyPortraitDataUrl('headshot', '#38bdf8');
+  const fullBody = getZeyPortraitDataUrl('full', '#f59e0b');
 
-  const render = () => {
-    const s = loadSave();
-    const ch = s.character;
-    screen.classList.remove('hidden');
+  const abilities = [
+    { key: 'Q', name: lang === 'ar' ? 'دخان' : 'SMOKE', desc: lang === 'ar' ? 'سحابة رمادية داكنة تحجب الرؤية على الخريطة لمدة 15 ثانية.' : 'Place a dark gray cloud from the map that blocks sight and bot LOS (~15s).' },
+    { key: 'E', name: lang === 'ar' ? 'اندفاع' : 'DASH', desc: lang === 'ar' ? 'اندفاع سريع في اتجاه الحركة مع إطلاق النار دون تأخير.' : 'Fast directional dash with zero equip delay — fire mid-dash.' },
+    { key: 'C', name: lang === 'ar' ? 'وميض' : 'FLASH', desc: lang === 'ar' ? 'يرتد عن الجدران ويعمي الرؤية 3 ثوانٍ دون تأخير.' : 'Bounces off walls and blinds anyone looking for 3s (zero delay).' },
+    { key: 'X', name: lang === 'ar' ? 'العودة' : 'ULTIMATE', desc: lang === 'ar' ? '8 نقاط: العودة للحياة 10 ثوانٍ بعد الموت (قتلتان أو قتلة ومساعدة).' : '8 pts: Revive after death for 10s — get 2 kills or 1K+1A to stay alive.' }
+  ];
 
-    screen.innerHTML = `
-      <header class="sub-topbar">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <button id="ch-back" class="btn">${t('back', lang)}</button>
-          <h2 style="margin:0">${t('char_title', lang)}</h2>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:12px;color:#4ade80">${t('save_auto', lang)}</span>
-          <button id="ch-random" class="btn btn-primary">${t('char_random', lang)}</button>
-        </div>
-      </header>
-      <div class="sub-body">
-        <div class="sub-scroll">
-          <div class="setting-row">
-            <span>Body</span>
-            <div style="display:flex;gap:6px;">
-              ${CHARACTER_OPTIONS.bodies.map((b) => `<button data-ch="body" data-val="${b}" class="btn ${ch.body === b ? 'btn-primary' : ''}">${b.toUpperCase()}</button>`).join('')}
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <span>Skin Tone</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${CHARACTER_OPTIONS.skinTones.map((c) => `<button data-ch="skinTone" data-val="${c}" class="btn" style="min-width:48px;background:${c};border-color:${ch.skinTone === c ? '#fff' : 'transparent'}"></button>`).join('')}
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <span>Face</span>
-            <div style="display:flex;gap:6px;">
-              ${CHARACTER_OPTIONS.faces.map((f) => `<button data-ch="face" data-val="${f}" class="btn ${ch.face === f ? 'btn-primary' : ''}">${f + 1}</button>`).join('')}
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <span>Hair Style</span>
-            <select id="ch-hair" class="select-field" style="width:auto;min-width:140px;">
-              ${CHARACTER_OPTIONS.hairStyles.map((h) => `<option value="${h}" ${ch.hairStyle === h ? 'selected' : ''}>Style ${h + 1}</option>`).join('')}
-            </select>
-          </div>
-
-          <div class="setting-row">
-            <span>Hair Color</span>
-            <input id="ch-hair-col" type="color" value="${ch.hairColor}" style="min-width:48px;min-height:48px;">
-          </div>
-
-          <div class="setting-row">
-            <span>Outfit</span>
-            <select id="ch-outfit" class="select-field" style="width:auto;min-width:150px;">
-              ${CHARACTER_OPTIONS.outfits.map((o) => `<option value="${o}" ${ch.outfit === o ? 'selected' : ''}>${o.replace('_', ' ')}</option>`).join('')}
-            </select>
-          </div>
-
-          <div class="setting-row">
-            <span>Outfit Color</span>
-            <input id="ch-out-col" type="color" value="${ch.outfitColor}" style="min-width:48px;min-height:48px;">
-          </div>
-
-          <div class="setting-row">
-            <span>Shoes</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${CHARACTER_OPTIONS.shoes.map((c) => `<button data-ch="shoes" data-val="${c}" class="btn" style="min-width:48px;background:${c};border-color:${ch.shoes === c ? '#facc15' : 'rgba(255,255,255,0.2)'}"></button>`).join('')}
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <span>Cap / Helmet</span>
-            <div style="display:flex;gap:6px;">
-              <select id="ch-cap" class="select-field" style="width:auto;">
-                ${CHARACTER_OPTIONS.caps.map((o) => `<option value="${o}" ${ch.cap === o ? 'selected' : ''}>${o.replace('_', ' ')}</option>`).join('')}
-              </select>
-              <select id="ch-helmet" class="select-field" style="width:auto;">
-                ${CHARACTER_OPTIONS.helmets.map((o) => `<option value="${o}" ${ch.helmet === o ? 'selected' : ''}>${o}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <span>Glasses / Mask</span>
-            <div style="display:flex;gap:6px;">
-              <select id="ch-glasses" class="select-field" style="width:auto;">
-                ${CHARACTER_OPTIONS.glasses.map((o) => `<option value="${o}" ${ch.glasses === o ? 'selected' : ''}>${o}</option>`).join('')}
-              </select>
-              <select id="ch-mask" class="select-field" style="width:auto;">
-                ${CHARACTER_OPTIONS.mask.map((o) => `<option value="${o}" ${ch.mask === o ? 'selected' : ''}>${o}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-
-          <div class="setting-row">
-            <span>Backpack / Aura</span>
-            <div style="display:flex;gap:6px;">
-              <select id="ch-bp" class="select-field" style="width:auto;">
-                ${CHARACTER_OPTIONS.backpack.map((o) => `<option value="${o}" ${ch.backpack === o ? 'selected' : ''}>${o.replace('_', ' ')}</option>`).join('')}
-              </select>
-              <select id="ch-aura" class="select-field" style="width:auto;">
-                ${CHARACTER_OPTIONS.auras.map((o) => `<option value="${o}" ${ch.aura === o ? 'selected' : ''}>${o}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="sub-preview"><div id="ch-preview-host" style="width:100%;height:100%"></div></div>
+  screen.classList.remove('hidden');
+  screen.innerHTML = `
+    <header class="sub-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="ch-back" class="btn">${t('back', lang)}</button>
+        <h2 style="margin:0">AGENT ${AGENT_ZEY.name}</h2>
       </div>
-    `;
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="ch-replay-intro" class="btn btn-primary">${lang === 'ar' ? 'إعادة العرض' : 'REPLAY INTRO'}</button>
+      </div>
+    </header>
+    <div class="sub-body">
+      <div class="sub-scroll">
+        <div style="display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.28);margin-bottom:12px;">
+          <img src="${headshotMoon}" alt="Zey Headshot Blue" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:2px solid #38bdf8;" />
+          <img src="${headshotSun}" alt="Zey Headshot Amber" style="width:76px;height:76px;border-radius:12px;object-fit:cover;border:2px solid #f59e0b;" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:11px;letter-spacing:0.12em;color:#38bdf8;font-weight:700;">${AGENT_ZEY.role}</div>
+            <div style="font-size:22px;font-weight:900;color:#f8fafc;line-height:1.1;">${AGENT_ZEY.name}</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">${AGENT_ZEY.bio}</div>
+          </div>
+        </div>
 
-    if (preview) preview.stop();
-    preview = new MenuPreview(document.getElementById('ch-preview-host'), s, 'character');
-    preview.start();
+        <div style="display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="width:128px;flex:0 0 128px;border-radius:12px;overflow:hidden;border:1px solid rgba(245,158,11,0.35);background:#0b1220;">
+            <img src="${fullBody}" alt="Zey Full Body" style="width:100%;height:192px;object-fit:cover;display:block;" />
+          </div>
+          <div style="flex:1;min-width:200px;display:grid;gap:8px;align-content:start;">
+            <div style="font-size:12px;font-weight:700;color:#facc15;letter-spacing:0.08em;">${lang === 'ar' ? 'القدرات (في الأنماط التكتيكية)' : 'TACTICAL KIT (ARENA STRIKE & ARENA)'}</div>
+            ${abilities.map((ab) => `
+              <div style="display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(30,41,59,0.72);border:1px solid rgba(148,163,184,0.22);">
+                <div style="width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:#0f172a;border:1px solid #38bdf8;color:#38bdf8;font-weight:900;display:flex;align-items:center;justify-content:center;">${ab.key}</div>
+                <div>
+                  <div style="font-size:12px;font-weight:800;color:#f8fafc;">${ab.name}</div>
+                  <div style="font-size:11px;color:#cbd5e1;line-height:1.25;">${ab.desc}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
 
-    document.getElementById('ch-back').onclick = () => {
-      audio.playClick(0.95);
-      if (preview) preview.stop();
-      screen.classList.add('hidden');
-      onBack();
-    };
+        <div style="font-size:12px;color:#94a3b8;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.18);">
+          ${lang === 'ar'
+            ? 'العميل زِي هو الشخصية الموحدة في جميع الأنماط — ذراع يسرى بشرية وذراع يمنى آلية بتفاصيل مضيئة وألوان مميزة لكل فريق.'
+            : 'Agent Zey is the unified operative across every mode — normal left arm, mechanical robotic right arm with glowing conduits, and distinct team accent colors.'}
+        </div>
+      </div>
+      <div class="sub-preview"><div id="ch-preview-host" style="width:100%;height:100%"></div></div>
+    </div>
+  `;
 
-    document.getElementById('ch-random').onclick = () => {
-      audio.playClick(1.15);
-      updateSave((sv) => {
-        sv.character = {
-          body: pick(CHARACTER_OPTIONS.bodies),
-          skinTone: pick(CHARACTER_OPTIONS.skinTones),
-          face: pick(CHARACTER_OPTIONS.faces),
-          hairStyle: pick(CHARACTER_OPTIONS.hairStyles),
-          hairColor: pick(CHARACTER_OPTIONS.hairColors),
-          outfit: pick(CHARACTER_OPTIONS.outfits),
-          outfitColor: pick(CHARACTER_OPTIONS.outfitColors),
-          cap: pick(CHARACTER_OPTIONS.caps),
-          helmet: pick(CHARACTER_OPTIONS.helmets),
-          glasses: pick(CHARACTER_OPTIONS.glasses),
-          mask: pick(CHARACTER_OPTIONS.mask),
-          shoes: pick(CHARACTER_OPTIONS.shoes),
-          backpack: pick(CHARACTER_OPTIONS.backpack),
-          aura: pick(CHARACTER_OPTIONS.auras)
-        };
-      });
-      render();
-    };
+  preview = new MenuPreview(document.getElementById('ch-preview-host'), save, 'zey_intro');
+  preview.start();
 
-    screen.querySelectorAll('[data-ch]').forEach((btn) => {
-      btn.onclick = () => {
-        const key = btn.getAttribute('data-ch');
-        const raw = btn.getAttribute('data-val');
-        const val = key === 'face' ? Number(raw) : raw;
-        updateSave((sv) => { sv.character[key] = val; });
-        audio.playClick(1.05);
-        render();
-      };
-    });
-
-    const bindSel = (id, key, isNum = false) => {
-      document.getElementById(id).onchange = (e) => {
-        const val = isNum ? Number(e.target.value) : e.target.value;
-        updateSave((sv) => { sv.character[key] = val; });
-        preview.rebuildModel(loadSave());
-      };
-    };
-    bindSel('ch-hair', 'hairStyle', true);
-    bindSel('ch-hair-col', 'hairColor');
-    bindSel('ch-outfit', 'outfit');
-    bindSel('ch-out-col', 'outfitColor');
-    bindSel('ch-cap', 'cap');
-    bindSel('ch-helmet', 'helmet');
-    bindSel('ch-glasses', 'glasses');
-    bindSel('ch-mask', 'mask');
-    bindSel('ch-bp', 'backpack');
-    bindSel('ch-aura', 'aura');
+  document.getElementById('ch-replay-intro').onclick = () => {
+    audio.playClick(1.1);
+    if (preview) preview.replayIntro();
   };
 
-  render();
+  document.getElementById('ch-back').onclick = () => {
+    audio.playClick(0.95);
+    if (preview) preview.stop();
+    screen.classList.add('hidden');
+    onBack();
+  };
 }
+
 
 // ===== src/ui/weaponsScreen.js =====
 // Weapons Armory screen: weapon selector, 3D rotating preview, Skin/Accessory/Settings tabs, and Inspect spin.
@@ -12248,6 +15694,7 @@ function showStatsScreen(onBack) {
   const kd = st.deaths === 0 ? st.kills : (st.kills / st.deaths).toFixed(2);
   const hs = st.kills === 0 ? 0 : Math.round((st.headshots / st.kills) * 100);
   const winRate = st.matches === 0 ? 0 : Math.round((st.wins / st.matches) * 100);
+  const pen = getAbandonPenaltyState(save);
 
   screen.classList.remove('hidden');
   screen.innerHTML = `
@@ -12260,29 +15707,30 @@ function showStatsScreen(onBack) {
     </header>
     <div class="sub-body">
       <div class="sub-scroll">
+        ${pen.blocked ? `<div class="setting-row" style="border:1px solid #f59e0b;color:#fde68a;"><span>Queue Penalty Active</span><strong>${formatPenaltyDuration(pen.remainingSec)}</strong></div>` : ''}
         <div class="grid-2">
-          <div class="ruleset-card" style="min-height:auto;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              ${renderRankBadgeSvg(arenaRank, 40)}
-              <div>
-                <div style="font-size:11px;color:var(--muted)">${t('mode_arena', lang)}</div>
-                <strong>${t(arenaRank.tier.nameKey, lang)} ${arenaRank.division}</strong>
+          ${GAME_MODE_ORDER.map((mId) => {
+            const def = GAME_MODES[mId];
+            const rInfo = getRankInfo((save.ranks && save.ranks[mId]) || { rating: 50 });
+            const ms = (save.statsByMode && save.statsByMode[mId]) || { matches: 0, wins: 0, kills: 0, deaths: 0 };
+            const mKd = ms.deaths === 0 ? ms.kills : (ms.kills / ms.deaths).toFixed(2);
+            const mWr = ms.matches === 0 ? 0 : Math.round((ms.wins / ms.matches) * 100);
+            return `
+              <div class="ruleset-card" style="min-height:auto;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  ${renderRankBadgeSvg(rInfo, 38)}
+                  <div>
+                    <div style="font-size:11px;color:var(--muted)">${def.name} ${def.abilities ? '• ABILITIES' : '• NO ABILITIES'}</div>
+                    <strong>${t(rInfo.tier.nameKey, lang)} ${rInfo.division}</strong>
+                  </div>
+                </div>
+                <div class="stat-mini-bar" style="margin-top:8px;"><div style="width:${Math.round(rInfo.progress * 100)}%"></div></div>
+                <div style="font-size:11px;color:var(--muted);margin-top:6px;">${ms.matches}M • ${mWr}% WR • ${ms.kills}K/${ms.deaths}D (${mKd})</div>
               </div>
-            </div>
-            <div class="stat-mini-bar" style="margin-top:8px;"><div style="width:${Math.round(arenaRank.progress * 100)}%"></div></div>
-          </div>
-          <div class="ruleset-card" style="min-height:auto;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              ${renderRankBadgeSvg(sniperRank, 40)}
-              <div>
-                <div style="font-size:11px;color:var(--muted)">${t('mode_sniper', lang)}</div>
-                <strong>${t(sniperRank.tier.nameKey, lang)} ${sniperRank.division}</strong>
-              </div>
-            </div>
-            <div class="stat-mini-bar" style="margin-top:8px;"><div style="width:${Math.round(sniperRank.progress * 100)}%"></div></div>
-          </div>
+            `;
+          }).join('')}
         </div>
-        <div class="setting-row"><span>Matches / Wins / Win rate</span><strong>${st.matches} / ${st.wins} (${winRate}%)</strong></div>
+        <div class="setting-row"><span>Overall Matches / Wins / Win rate</span><strong>${st.matches} / ${st.wins} (${winRate}%)</strong></div>
         <div class="setting-row"><span>Kills / Deaths / Assists / K/D</span><strong>${st.kills} / ${st.deaths} / ${assists} (${kd})</strong></div>
         <div class="setting-row"><span>Headshot %</span><strong>${hs}%</strong></div>
         <div class="setting-row"><span>Total Damage</span><strong>${st.damage}</strong></div>
@@ -12313,12 +15761,21 @@ function showStatsScreen(onBack) {
 // ===== src/ui/settingsScreen.js =====
 // Complete Settings Screen: controls, sensitivities, crosshair, layout editor, display, perf, audio, kill marker, backup, language.
 
-function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
+function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
   const screen = document.getElementById('screen-sub');
   const modal = document.getElementById('modal-layer');
-  let activeTab = initialTab || 'controls';
+  let activeTab = initialTab === 'display' ? 'video' : (initialTab || 'video');
   let accountMsg = '';
   let accountMsgColor = '#fbbf24';
+  let rebindingAction = null;
+  let rebindListener = null;
+  const stopRebind = () => {
+    if (rebindListener) {
+      window.removeEventListener('keydown', rebindListener, true);
+      rebindListener = null;
+    }
+    rebindingAction = null;
+  };
   // Crosshair editor state (preserved across rerenders inside Settings)
   let chSubTab = 'primary'; // 'primary' | 'scoped'
   let chPreviewBg = '#1e293b';
@@ -12343,6 +15800,7 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
     const s = loadSave();
     const st = s.settings;
     const lang = s.language;
+    const isAr = lang === 'ar';
     screen.classList.remove('hidden');
 
     screen.innerHTML = `
@@ -12356,11 +15814,14 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
       <div class="sub-body" style="grid-template-columns:1fr;">
         <div class="sub-scroll">
           <div class="tab-row">
+            <button data-stab="video" class="btn ${activeTab === 'video' ? 'btn-primary' : ''}">Video</button>
+            <button data-stab="graphics" class="btn ${activeTab === 'graphics' ? 'btn-primary' : ''}">Graphics</button>
+            <button data-stab="audio" class="btn ${activeTab === 'audio' ? 'btn-primary' : ''}">Audio</button>
             <button data-stab="controls" class="btn ${activeTab === 'controls' ? 'btn-primary' : ''}">Controls</button>
             <button data-stab="crosshair" class="btn ${activeTab === 'crosshair' ? 'btn-primary' : ''}">Crosshair</button>
-            <button data-stab="display" class="btn ${activeTab === 'display' ? 'btn-primary' : ''}">Display & Perf</button>
-            <button data-stab="audio" class="btn ${activeTab === 'audio' ? 'btn-primary' : ''}">Audio</button>
+            <button data-stab="gameplay" class="btn ${activeTab === 'gameplay' ? 'btn-primary' : ''}">Gameplay</button>
             <button data-stab="account" class="btn ${activeTab === 'account' ? 'btn-primary' : ''}">Account</button>
+            <button data-stab="help" class="btn ${activeTab === 'help' ? 'btn-primary' : ''}">Help</button>
           </div>
           <div id="set-body"></div>
         </div>
@@ -12370,27 +15831,68 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
     const body = document.getElementById('set-body');
 
     if (activeTab === 'controls') {
+      const kb = st.keybinds || {};
+      const mb = st.mousebinds || { fire: 0, scope: 2 };
+      const bindActions = [
+        ['forward', 'Move Forward'], ['back', 'Move Back'], ['left', 'Move Left'], ['right', 'Move Right'],
+        ['jump', 'Jump'], ['crouch', 'Crouch'], ['walk', 'Walk'],
+        ['reload', 'Reload'], ['inspect', 'Inspect Weapon'], ['buy', 'Buy Menu'],
+        ['slot1', 'Primary Weapon'], ['slot2', 'Sidearm'], ['slot3', 'Knife']
+      ];
       body.innerHTML = `
-        <div class="setting-row"><span>Hip Sens (${st.sensHip})</span><input id="s-hip" type="range" min="0.3" max="2.5" step="0.05" value="${st.sensHip}"></div>
-        <div class="setting-row"><span>Scope 1 Sens (${st.sensScope1})</span><input id="s-sc1" type="range" min="0.2" max="2.0" step="0.05" value="${st.sensScope1}"></div>
-        <div class="setting-row"><span>Scope 2 Sens (${st.sensScope2})</span><input id="s-sc2" type="range" min="0.2" max="2.0" step="0.05" value="${st.sensScope2}"></div>
-        <div class="setting-row"><span>ADS Sens (${st.sensAds})</span><input id="s-ads" type="range" min="0.2" max="2.0" step="0.05" value="${st.sensAds}"></div>
-        <div class="setting-row"><span>Gyroscope Sens (${st.sensGyro})</span><input id="s-gyr" type="range" min="0.2" max="2.5" step="0.05" value="${st.sensGyro}"></div>
-        <div class="setting-row"><span>${t('settings_hud', lang)} (${st.hudScale}%)</span><input id="s-hud" type="range" min="70" max="150" value="${st.hudScale}"></div>
+        <div class="ch-section-title" style="margin:4px 0;">Touch Sensitivity (Phone)</div>
+        <div class="setting-row"><span>Touch Hip Sens (<strong id="s-hip-v">${st.sensHip}</strong>)</span><input id="s-hip" type="range" min="0.3" max="2.5" step="0.05" value="${st.sensHip}"></div>
+        <div class="setting-row"><span>Scope 1 Sens (<strong id="s-sc1-v">${st.sensScope1}</strong>)</span><input id="s-sc1" type="range" min="0.2" max="2.0" step="0.05" value="${st.sensScope1}"></div>
+        <div class="setting-row"><span>Scope 2 Sens (<strong id="s-sc2-v">${st.sensScope2}</strong>)</span><input id="s-sc2" type="range" min="0.2" max="2.0" step="0.05" value="${st.sensScope2}"></div>
+        <div class="setting-row"><span>ADS Sens (<strong id="s-ads-v">${st.sensAds}</strong>)</span><input id="s-ads" type="range" min="0.2" max="2.0" step="0.05" value="${st.sensAds}"></div>
+        <div class="setting-row"><span>Gyroscope Sens (<strong id="s-gyr-v">${st.sensGyro}</strong>)</span><input id="s-gyr" type="range" min="0.2" max="2.5" step="0.05" value="${st.sensGyro}"></div>
+        <div class="ch-section-title" style="margin:10px 0 4px;">Mouse Sensitivity (PC)</div>
+        <div class="setting-row"><span>Mouse Sens (<strong id="s-mouse-v">${st.sensMouse ?? 1.0}</strong>)</span><input id="s-mouse" type="range" min="0.1" max="3.0" step="0.05" value="${st.sensMouse ?? 1.0}"></div>
+        <div class="setting-row"><span>${t('settings_hud', lang)} (<strong id="s-hud-v">${st.hudScale}%</strong>)</span><input id="s-hud" type="range" min="70" max="150" value="${st.hudScale}"></div>
         <div class="setting-row"><span>Gyroscope Aim</span><input id="s-gyro-on" type="checkbox" ${st.gyroEnabled ? 'checked' : ''}></div>
         <div class="setting-row"><span>Invert Y</span><input id="s-invy" type="checkbox" ${st.invertY ? 'checked' : ''}></div>
         <div class="setting-row"><span>Double FIRE Button (Left + Right)</span><input id="s-dfire" type="checkbox" ${st.doubleFire ? 'checked' : ''}></div>
         <div class="setting-row"><span>Floating Joystick</span><input id="s-fjoy" type="checkbox" ${st.floatingJoystick ? 'checked' : ''}></div>
         <div class="setting-row"><span>Left-Handed HUD</span><input id="s-lh" type="checkbox" ${st.leftHanded ? 'checked' : ''}></div>
-        <div style="margin-top:10px;"><button id="s-layout" class="btn btn-primary">${t('settings_layout', lang)}</button></div>
+        <div style="margin:10px 0;"><button id="s-layout" class="btn btn-primary">${t('settings_layout', lang)}</button></div>
+        <div class="ch-section" style="margin-top:10px;">
+          <div class="row-between">
+            <div class="ch-section-title" style="margin:0;">PC Keyboard & Mouse Bindings</div>
+            <button id="kb-reset" class="btn" style="min-height:34px;padding:4px 10px;font-size:11px;">Reset Defaults</button>
+          </div>
+          <div class="setting-row"><span>Fire (Mouse)</span>
+            <select id="mb-fire" class="select-field" style="width:auto;min-height:36px;">
+              <option value="0" ${(mb.fire??0)===0?'selected':''}>Left Click</option>
+              <option value="2" ${(mb.fire??0)===2?'selected':''}>Right Click</option>
+              <option value="1" ${(mb.fire??0)===1?'selected':''}>Middle Click</option>
+            </select>
+          </div>
+          <div class="setting-row"><span>Scope / Heavy (Mouse)</span>
+            <select id="mb-scope" class="select-field" style="width:auto;min-height:36px;">
+              <option value="2" ${(mb.scope??2)===2?'selected':''}>Right Click</option>
+              <option value="0" ${(mb.scope??2)===0?'selected':''}>Left Click</option>
+              <option value="1" ${(mb.scope??2)===1?'selected':''}>Middle Click</option>
+            </select>
+          </div>
+          ${bindActions.map(([act, label]) => `
+            <div class="setting-row">
+              <span>${label}</span>
+              <button type="button" data-kb-act="${act}" class="btn ${rebindingAction===act?'btn-pro active':''}" style="min-width:110px;min-height:36px;font-size:12px;">
+                ${rebindingAction === act ? 'Press a key...' : escHtml(kb[act] || '')}
+              </button>
+            </div>
+          `).join('')}
+        </div>
       `;
-      document.getElementById('s-hip').oninput = (e) => setVal((sv) => { sv.settings.sensHip = Number(e.target.value); });
-      document.getElementById('s-sc1').oninput = (e) => setVal((sv) => { sv.settings.sensScope1 = Number(e.target.value); });
-      document.getElementById('s-sc2').oninput = (e) => setVal((sv) => { sv.settings.sensScope2 = Number(e.target.value); });
-      document.getElementById('s-ads').oninput = (e) => setVal((sv) => { sv.settings.sensAds = Number(e.target.value); });
-      document.getElementById('s-gyr').oninput = (e) => setVal((sv) => { sv.settings.sensGyro = Number(e.target.value); });
+      document.getElementById('s-hip').oninput = (e) => { const v = Number(e.target.value); document.getElementById('s-hip-v').textContent = v; setVal((sv) => { sv.settings.sensHip = v; }); };
+      document.getElementById('s-sc1').oninput = (e) => { const v = Number(e.target.value); document.getElementById('s-sc1-v').textContent = v; setVal((sv) => { sv.settings.sensScope1 = v; }); };
+      document.getElementById('s-sc2').oninput = (e) => { const v = Number(e.target.value); document.getElementById('s-sc2-v').textContent = v; setVal((sv) => { sv.settings.sensScope2 = v; }); };
+      document.getElementById('s-ads').oninput = (e) => { const v = Number(e.target.value); document.getElementById('s-ads-v').textContent = v; setVal((sv) => { sv.settings.sensAds = v; }); };
+      document.getElementById('s-gyr').oninput = (e) => { const v = Number(e.target.value); document.getElementById('s-gyr-v').textContent = v; setVal((sv) => { sv.settings.sensGyro = v; }); };
+      document.getElementById('s-mouse').oninput = (e) => { const v = Number(e.target.value); document.getElementById('s-mouse-v').textContent = v; setVal((sv) => { sv.settings.sensMouse = v; }); };
       document.getElementById('s-hud').oninput = (e) => {
         const v = Number(e.target.value);
+        document.getElementById('s-hud-v').textContent = `${v}%`;
         setVal((sv) => { sv.settings.hudScale = v; });
         applyHudScale(v);
       };
@@ -12405,6 +15907,199 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
       document.getElementById('s-fjoy').onchange = (e) => setVal((sv) => { sv.settings.floatingJoystick = e.target.checked; });
       document.getElementById('s-lh').onchange = (e) => setVal((sv) => { sv.settings.leftHanded = e.target.checked; });
       document.getElementById('s-layout').onclick = () => openLayoutEditor(render);
+      document.getElementById('mb-fire').onchange = (e) => setVal((sv) => { sv.settings.mousebinds.fire = Number(e.target.value); });
+      document.getElementById('mb-scope').onchange = (e) => setVal((sv) => { sv.settings.mousebinds.scope = Number(e.target.value); });
+      document.getElementById('kb-reset').onclick = () => {
+        stopRebind();
+        setVal((sv) => {
+          sv.settings.keybinds = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', crouch: 'KeyC', walk: 'ShiftLeft', reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB', slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3' };
+          sv.settings.mousebinds = { fire: 0, scope: 2 };
+        }, true);
+      };
+      body.querySelectorAll('[data-kb-act]').forEach((b) => {
+        b.onclick = () => {
+          stopRebind();
+          const act = b.getAttribute('data-kb-act');
+          rebindingAction = act;
+          render();
+          rebindListener = (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (ev.key === 'Escape') { stopRebind(); render(); return; }
+            const code = ev.code || ev.key;
+            stopRebind();
+            setVal((sv) => { sv.settings.keybinds[act] = code; }, true);
+          };
+          window.addEventListener('keydown', rebindListener, true);
+        };
+      });
+    } else if (activeTab === 'gameplay') {
+      const vm = st.viewmodel || { side: 'right', x: 0, y: 0, z: 0, fov: 68, showHands: true };
+      const eo = st.enemyOutline || { enabled: true, preset: 'red', color: '#ef4444', thickness: 1.0, opacity: 0.9 };
+      const outlineSwatches = [
+        ['red', 'Red', '#ef4444'],
+        ['purple', 'Purple', '#a855f7'],
+        ['yellow', 'Yellow', '#facc15'],
+        ['cyan', 'Cyan', '#06b6d4'],
+        ['green', 'Green', '#22c55e']
+      ];
+      body.innerHTML = `
+        <div class="ch-section">
+          <div class="ch-section-title">Viewmodel</div>
+          <div class="setting-row"><span>Weapon Position</span>
+            <div style="display:flex;gap:6px;">
+              ${['left', 'center', 'right'].map((side) => `<button type="button" data-vmside="${side}" class="btn ${vm.side === side ? 'btn-primary' : ''}" style="min-height:36px;padding:4px 12px;text-transform:capitalize;">${side}</button>`).join('')}
+            </div>
+          </div>
+          <div class="setting-row"><span>Offset X (<strong id="vm-x-v">${Number(vm.x || 0).toFixed(2)}</strong>)</span><input id="vm-x" type="range" min="-0.15" max="0.15" step="0.01" value="${vm.x || 0}"></div>
+          <div class="setting-row"><span>Offset Y (<strong id="vm-y-v">${Number(vm.y || 0).toFixed(2)}</strong>)</span><input id="vm-y" type="range" min="-0.12" max="0.12" step="0.01" value="${vm.y || 0}"></div>
+          <div class="setting-row"><span>Offset Z (<strong id="vm-z-v">${Number(vm.z || 0).toFixed(2)}</strong>)</span><input id="vm-z" type="range" min="-0.18" max="0.18" step="0.01" value="${vm.z || 0}"></div>
+          <div class="setting-row"><span>Viewmodel FOV (<strong id="vm-fov-v">${vm.fov || 68}</strong>)</span><input id="vm-fov" type="range" min="50" max="90" step="1" value="${vm.fov || 68}"></div>
+          <div class="setting-row"><span>Hands Visible</span><input id="vm-hands" type="checkbox" ${vm.showHands !== false ? 'checked' : ''}></div>
+        </div>
+        <div class="ch-section">
+          <div class="ch-section-title">Enemy Body Outline</div>
+          <div class="setting-row"><span>Enable Enemy Outline (teammates excluded)</span><input id="eo-on" type="checkbox" ${eo.enabled !== false ? 'checked' : ''}></div>
+          <div class="setting-row"><span>Outline Color</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              ${outlineSwatches.map(([k, lbl, hex]) => `<button type="button" data-eop="${k}" data-eocol="${hex}" title="${lbl}" class="ch-swatch ${eo.preset === k ? 'active' : ''}" style="background:${hex};"></button>`).join('')}
+              <input id="eo-custom" type="color" value="${chNormHex(eo.color, '#ef4444')}" title="Custom outline color">
+            </div>
+          </div>
+          <div class="setting-row"><span>Thickness (<strong id="eo-th-v">${Number(eo.thickness || 1).toFixed(1)}</strong>)</span><input id="eo-th" type="range" min="0.5" max="2.5" step="0.1" value="${eo.thickness || 1.0}"></div>
+          <div class="setting-row"><span>Opacity (<strong id="eo-op-v">${Number(eo.opacity || 0.9).toFixed(2)}</strong>)</span><input id="eo-op" type="range" min="0.2" max="1.0" step="0.05" value="${eo.opacity || 0.9}"></div>
+          <div style="font-size:11px;color:var(--muted);">Uses whole-body outline mesh; automatically switches to cheap silhouette fallback on Very Low / Very Very Low presets.</div>
+        </div>
+        <div class="ch-section">
+          <div class="ch-section-title">Match & HUD</div>
+          <div class="setting-row"><span>${t('accuracy_label', lang)}</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" data-gp-acc="normal" class="btn ${(st.accuracyMode||'normal')==='normal'?'btn-primary':''}">NORMAL</button>
+              <button type="button" data-gp-acc="easy" class="btn ${st.accuracyMode==='easy'?'btn-primary':''}">EASY</button>
+            </div>
+          </div>
+          <div class="setting-row"><span>${t('quick_pro_mode', lang)}</span><input id="gp-quick-pro" type="checkbox" ${(st.quickProMode || s.ruleset === 'pro')?'checked':''}></div>
+          <div class="setting-row"><span>Damage Numbers</span><input id="gp-dmgnum" type="checkbox" ${st.damageNumbers?'checked':''}></div>
+          <div class="setting-row"><span>${t('hud_show_ping', lang)}</span><input id="gp-ping" type="checkbox" ${st.showPing !== false?'checked':''}></div>
+          <div class="setting-row"><span>${t('settings_region', lang)}</span>
+            <select id="gp-region" class="select-field" style="width:auto;">
+              ${['auto','me','eu','as','us'].map((r) => `<option value="${r}" ${(st.region || 'auto')===r?'selected':''}>${t('reg_' + r, lang)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="setting-row"><span>Minimap Enabled</span><input id="gp-mm-on" type="checkbox" ${(!st.minimap || st.minimap.enabled !== false)?'checked':''}></div>
+          <div class="setting-row"><span>Minimap Size (<span id="gp-mm-sz-val">${(st.minimap && st.minimap.size) || 136}px</span>)</span><input id="gp-mm-sz" type="range" min="96" max="200" step="4" value="${(st.minimap && st.minimap.size) || 136}"></div>
+          <div class="setting-row"><span>Minimap Position</span>
+            <select id="gp-mm-pos" class="select-field" style="width:auto;">
+              ${['top-left','top-right','bottom-left','bottom-right'].map((pos) => `<option value="${pos}" ${((st.minimap && st.minimap.position) || 'top-left')===pos?'selected':''}>${pos}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `;
+      body.querySelectorAll('[data-vmside]').forEach((b) => {
+        b.onclick = () => setVal((sv) => { sv.settings.viewmodel.side = b.getAttribute('data-vmside'); }, true);
+      });
+      const bindVmNum = (id, lblId, key, digits = 2) => {
+        document.getElementById(id).oninput = (e) => {
+          const v = Number(e.target.value);
+          document.getElementById(lblId).textContent = digits > 0 ? v.toFixed(digits) : String(v);
+          setVal((sv) => { sv.settings.viewmodel[key] = v; });
+        };
+      };
+      bindVmNum('vm-x', 'vm-x-v', 'x', 2);
+      bindVmNum('vm-y', 'vm-y-v', 'y', 2);
+      bindVmNum('vm-z', 'vm-z-v', 'z', 2);
+      bindVmNum('vm-fov', 'vm-fov-v', 'fov', 0);
+      document.getElementById('vm-hands').onchange = (e) => setVal((sv) => { sv.settings.viewmodel.showHands = e.target.checked; });
+      document.getElementById('eo-on').onchange = (e) => setVal((sv) => { sv.settings.enemyOutline.enabled = e.target.checked; });
+      body.querySelectorAll('[data-eop]').forEach((b) => {
+        b.onclick = () => setVal((sv) => {
+          sv.settings.enemyOutline.preset = b.getAttribute('data-eop');
+          sv.settings.enemyOutline.color = b.getAttribute('data-eocol');
+        }, true);
+      });
+      document.getElementById('eo-custom').oninput = (e) => setVal((sv) => { sv.settings.enemyOutline.preset = 'custom'; sv.settings.enemyOutline.color = chNormHex(e.target.value, '#ef4444'); });
+      document.getElementById('eo-th').oninput = (e) => { const v = Number(e.target.value); document.getElementById('eo-th-v').textContent = v.toFixed(1); setVal((sv) => { sv.settings.enemyOutline.thickness = v; }); };
+      document.getElementById('eo-op').oninput = (e) => { const v = Number(e.target.value); document.getElementById('eo-op-v').textContent = v.toFixed(2); setVal((sv) => { sv.settings.enemyOutline.opacity = v; }); };
+      body.querySelectorAll('[data-gp-acc]').forEach((b) => {
+        b.onclick = () => setVal((sv) => { sv.settings.accuracyMode = b.getAttribute('data-gp-acc') === 'easy' ? 'easy' : 'normal'; }, true);
+      });
+      document.getElementById('gp-quick-pro').onchange = (e) => setVal((sv) => { sv.settings.quickProMode = e.target.checked; sv.ruleset = e.target.checked ? 'pro' : 'normal'; });
+      document.getElementById('gp-dmgnum').onchange = (e) => setVal((sv) => { sv.settings.damageNumbers = e.target.checked; });
+      document.getElementById('gp-ping').onchange = (e) => setVal((sv) => { sv.settings.showPing = e.target.checked; });
+      document.getElementById('gp-region').onchange = (e) => setVal((sv) => { sv.settings.region = e.target.value; });
+      document.getElementById('gp-mm-on').onchange = (e) => setVal((sv) => { sv.settings.minimap = { ...(sv.settings.minimap || {}), enabled: e.target.checked }; });
+      document.getElementById('gp-mm-sz').oninput = (e) => { const v = Number(e.target.value); document.getElementById('gp-mm-sz-val').textContent = `${v}px`; setVal((sv) => { sv.settings.minimap = { ...(sv.settings.minimap || {}), size: v }; }); };
+      document.getElementById('gp-mm-pos').onchange = (e) => setVal((sv) => { sv.settings.minimap = { ...(sv.settings.minimap || {}), position: e.target.value }; });
+    } else if (activeTab === 'video') {
+      const fpsVal = Number(st.fpsTarget) || 0;
+      const overHz = fpsVal === 0 || fpsVal > detectedDisplayMaxHz;
+      body.innerHTML = `
+        <div class="setting-row"><span>${t('settings_theme', lang)}</span>
+          <div style="display:flex;gap:8px;">
+            <button id="v-day" class="btn ${st.theme==='day'?'btn-primary':''}">${t('settings_day', lang)}</button>
+            <button id="v-night" class="btn ${st.theme==='night'?'btn-primary':''}">${t('settings_night', lang)}</button>
+          </div>
+        </div>
+        <div class="setting-row"><span>${t('settings_bg', lang)}</span>
+          <select id="v-bg" class="select-field" style="width:auto;">
+            ${['sunny_field','city_dusk','space','beach','snow','neon'].map((x) => `<option value="${x}" ${st.menuBg===x?'selected':''}>${x.replace('_',' ')}</option>`).join('')}
+          </select>
+        </div>
+        <div class="setting-row"><span>Field of View (FOV) (<strong id="v-fov-val">${st.fov || 75}</strong>°)</span><input id="v-fov" type="range" min="60" max="105" step="1" value="${st.fov || 75}"></div>
+        <div class="setting-row"><span>${isAr ? 'دقة العرض' : 'Resolution'}</span>
+          <select id="v-res" class="select-field" style="width:auto;">
+            ${RESOLUTION_OPTIONS.map((r) => `<option value="${r.id}" ${(st.resolutionPreset||'auto')===r.id?'selected':''}>${r.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>${isAr ? 'مقياس الدقة' : 'Render Scale'} (<strong id="v-rscale-val">${st.renderScaleOverride ? Math.round(st.renderScaleOverride * 100) + '%' : 'Auto'}</strong>)</span>
+          <div class="scale-quick-btns">
+            <input id="v-rscale" type="range" min="0.4" max="2.0" step="0.05" value="${st.renderScaleOverride || getEffectiveGfxConfig(st).renderScale || 1.0}" style="width:120px;">
+            <button type="button" class="btn" id="v-rs-auto">Auto</button>
+            <button type="button" class="btn" id="v-rs-native">100%</button>
+            <button type="button" class="btn" id="v-rs-2k">2K</button>
+            <button type="button" class="btn" id="v-rs-4k">4K</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div>${t('settings_fps_cap', lang)}</div>
+            <div style="font-size:11px;color:${overHz ? '#fbbf24' : 'var(--muted)'};">
+              ${overHz ? `Screen refresh: ~${detectedDisplayMaxHz} Hz` : `Screen refresh: ${detectedDisplayMaxHz} Hz`}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${FPS_CAPS.map((f) => `<button data-vfps="${f}" class="btn ${fpsVal===f?'btn-primary':''}" style="min-height:40px;padding:4px 10px;">${f === 0 ? t('fps_unlimited', lang) : f}</button>`).join('')}
+          </div>
+        </div>
+        <div class="setting-row"><span>Adaptive Quality (Dynamic Res)</span><input id="v-adapt" type="checkbox" ${st.adaptiveQuality?'checked':''}></div>
+        <div class="setting-row"><span>Sharpen Filter</span><input id="v-sharp" type="checkbox" ${st.sharpen?'checked':''}></div>
+        <div class="setting-row"><span>Show FPS Counter</span><input id="v-fpsping" type="checkbox" ${(st.showFps||st.showFpsPing)?'checked':''}></div>
+        <div class="setting-row"><span>Detailed Perf Overlay (CPU/RAM/Draw Calls)</span><input id="v-perf-ov" type="checkbox" ${st.showPerfOverlay?'checked':''}></div>
+        <div class="setting-row"><span>${t('settings_lang', lang)}</span>
+          <button id="v-lang" class="btn">${lang === 'ar' ? 'English' : 'العربية (RTL)'}</button>
+        </div>
+      `;
+      document.getElementById('v-day').onclick = () => { setVal((sv) => { sv.settings.theme = 'day'; }, true); applyTheme('day', loadSave().settings.menuBg); };
+      document.getElementById('v-night').onclick = () => { setVal((sv) => { sv.settings.theme = 'night'; }, true); applyTheme('night', loadSave().settings.menuBg); };
+      document.getElementById('v-bg').onchange = (e) => { setVal((sv) => { sv.settings.menuBg = e.target.value; }); applyTheme(loadSave().settings.theme, e.target.value); };
+      document.getElementById('v-fov').oninput = (e) => { const v = Number(e.target.value); document.getElementById('v-fov-val').textContent = v; setVal((sv) => { sv.settings.fov = v; }); };
+      document.getElementById('v-res').onchange = (e) => setVal((sv) => { sv.settings.resolutionPreset = e.target.value; });
+      document.getElementById('v-rscale').oninput = (e) => {
+        const v = Number(e.target.value);
+        document.getElementById('v-rscale-val').textContent = `${Math.round(v * 100)}%`;
+        setVal((sv) => { sv.settings.renderScaleOverride = v; });
+      };
+      document.getElementById('v-rs-auto').onclick = () => setVal((sv) => { sv.settings.renderScaleOverride = 0; sv.settings.resolutionPreset = 'auto'; }, true);
+      document.getElementById('v-rs-native').onclick = () => setVal((sv) => { sv.settings.renderScaleOverride = 1.0; sv.settings.resolutionPreset = 'native'; }, true);
+      document.getElementById('v-rs-2k').onclick = () => setVal((sv) => { sv.settings.renderScaleOverride = 0; sv.settings.resolutionPreset = '1440p'; }, true);
+      document.getElementById('v-rs-4k').onclick = () => setVal((sv) => { sv.settings.renderScaleOverride = 0; sv.settings.resolutionPreset = '2160p'; }, true);
+      body.querySelectorAll('[data-vfps]').forEach((b) => { b.onclick = () => setVal((sv) => { sv.settings.fpsTarget = Number(b.getAttribute('data-vfps')); }, true); });
+      document.getElementById('v-adapt').onchange = (e) => setVal((sv) => { sv.settings.adaptiveQuality = e.target.checked; });
+      document.getElementById('v-sharp').onchange = (e) => setVal((sv) => { sv.settings.sharpen = e.target.checked; });
+      document.getElementById('v-fpsping').onchange = (e) => setVal((sv) => { sv.settings.showFps = e.target.checked; sv.settings.showFpsPing = e.target.checked; });
+      document.getElementById('v-perf-ov').onchange = (e) => setVal((sv) => { sv.settings.showPerfOverlay = e.target.checked; if (e.target.checked) { sv.settings.showFps = true; sv.settings.showFpsPing = true; } });
+      document.getElementById('v-lang').onclick = () => { setVal((sv) => { sv.language = sv.language === 'ar' ? 'en' : 'ar'; }, true); applyLanguage(loadSave().language); };
     } else if (activeTab === 'crosshair') {
       const ch = normalizeCrosshair(st.crosshair);
       const km = st.killMarker;
@@ -12580,6 +16275,12 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
         </div>
 
         ${chSubTab === 'primary' ? primaryHtml : scopedHtml}
+
+        <div class="ch-section">
+          <div class="ch-section-title">Fine Position Offset</div>
+          <div class="setting-row"><span>Offset X (<strong id="ch-ox-v">${ch.offsetX || 0}</strong>px)</span><input id="ch-ox" type="range" min="-40" max="40" step="1" value="${ch.offsetX || 0}"></div>
+          <div class="setting-row"><span>Offset Y (<strong id="ch-oy-v">${ch.offsetY || 0}</strong>px)</span><input id="ch-oy" type="range" min="-40" max="40" step="1" value="${ch.offsetY || 0}"></div>
+        </div>
 
         <div class="ch-section">
           <div class="ch-section-title">Import / Export Valorant Code</div>
@@ -12845,6 +16546,8 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
       bindChk('chs-in-en', (c, v) => { c.scoped.inner.enabled = v; });
       bindNum('chs-in-op', 'chs-in-op-v', (c, v) => { c.scoped.inner.opacity = v; }, true);
       bindNum('chs-in-len', 'chs-in-len-v', (c, v) => { c.scoped.inner.length = v; });
+      bindNum('ch-ox', 'ch-ox-v', (c, v) => { c.offsetX = Math.round(v); });
+      bindNum('ch-oy', 'ch-oy-v', (c, v) => { c.offsetY = Math.round(v); });
       bindNum('chs-in-th', 'chs-in-th-v', (c, v) => { c.scoped.inner.thickness = v; });
       bindNum('chs-in-off', 'chs-in-off-v', (c, v) => { c.scoped.inner.offset = v; });
 
@@ -12908,44 +16611,45 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
         box.style.transform = 'scale(1.25)';
         setTimeout(() => { box.style.transform = 'scale(1)'; }, 180);
       };
-    } else if (activeTab === 'display') {
+    } else if (activeTab === 'graphics') {
       const lowMem = HDPackManager.isLowMemoryDevice();
       const det = deviceDetectionInfo || st.detectedDevice;
       const eff = getEffectiveGfxConfig(st);
-      const fpsVal = Number(st.fpsTarget) || 0;
-      const overHz = fpsVal === 0 || fpsVal > detectedDisplayMaxHz;
       const isAr = lang === 'ar';
       const c = st.customGfx && typeof st.customGfx === 'object' ? st.customGfx : { ...eff };
       body.innerHTML = `
-        <div class="setting-row"><span>${t('settings_theme', lang)}</span>
-          <div style="display:flex;gap:8px;">
-            <button id="d-day" class="btn ${st.theme==='day'?'btn-primary':''}">${t('settings_day', lang)}</button>
-            <button id="d-night" class="btn ${st.theme==='night'?'btn-primary':''}">${t('settings_night', lang)}</button>
-          </div>
-        </div>
-        <div class="setting-row"><span>${t('settings_bg', lang)}</span>
-          <select id="d-bg" class="select-field" style="width:auto;">
-            ${['sunny_field','city_dusk','space','beach','snow','neon'].map((x) => `<option value="${x}" ${st.menuBg===x?'selected':''}>${x.replace('_',' ')}</option>`).join('')}
-          </select>
-        </div>
-        <div class="setting-row"><span>${t('settings_lang', lang)}</span>
-          <button id="d-lang" class="btn">${lang === 'ar' ? 'English' : 'العربية (RTL)'}</button>
-        </div>
 
         <div class="gfx-detected-box">
           <div style="flex:1;min-width:180px;">
             <div style="font-weight:800;color:#7dd3fc;">
               ${det ? `${isAr ? 'تم الاكتشاف:' : 'Detected:'} ${escHtml(det.label)}` : (isAr ? 'لم يتم فحص الجهاز بعد' : 'Device detection ready')}
             </div>
-            ${det ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${isAr ? 'الإعداد المقترح:' : 'Recommended:'} <strong>${escHtml(String(det.preset || 'high').toUpperCase())}</strong> · ${det.bench ? `Bench ${det.bench.avgMs} ms (score ${det.score})` : ''}</div>` : ''}
+            ${det ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${isAr ? 'الإعداد المقترح:' : 'Recommended:'} <strong>${escHtml(String(det.preset || 'high').toUpperCase())}</strong> · RAM Budget: ${getDeviceMemoryBudgets().jsBudgetMB} MB${det.bench ? ` · Bench ${det.bench.avgMs} ms` : ''}</div>` : `<div style="font-size:11px;color:var(--muted);margin-top:2px;">RAM Budget: ${getDeviceMemoryBudgets().jsBudgetMB} MB · Audio stays realistic at every tier</div>`}
           </div>
-          <button id="d-auto-opt" class="btn btn-primary" style="min-height:40px;padding:6px 12px;">${isAr ? 'تحسين تلقائي' : 'Auto-optimize'}</button>
+          <button id="d-auto-opt" class="btn btn-primary" style="min-height:40px;padding:6px 12px;">${isAr ? 'ابحث عن أفضل إعدادات (10ث)' : 'Find my best settings (10s)'}</button>
         </div>
 
         <div class="setting-row"><span>${t('settings_graphics', lang)}</span>
           <select id="d-gfx" class="select-field" style="width:auto;">
-            ${['low','medium','high','ultra','custom'].map((q) => `<option value="${q}" ${st.graphicsQuality===q?'selected':''}>${t('gfx_' + q, lang)}</option>`).join('')}
+            ${GRAPHICS_PRESET_ORDER.map((q) => `<option value="${q}" ${st.graphicsQuality===q?'selected':''}>${t('gfx_' + q, lang)}</option>`).join('')}
           </select>
+        </div>
+        <div class="tier-chip-row" id="d-tier-chips">
+          ${QUALITY_TIER_LIST.map((tn) => `<span class="tier-chip ${TierAssetManager.normalizeTier(st.graphicsQuality)===tn?'active':''}" data-tier-chip="${tn}">${tn.toUpperCase()}</span>`).join('')}
+        </div>
+        <div class="setting-row"><span>${isAr ? 'دقة العرض' : 'Resolution'}</span>
+          <select id="d-res" class="select-field" style="width:auto;">
+            ${RESOLUTION_OPTIONS.map((r) => `<option value="${r.id}" ${(st.resolutionPreset||'auto')===r.id?'selected':''}>${r.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>${isAr ? 'مقياس الدقة' : 'Render Scale'} (<strong id="d-rscale-val">${st.renderScaleOverride ? Math.round(st.renderScaleOverride * 100) + '%' : 'Auto'}</strong>)</span>
+          <div class="scale-quick-btns">
+            <input id="d-rscale" type="range" min="0.4" max="2.0" step="0.05" value="${st.renderScaleOverride || eff.renderScale || 1.0}" style="width:120px;">
+            <button type="button" class="btn" id="d-rs-auto">Auto</button>
+            <button type="button" class="btn" id="d-rs-2k">2K</button>
+            <button type="button" class="btn" id="d-rs-4k">4K</button>
+          </div>
         </div>
 
         ${st.graphicsQuality === 'custom' ? `
@@ -12990,39 +16694,7 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
           </div>
         ` : ''}
 
-        <div class="setting-row">
-          <div>
-            <div>${t('settings_fps_cap', lang)}</div>
-            <div style="font-size:11px;color:${overHz ? '#fbbf24' : 'var(--muted)'};">
-              ${overHz
-                ? (isAr ? `شاشتك تعمل عند ~${detectedDisplayMaxHz} Hz ولا يمكنها عرض أكثر من ${detectedDisplayMaxHz} FPS.` : `Your screen refreshes at ~${detectedDisplayMaxHz} Hz, so it cannot show more than ${detectedDisplayMaxHz} FPS.`)
-                : `Screen refresh: ${detectedDisplayMaxHz} Hz`}
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${FPS_CAPS.map((f) => `<button data-dfps="${f}" class="btn ${fpsVal===f?'btn-primary':''}" style="min-height:40px;padding:4px 10px;">${f === 0 ? t('fps_unlimited', lang) : f}</button>`).join('')}
-          </div>
-        </div>
-        <div class="setting-row"><span>${isAr ? 'دقة تكيفية (Adaptive Quality)' : 'Adaptive Quality (Dynamic Res)'}</span><input id="d-adapt" type="checkbox" ${st.adaptiveQuality?'checked':''}></div>
-        <div class="setting-row"><span>${isAr ? 'فلتر زيادة الحدة (Sharpen)' : 'Sharpen Filter'}</span><input id="d-sharp" type="checkbox" ${st.sharpen?'checked':''}></div>
-        <div class="setting-row"><span>${isAr ? 'إظهار عداد FPS' : 'Show FPS Counter'}</span><input id="d-fpsping" type="checkbox" ${(st.showFps||st.showFpsPing)?'checked':''}></div>
-        <div class="setting-row"><span>${t('settings_region', lang)}</span>
-          <select id="d-region" class="select-field" style="width:auto;">
-            ${['auto','me','eu','as','us'].map((r) => `<option value="${r}" ${(st.region || 'auto')===r?'selected':''}>${t('reg_' + r, lang)}</option>`).join('')}
-          </select>
-        </div>
         <div class="setting-row"><span>Reduced Effects</span><input id="d-red" type="checkbox" ${st.reducedEffects?'checked':''}></div>
-        <div class="setting-row"><span>${t('hud_show_ping', lang)}</span><input id="d-ping" type="checkbox" ${st.showPing !== false?'checked':''}></div>
-        <div class="setting-row"><span>Current Ping</span><strong id="d-ping-live" style="color:#4ade80;">${(() => { const p = (typeof net !== 'undefined' && net && net.roomCode && net.getPing) ? net.getPing() : 0; return p > 0 ? `${Math.round(p)} ms` : 'Offline'; })()}</strong></div>
-        <div class="setting-row"><span>Minimap Enabled</span><input id="d-mm-on" type="checkbox" ${(!st.minimap || st.minimap.enabled !== false)?'checked':''}></div>
-        <div class="setting-row"><span>Minimap Size (<span id="d-mm-sz-val">${(st.minimap && st.minimap.size) || 136}px</span>)</span><input id="d-mm-sz" type="range" min="96" max="200" step="4" value="${(st.minimap && st.minimap.size) || 136}"></div>
-        <div class="setting-row"><span>Minimap Position</span>
-          <select id="d-mm-pos" class="select-field" style="width:auto;">
-            ${['top-left','top-right','bottom-left','bottom-right'].map((pos) => `<option value="${pos}" ${((st.minimap && st.minimap.position) || 'top-left')===pos?'selected':''}>${pos}</option>`).join('')}
-          </select>
-        </div>
-        <div class="setting-row"><span>Damage Numbers</span><input id="d-dmgnum" type="checkbox" ${st.damageNumbers?'checked':''}></div>
-        <div class="setting-row"><span>Fill with Bots (Online)</span><input id="d-fill" type="checkbox" ${st.fillWithBots?'checked':''}></div>
 
         <div class="hd-pack-card">
           <div class="row-between">
@@ -13032,7 +16704,7 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
             </span>
           </div>
           <p style="font-size:12px;color:var(--muted);margin:6px 0;">
-            ${isAr ? 'خامات 2048×2048 وصوت 48kHz ستيريو لكل خريطة مع تحميل كسول ودعم كامل دون إنترنت.' : 'Seamless 2048×2048 textures + 48kHz stereo WAV audio & per-map ambiences. Lazy-loaded per match or cached offline. Weak devices stay on the built-in Low pack.'}
+            ${isAr ? 'خامات 2048×2048 وصوت 48kHz ستيريو لكل خريطة مع تحميل كسول ودعم كامل دون إنترنت.' : 'Seamless 2048×2048 textures + 48kHz stereo WAV audio & per-map ambiences. Tiers download only missing files once into offline cache. Audio stays realistic at every tier.'}
           </p>
           ${lowMem ? `<p style="font-size:12px;color:#fbbf24;margin:4px 0;">⚠ ${t('hd_mem_warn', lang)}</p>` : ''}
           <div style="font-size:12px;color:#cbd5e1;margin:4px 0;">
@@ -13050,6 +16722,17 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
           <div id="cap-prev-status" style="font-size:11px;color:#7dd3fc;margin-top:4px;"></div>
         </div>
       `;
+      // Highlight already-cached tiers asynchronously
+      QUALITY_TIER_LIST.forEach((tn) => {
+        TierAssetManager.getMissingForTier(tn).then((ti) => {
+          const el = body.querySelector(`[data-tier-chip="${tn}"]`);
+          if (el && ti.missing.length === 0) {
+            el.classList.add('cached');
+            el.textContent = `${tn.toUpperCase()} ✓`;
+          }
+        }).catch(() => {});
+      });
+
       const capBtn = document.getElementById('btn-cap-previews');
       if (capBtn) capBtn.onclick = async () => {
         capBtn.disabled = true;
@@ -13062,33 +16745,59 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
           capBtn.disabled = false;
         }
       };
-      document.getElementById('d-day').onclick = () => { setVal((sv) => { sv.settings.theme = 'day'; }, true); applyTheme('day', loadSave().settings.menuBg); };
-      document.getElementById('d-night').onclick = () => { setVal((sv) => { sv.settings.theme = 'night'; }, true); applyTheme('night', loadSave().settings.menuBg); };
-      document.getElementById('d-bg').onchange = (e) => { setVal((sv) => { sv.settings.menuBg = e.target.value; }); applyTheme(loadSave().settings.theme, e.target.value); };
-      document.getElementById('d-lang').onclick = () => { setVal((sv) => { sv.language = sv.language === 'ar' ? 'en' : 'ar'; }, true); applyLanguage(loadSave().language); };
-
       const autoBtn = document.getElementById('d-auto-opt');
       if (autoBtn) autoBtn.onclick = async () => {
         autoBtn.disabled = true;
-        autoBtn.textContent = isAr ? 'جاري الفحص (3ث)...' : 'Benchmarking (3s)...';
-        const info = await detectDeviceAndRecommend(true);
+        const bmRes = await showBenchmarkModal(lang);
+        autoBtn.disabled = false;
+        if (bmRes.aborted || !bmRes.info) return;
+        const info = bmRes.info;
         setVal((sv) => {
           sv.settings.detectedDevice = info;
           sv.settings.graphicsQuality = info.preset;
           sv.settings.fpsTarget = info.recommendedFps;
-          sv.settings.adaptiveQuality = info.preset === 'low' || info.preset === 'medium';
+          sv.settings.resolutionPreset = info.recommendedResPreset || 'auto';
+          sv.settings.renderScaleOverride = 0;
+          sv.settings.adaptiveQuality = ['very_very_low', 'very_low', 'low', 'medium'].includes(info.preset);
+          if (info.preset === 'very_very_low' || info.preset === 'very_low') sv.settings.sharpen = true;
           sv.settings.customGfx = { ...GRAPHICS_PRESETS[info.preset] };
         }, true);
+        audio.setQualityTier(info.preset);
+        showTransientToast(`Best settings applied: ${String(info.preset).replace(/_/g, ' ').toUpperCase()} @ ${info.recommendedFps} FPS`);
       };
 
-      document.getElementById('d-gfx').onchange = (e) => {
+      const dRscale = document.getElementById('d-rscale');
+      if (dRscale) dRscale.oninput = (e) => {
+        const v = Number(e.target.value);
+        document.getElementById('d-rscale-val').textContent = `${Math.round(v * 100)}%`;
+        setVal((sv) => { sv.settings.renderScaleOverride = v; });
+      };
+      const dRsAuto = document.getElementById('d-rs-auto');
+      if (dRsAuto) dRsAuto.onclick = () => setVal((sv) => { sv.settings.renderScaleOverride = 0; sv.settings.resolutionPreset = 'auto'; }, true);
+      const dRs2k = document.getElementById('d-rs-2k');
+      if (dRs2k) dRs2k.onclick = () => setVal((sv) => { sv.settings.renderScaleOverride = 0; sv.settings.resolutionPreset = '1440p'; }, true);
+      const dRs4k = document.getElementById('d-rs-4k');
+      if (dRs4k) dRs4k.onclick = () => setVal((sv) => { sv.settings.renderScaleOverride = 0; sv.settings.resolutionPreset = '2160p'; }, true);
+
+      document.getElementById('d-gfx').onchange = async (e) => {
         const next = e.target.value;
+        const prev = loadSave().settings.graphicsQuality;
+        if (next !== 'custom' && next !== 'very_very_low' && next !== 'very_low' && next !== 'low') {
+          const dlRes = await showTierDownloadModal(next, lang);
+          if (!dlRes.applied) {
+            e.target.value = prev;
+            return;
+          }
+        }
         setVal((sv) => {
           if (next === 'custom' && sv.settings.graphicsQuality !== 'custom') {
             sv.settings.customGfx = { ...getEffectiveGfxConfig(sv.settings) };
           }
           sv.settings.graphicsQuality = next;
+          if (next !== 'custom') sv.settings.renderScaleOverride = 0;
+          if (['medium', 'high', 'ultra'].includes(next)) sv.settings.hdPackEnabled = true;
         }, true);
+        audio.setQualityTier(next);
       };
 
       const cs = document.getElementById('d-cscale');
@@ -13125,28 +16834,10 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
       const cwp = document.getElementById('d-cwp');
       if (cwp) cwp.onchange = (e) => setVal((sv) => { sv.settings.customGfx.weaponModelQuality = e.target.value; });
 
-      document.getElementById('d-region').onchange = (e) => setVal((sv) => { sv.settings.region = e.target.value; });
-      body.querySelectorAll('[data-dfps]').forEach((b) => {
-        b.onclick = () => {
-          const v = Number(b.getAttribute('data-dfps'));
-          setVal((sv) => { sv.settings.fpsTarget = v; }, true);
-        };
-      });
-      document.getElementById('d-adapt').onchange = (e) => setVal((sv) => { sv.settings.adaptiveQuality = e.target.checked; });
-      document.getElementById('d-sharp').onchange = (e) => setVal((sv) => { sv.settings.sharpen = e.target.checked; });
-      document.getElementById('d-red').onchange = (e) => setVal((sv) => { sv.settings.reducedEffects = e.target.checked; });
-      document.getElementById('d-ping').onchange = (e) => setVal((sv) => { sv.settings.showPing = e.target.checked; });
-      document.getElementById('d-mm-on').onchange = (e) => setVal((sv) => { sv.settings.minimap = { ...(sv.settings.minimap || {}), enabled: e.target.checked }; });
-      document.getElementById('d-mm-sz').oninput = (e) => {
-        const v = Number(e.target.value);
-        const lbl = document.getElementById('d-mm-sz-val');
-        if (lbl) lbl.textContent = `${v}px`;
-        setVal((sv) => { sv.settings.minimap = { ...(sv.settings.minimap || {}), size: v }; });
-      };
-      document.getElementById('d-mm-pos').onchange = (e) => setVal((sv) => { sv.settings.minimap = { ...(sv.settings.minimap || {}), position: e.target.value }; });
-      document.getElementById('d-fpsping').onchange = (e) => setVal((sv) => { sv.settings.showFps = e.target.checked; sv.settings.showFpsPing = e.target.checked; });
-      document.getElementById('d-dmgnum').onchange = (e) => setVal((sv) => { sv.settings.damageNumbers = e.target.checked; });
-      document.getElementById('d-fill').onchange = (e) => setVal((sv) => { sv.settings.fillWithBots = e.target.checked; });
+      const dRed = document.getElementById('d-red');
+      if (dRed) dRed.onchange = (e) => setVal((sv) => { sv.settings.reducedEffects = e.target.checked; });
+      const dRes = document.getElementById('d-res');
+      if (dRes) dRes.onchange = (e) => setVal((sv) => { sv.settings.resolutionPreset = e.target.value; });
 
       const sizeLbl = document.getElementById('hd-size-label');
       const dlBtn = document.getElementById('hd-dl-btn');
@@ -13221,6 +16912,27 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
       document.getElementById('a-von').onchange = (e) => setVal((sv) => { sv.settings.voiceEnabled = e.target.checked; });
       document.getElementById('a-ft').oninput = (e) => setVal((sv) => { sv.settings.volFootsteps = Number(e.target.value); });
       document.getElementById('a-hap').onchange = (e) => setVal((sv) => { sv.settings.haptics = e.target.checked; });
+    } else if (activeTab === 'help') {
+      body.innerHTML = `
+        <div class="hd-pack-card" style="margin:6px 0;">
+          <h3 style="margin:0 0 6px;">${isAr ? 'الدليل التدريبي' : 'Practice-Range Tutorial'}</h3>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+            ${isAr ? 'تعلم الحركة والتصويب والشراء وقدرات العميل زِي والسبايك والخريطة المصغرة والألتيمت.' : 'Guided offline walkthrough covering movement, shooting, buying, Zey abilities (Q/E/C/X), the Spike, minimap, and Ultimate.'}
+          </p>
+          <button id="help-open-tut" class="btn btn-primary">${isAr ? 'تشغيل التدريب' : 'LAUNCH GUIDED TUTORIAL'}</button>
+        </div>
+        <div class="hd-pack-card" style="margin:6px 0;font-size:12px;color:#cbd5e1;line-height:1.5;">
+          <div><strong>Q — Smoke:</strong> Opens map placement, blocks sight & bot LOS (~15s).</div>
+          <div><strong>E — Dash:</strong> Fast directional dash with zero weapon delay.</div>
+          <div><strong>C — Flash:</strong> Wall-bounce flash, blinds anyone looking for 3s (zero delay).</div>
+          <div><strong>X — Revive Ult:</strong> 8 pts. Activate after death for 10s (need 2K or 1K+1A).</div>
+          <div><strong>4 / Hold E — Spike:</strong> Plant in A/B/C site (4s), defuse (7s, 3.5s half-checkpoint).</div>
+        </div>
+      `;
+      document.getElementById('help-open-tut').onclick = () => {
+        audio.playClick(1.1);
+        showGuidedTutorial(() => {});
+      };
     } else {
       const bk = window.ArenaBackend;
       const sess = bk ? bk.getSession() : null;
@@ -13297,12 +17009,6 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
           <div style="display:flex;gap:8px;">
             <button id="ac-exp" class="btn">Export JSON</button>
             <button id="ac-imp" class="btn">Import JSON</button>
-          </div>
-        </div>
-        <div class="setting-row"><span>Download Project (.ZIP)</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="ac-zip-lite" class="btn btn-primary" style="min-height:36px;font-size:12px;font-weight:700;">📦 Download Code (2.8 MB)</button>
-            <button id="ac-zip-full" class="btn" style="min-height:36px;font-size:12px;">Full Project (184 MB)</button>
           </div>
         </div>
         <p style="font-size:12px;color:var(--muted)">${t('privacy_link', lang)}</p>
@@ -13454,51 +17160,19 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'controls') {
         };
       };
       document.getElementById('ac-tut').onclick = () => { screen.classList.add('hidden'); onReplayTutorial(); };
-      const triggerZipDownload = (url, name, btn) => {
-        const orig = btn ? btn.textContent : '';
-        if (btn) btn.textContent = 'Downloading...';
-        fetch(url)
-          .then((r) => {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.blob();
-          })
-          .then((b) => {
-            const u = URL.createObjectURL(b);
-            const a = document.createElement('a');
-            a.href = u;
-            a.download = name;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(u), 15000);
-            if (btn) { btn.textContent = 'Downloaded!'; setTimeout(() => { if (btn) btn.textContent = orig; }, 2500); }
-          })
-          .catch(() => {
-            if (btn) btn.textContent = orig;
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = name;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-          });
-      };
-      const btnZipLite = document.getElementById('ac-zip-lite');
-      if (btnZipLite) btnZipLite.onclick = () => triggerZipDownload('./arena-strike-lite.zip', 'arena-strike-code.zip', btnZipLite);
-      const btnZipFull = document.getElementById('ac-zip-full');
-      if (btnZipFull) btnZipFull.onclick = () => triggerZipDownload('./arena-strike.zip', 'arena-strike.zip', btnZipFull);
       document.getElementById('ac-del').onclick = () => {
         if (confirm(t('settings_delete_confirm', lang))) { resetAllData(); location.reload(); }
       };
     }
 
     document.getElementById('set-back').onclick = () => {
+      stopRebind();
       audio.playClick(0.95);
       screen.classList.add('hidden');
       onBack();
     };
     screen.querySelectorAll('[data-stab]').forEach((b) => {
-      b.onclick = () => { activeTab = b.getAttribute('data-stab'); audio.playClick(1.0); render(); };
+      b.onclick = () => { stopRebind(); activeTab = b.getAttribute('data-stab'); audio.playClick(1.0); render(); };
     });
   };
 
@@ -13597,9 +17271,10 @@ function showPlayMenu(onBack, initialInvite = null) {
     network: initialInvite ? 'multi' : 'single',
     difficulty: 'normal',
     botCount: 9,
-    mapId: 'yard',
+    mapId: 'citadel_tri',
     queueType: 'unranked',
     ruleset: save.ruleset === 'pro' ? 'pro' : 'normal',
+    accuracyMode: (save.settings && save.settings.accuracyMode === 'easy') ? 'easy' : 'normal',
     oneShot: false
   };
 
@@ -13613,8 +17288,8 @@ function showPlayMenu(onBack, initialInvite = null) {
             <button type="button" data-map-${prefix}="${m.id}" class="map-chip ${selectedId === m.id ? 'active' : ''}">
               <img class="map-chip-img" src="${imgSrc}" alt="${escHtml(t(m.nameKey, lang))}" loading="lazy" width="1280" height="720" />
               <div class="map-chip-scrim">
-                <span class="map-chip-name">${t(m.nameKey, lang)}</span>
-                <span class="map-chip-res">HD</span>
+                <span class="map-chip-name">${t(m.nameKey, lang)}${m.isSpikeMap ? `<span class="map-site-tag">${m.sitesCount} SITES</span>` : ''}</span>
+                <span class="map-chip-res">${m.isSpikeMap ? 'SPIKE' : 'HD'}</span>
               </div>
             </button>
           `;
@@ -13636,7 +17311,7 @@ function showPlayMenu(onBack, initialInvite = null) {
   const net = new PeerNetAdapter();
   let unsubParty = null;
 
-  const showErrorCard = (msg, retryFn, fallbackOpts = null) => {
+  const showErrorCard = (msg, retryFn) => {
     screen.classList.remove('hidden');
     screen.innerHTML = `
       <div class="card-panel" style="margin:auto;text-align:center;">
@@ -13644,7 +17319,6 @@ function showPlayMenu(onBack, initialInvite = null) {
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
           <button id="err-back" class="btn">${t('back', lang)}</button>
           ${retryFn ? `<button id="err-retry" class="btn btn-primary">${t('retry', lang)}</button>` : ''}
-          <button id="err-bots" class="btn">${t('practice_bots', lang)}</button>
         </div>
       </div>
     `;
@@ -13655,10 +17329,6 @@ function showPlayMenu(onBack, initialInvite = null) {
     if (document.getElementById('err-retry')) {
       document.getElementById('err-retry').onclick = retryFn;
     }
-    document.getElementById('err-bots').onclick = () => {
-      const o = fallbackOpts || { mode: state.mode, ruleset: state.ruleset, oneShot: state.oneShot };
-      launchMatch({ ...o, mapId: state.mapId || 'yard', seed: 1337, online: false, ranked: false, difficulty: 'normal', botCount: 9 });
-    };
   };
 
   const launchMatch = (matchCfg) => {
@@ -13668,17 +17338,24 @@ function showPlayMenu(onBack, initialInvite = null) {
       return;
     }
     screen.classList.add('hidden');
-    const engine = new MatchEngine(matchCfg, matchCfg.online ? net : null, (result) => {
-      net.leave();
-      if (result && result.switchToBots) {
-        launchMatch({ ...matchCfg, online: false, ranked: false, difficulty: 'normal', botCount: 9 });
-        return;
-      }
-      if (result && result.finished) showResults(result, () => launchMatch(matchCfg));
-      else if (partyMgr.isActive()) openPartyView();
-      else onBack();
-    });
-    engine.start();
+    const startEngineNow = () => {
+      const engine = new MatchEngine(matchCfg, matchCfg.online ? net : null, (result) => {
+        net.leave();
+        if (result && result.switchToBots) {
+          launchMatch({ ...matchCfg, online: false, ranked: false, difficulty: 'normal', botCount: 9 });
+          return;
+        }
+        if (result && result.finished) showResults(result, () => launchMatch(matchCfg));
+        else if (partyMgr.isActive()) openPartyView();
+        else onBack();
+      });
+      engine.start();
+    };
+    if (matchCfg.skipPreMatch) {
+      startEngineNow();
+    } else {
+      showMatchStartSequence(matchCfg, startEngineNow);
+    }
   };
 
   const showResults = (res, onPlayAgain) => {
@@ -14093,6 +17770,8 @@ function showPlayMenu(onBack, initialInvite = null) {
 
   const renderSetup = () => {
     attachPartyListener();
+    const curModeDef = getGameModeDef(state.mode);
+    const pen = getAbandonPenaltyState(loadSave());
     screen.classList.remove('hidden');
     screen.innerHTML = `
       <header class="sub-topbar">
@@ -14104,19 +17783,25 @@ function showPlayMenu(onBack, initialInvite = null) {
       <div class="sub-body">
         <div class="sub-scroll">
           <div class="grid-2">
-            <button id="m-arena" class="ruleset-card ${state.mode === 'arena_strike' ? 'pro' : ''}" style="min-height:92px;">
-              <strong>${t('mode_arena', lang)}</strong>
-              <span style="font-size:11px;color:var(--muted)">${t('mode_arena_desc', lang)}</span>
-            </button>
-            <button id="m-sniper" class="ruleset-card ${state.mode === 'sniper_shooter' ? 'normal' : ''}" style="min-height:92px;">
-              <strong>${t('mode_sniper', lang)}</strong>
-              <span style="font-size:11px;color:var(--muted)">${t('mode_sniper_desc', lang)}</span>
-            </button>
+            ${GAME_MODE_ORDER.map((mId) => {
+              const md = GAME_MODES[mId];
+              const activeCls = state.mode === mId ? (md.abilities ? 'pro' : 'normal') : '';
+              return `
+                <button type="button" data-mode-pick="${mId}" class="ruleset-card ${activeCls}" style="min-height:82px;text-align:start;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:6px;">
+                    <strong>${md.name}</strong>
+                    <span style="font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(15,23,42,0.75);color:${md.abilities ? '#7dd3fc' : '#fbbf24'};">${md.abilities ? 'ABILITIES ON' : 'NO ABILITIES'}</span>
+                  </div>
+                  <span style="font-size:11px;color:var(--muted)">${md.shortDesc}</span>
+                </button>
+              `;
+            }).join('')}
           </div>
           <div class="grid-2">
-            <button id="n-single" class="btn ${state.network === 'single' ? 'btn-primary' : ''}">🔒 ${t('single_player', lang)}</button>
-            <button id="n-multi" class="btn ${state.network === 'multi' ? 'btn-primary' : ''}">${t('multiplayer', lang)}</button>
+            <button id="n-single" class="btn ${state.network === 'single' ? 'btn-primary' : ''}">Offline Practice (Bots)</button>
+            <button id="n-multi" class="btn ${state.network === 'multi' ? 'btn-primary' : ''}">Online (Real Players Only)</button>
           </div>
+          ${pen.blocked && state.network === 'multi' ? `<div class="setting-row" style="border:1px solid #f59e0b;color:#fde68a;"><span>Queue penalty active (abandon)</span><strong>${formatPenaltyDuration(pen.remainingSec)}</strong></div>` : ''}
           <div id="pl-options"></div>
         </div>
         <div class="sub-scroll" id="pl-action-pane"></div>
@@ -14130,6 +17815,16 @@ function showPlayMenu(onBack, initialInvite = null) {
       optHost.innerHTML = `
         <div style="font-size:12px;color:#facc15;">🔒 ${t('rank_locked', lang)}</div>
         ${renderRulesetPickerHtml(state.ruleset, 'sp')}
+        <div class="setting-row">
+          <div>
+            <div>${t('accuracy_label', lang)}</div>
+            <div style="font-size:11px;color:var(--muted);">${state.accuracyMode === 'easy' ? t('accuracy_easy_desc', lang) : t('accuracy_normal_desc', lang)}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" data-acc-sp="normal" class="btn ${state.accuracyMode === 'normal' ? 'btn-primary' : ''}">${t('accuracy_normal', lang)}</button>
+            <button type="button" data-acc-sp="easy" class="btn ${state.accuracyMode === 'easy' ? 'btn-primary' : ''}">${t('accuracy_easy', lang)}</button>
+          </div>
+        </div>
         <div class="setting-row"><span>${t('difficulty', lang)}</span>
           <select id="sp-diff" class="select-field" style="width:auto;">
             ${['easy','normal','hard','extreme'].map((d) => `<option value="${d}" ${(state.difficulty===d || (d==='hard' && state.difficulty==='expert'))?'selected':''}>${t('diff_' + d, lang)}</option>`).join('')}
@@ -14145,21 +17840,28 @@ function showPlayMenu(onBack, initialInvite = null) {
               <option value="titan" ${(state.sniperWeapon||'skyline')==='titan'?'selected':''}>Titan (Heavy Cannon • x3/x6/x8)</option>
             </select>
           </div>
-          <div class="setting-row"><span>${t('bot_count', lang)} (${state.botCount})</span>
-            <input id="sp-bots" type="range" min="1" max="9" value="${state.botCount}">
-          </div>
         ` : ''}
+        <div class="setting-row"><span>${t('bot_count', lang)} (<strong id="sp-bots-val">${state.botCount}</strong>)</span>
+          <input id="sp-bots" type="range" min="1" max="9" value="${state.botCount}">
+        </div>
         <div class="setting-row"><span>${t('oneshot_toggle', lang)}</span><input id="sp-one" type="checkbox" ${state.oneShot?'checked':''}></div>
       `;
       actHost.innerHTML = `
-        <h3 style="margin:0">${state.mode === 'sniper_shooter' ? t('mode_sniper', lang) : t('mode_arena', lang)}</h3>
-        <p style="color:var(--muted);font-size:13px">${t('map_label', lang)}: ${t('map_' + state.mapId, lang)} • ${state.ruleset === 'pro' ? t('ruleset_pro', lang) : t('ruleset_normal', lang)}</p>
+        <h3 style="margin:0">${curModeDef.name}</h3>
+        <p style="color:var(--muted);font-size:13px">${t('map_label', lang)}: ${t('map_' + state.mapId, lang)} • ${state.ruleset === 'pro' ? t('ruleset_pro', lang) : t('ruleset_normal', lang)} • ${curModeDef.abilities ? 'Abilities ON' : 'No Abilities'}</p>
         <button id="sp-start" class="btn btn-primary" style="margin-top:auto;">${t('start_match', lang)}</button>
       `;
       optHost.querySelectorAll('[data-rs-sp]').forEach((b) => {
         b.onclick = () => {
           state.ruleset = b.getAttribute('data-rs-sp');
-          updateSave((sv) => { sv.ruleset = state.ruleset; });
+          updateSave((sv) => { sv.ruleset = state.ruleset; sv.settings.quickProMode = (state.ruleset === 'pro'); });
+          renderSetup();
+        };
+      });
+      optHost.querySelectorAll('[data-acc-sp]').forEach((b) => {
+        b.onclick = () => {
+          state.accuracyMode = b.getAttribute('data-acc-sp') === 'easy' ? 'easy' : 'normal';
+          updateSave((sv) => { sv.settings.accuracyMode = state.accuracyMode; });
           renderSetup();
         };
       });
@@ -14170,13 +17872,18 @@ function showPlayMenu(onBack, initialInvite = null) {
       const snipEl = document.getElementById('sp-sniper');
       if (snipEl) snipEl.onchange = (e) => { state.sniperWeapon = e.target.value; };
       const botsEl = document.getElementById('sp-bots');
-      if (botsEl) botsEl.oninput = (e) => { state.botCount = Number(e.target.value); };
+      if (botsEl) botsEl.oninput = (e) => {
+        state.botCount = Number(e.target.value);
+        const bv = document.getElementById('sp-bots-val');
+        if (bv) bv.textContent = String(state.botCount);
+      };
       document.getElementById('sp-one').onchange = (e) => { state.oneShot = e.target.checked; };
       document.getElementById('sp-start').onclick = () => {
         audio.playClick(1.2);
         launchMatch({
           mode: state.mode,
           ruleset: state.ruleset,
+          accuracyMode: state.accuracyMode,
           mapId: state.mapId,
           seed: Math.floor(Math.random() * 999999),
           online: false,
@@ -14190,10 +17897,11 @@ function showPlayMenu(onBack, initialInvite = null) {
     } else {
       optHost.innerHTML = `
         <div class="tab-row">
-          <button data-q="ranked" class="btn ${state.queueType==='ranked'?'btn-pro active':''}">${t('q_ranked', lang)}</button>
-          <button data-q="unranked" class="btn ${state.queueType==='unranked'?'btn-primary':''}">${t('q_unranked', lang)}</button>
+          ${curModeDef.rankedAllowed ? `<button data-q="ranked" class="btn ${state.queueType==='ranked'?'btn-pro active':''}">${t('q_ranked', lang)}</button>` : ''}
+          <button data-q="unranked" class="btn ${state.queueType==='unranked' || !curModeDef.rankedAllowed?'btn-primary':''}">${t('q_unranked', lang)}</button>
           ${state.mode === 'arena_strike' ? `<button data-q="short" class="btn ${state.queueType==='short'?'btn-primary':''}">${t('q_short', lang)}</button>` : ''}
         </div>
+        <div style="font-size:11px;color:#7dd3fc;margin:4px 0;">Public queues match real players only (no bots). Bots are only in Offline Practice or Private Rooms.</div>
         ${renderRulesetPickerHtml(state.ruleset, 'mp')}
         <div class="setting-row"><span>${t('oneshot_toggle', lang)}</span><input id="mp-one" type="checkbox" ${state.oneShot?'checked':''}></div>
         <button id="mp-party" class="btn ${partyMgr.isActive() ? 'btn-primary' : ''}">
@@ -14201,7 +17909,7 @@ function showPlayMenu(onBack, initialInvite = null) {
         </button>
       `;
       actHost.innerHTML = `
-        <button id="mp-solo" class="btn btn-primary">${t('solo_queue', lang)}</button>
+        <button id="mp-solo" class="btn btn-primary" ${pen.blocked ? 'disabled' : ''}>${pen.blocked ? `Banned (${formatPenaltyDuration(pen.remainingSec)})` : t('solo_queue', lang)}</button>
         <div class="grid-2">
           <button id="mp-find-srv" class="btn">${t('find_server', lang)}</button>
           <button id="mp-create-srv" class="btn">${t('create_server', lang)}</button>
@@ -14223,7 +17931,14 @@ function showPlayMenu(onBack, initialInvite = null) {
       });
       document.getElementById('mp-one').onchange = (e) => { state.oneShot = e.target.checked; };
       document.getElementById('mp-party').onclick = () => openPartyView(!partyMgr.isActive());
-      document.getElementById('mp-solo').onclick = () => startMatchmaking('queue');
+      document.getElementById('mp-solo').onclick = () => {
+        const p = getAbandonPenaltyState(loadSave());
+        if (p.blocked) {
+          showTransientToast(`Queue penalty active: wait ${formatPenaltyDuration(p.remainingSec)}`);
+          return;
+        }
+        startMatchmaking('queue');
+      };
       document.getElementById('mp-find-srv').onclick = openFindServerView;
       document.getElementById('mp-create-srv').onclick = openCreateServerView;
       document.getElementById('mp-join').onclick = () => joinByCodeFlow(document.getElementById('mp-code').value);
@@ -14235,8 +17950,16 @@ function showPlayMenu(onBack, initialInvite = null) {
       screen.classList.add('hidden');
       onBack();
     };
-    document.getElementById('m-arena').onclick = () => { state.mode = 'arena_strike'; renderSetup(); };
-    document.getElementById('m-sniper').onclick = () => { state.mode = 'sniper_shooter'; if (state.queueType === 'short') state.queueType = 'unranked'; renderSetup(); };
+    screen.querySelectorAll('[data-mode-pick]').forEach((btn) => {
+      btn.onclick = () => {
+        state.mode = btn.getAttribute('data-mode-pick');
+        const nextDef = getGameModeDef(state.mode);
+        if (!nextDef.rankedAllowed && state.queueType === 'ranked') state.queueType = 'unranked';
+        if (state.mode !== 'arena_strike' && state.queueType === 'short') state.queueType = 'unranked';
+        if (state.mode === 'arena_strike' && !MAPS[state.mapId]?.isSpikeMap) state.mapId = 'citadel_tri';
+        renderSetup();
+      };
+    });
     document.getElementById('n-single').onclick = () => { state.network = 'single'; renderSetup(); };
     document.getElementById('n-multi').onclick = () => { state.network = 'multi'; renderSetup(); };
   };
@@ -14295,7 +18018,7 @@ function showPlayMenu(onBack, initialInvite = null) {
         const codeHtml = lobbyCode ? renderCodeActionsHtml(lobbyCode, t('lobby_code_label', lang), lang) : '';
         const rosterHtml = players.map((pl) => `
           <span style="padding:3px 8px;border-radius:8px;background:rgba(30,41,59,0.9);border:1px solid var(--panel-border);font-size:12px;">
-            ${escHtml(pl.name)}${effCfg.mode === 'arena_strike' ? ` (${pl.team === 'sun' ? t('team_sun', lang) : t('team_moon', lang)})` : ''}
+            ${escHtml(pl.name)}${isTeamMode(effCfg.mode) ? ` (${pl.team === 'sun' ? t('team_sun', lang) : t('team_moon', lang)})` : ''}
           </span>
         `).join('');
         const msg = manualStart
@@ -14311,7 +18034,6 @@ function showPlayMenu(onBack, initialInvite = null) {
           <p style="color:var(--muted);font-size:13px;">${msg}</p>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
             <button id="w-cancel2" class="btn">${t('cancel', lang)}</button>
-            <button id="w-bots" class="btn">${t('practice_bots', lang)}</button>
             ${net.isHost() ? `<button id="w-start-now" class="btn btn-primary">${t('start_match', lang)}</button>` : ''}
           </div>
         `);
@@ -14323,12 +18045,6 @@ function showPlayMenu(onBack, initialInvite = null) {
           net.leave();
           if (partyMgr.isActive()) openPartyView();
           else renderSetup();
-        };
-        document.getElementById('w-bots').onclick = () => {
-          clearInterval(startTimer);
-          unsub();
-          net.leave();
-          launchMatch({ ...effCfg, mapId: effCfg.mapId || 'yard', seed: 1337, online: false, ranked: false, difficulty: 'normal', botCount: 9 });
         };
         const startNowBtn = document.getElementById('w-start-now');
         if (startNowBtn) {
@@ -14346,11 +18062,12 @@ function showPlayMenu(onBack, initialInvite = null) {
         const chosenMap = effCfg.mapId || maps[Math.floor(Math.random() * maps.length)].id;
         const seed = Math.floor(Math.random() * 999999);
         const roster = net.getRoster().map((p) => ({ ...p, isLocal: p.id === net.myId, isBot: false }));
-        if (loadSave().settings.fillWithBots && roster.length < maxP) {
+        // Public online queues contain ONLY real players. Bots allowed only in private custom rooms.
+        if (effCfg.isPrivate && effCfg.allowBotsInPrivate && roster.length < maxP) {
           let botIdx = 1;
           while (roster.length < maxP) {
             let team = `ffa_bot_${botIdx}`;
-            if (effCfg.mode === 'arena_strike') {
+            if (isTeamMode(effCfg.mode)) {
               const sunC = roster.filter((x) => x.team === 'sun').length;
               const moonC = roster.filter((x) => x.team === 'moon').length;
               team = sunC <= moonC ? 'sun' : 'moon';
@@ -14482,12 +18199,16 @@ function showMainMenu(onReplayTutorial) {
   const showInstallBtn = pwaInstallReady || typeof window.installApp === 'function';
   const iosHint = isIosSafari() ? `<span class="ios-hint">${t('ios_install_hint', lang)}</span>` : '';
 
+  const gq = save.settings.graphicsQuality || 'low';
+  const showMenuAnimBg = ['medium', 'high', 'ultra'].includes(gq);
+
   screen.innerHTML = `
+    ${showMenuAnimBg ? '<div class="menu-anim-bg" aria-hidden="true"></div>' : ''}
     <header class="menu-topbar">
       <div class="menu-top-left">
         <span class="brand-tag" style="padding:8px 12px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid var(--panel-border);">ARENA STRIKE</span>
         <button id="btn-lang" class="btn btn-ghost">${lang === 'ar' ? 'EN' : 'العربية'}</button>
-        <button id="btn-dl-zip" class="btn btn-ghost" title="Download Code ZIP" style="font-size:12px;">📥 ZIP</button>
+        <span id="menu-cache-badge" class="cache-status-badge ${SmartCacheManager.state}" title="Offline map cache status">${escHtml(SmartCacheManager.getLabel(lang))}</span>
         ${showInstallBtn ? `<button id="btn-install" class="btn btn-primary ${pwaInstallReady ? '' : 'hidden'}">${t('install_app', lang)}</button>` : ''}
         ${iosHint}
       </div>
@@ -14545,30 +18266,19 @@ function showMainMenu(onReplayTutorial) {
     showMainMenu(onReplayTutorial);
   };
 
-  const dlZipBtn = document.getElementById('btn-dl-zip');
-  if (dlZipBtn) {
-    dlZipBtn.onclick = () => {
-      audio.playClick(1.0);
-      dlZipBtn.textContent = '📥 ...';
-      fetch('./arena-strike-lite.zip')
-        .then((r) => r.blob())
-        .then((b) => {
-          const u = URL.createObjectURL(b);
-          const a = document.createElement('a');
-          a.href = u;
-          a.download = 'arena-strike.zip';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(u), 15000);
-          dlZipBtn.textContent = '📥 Done!';
-          setTimeout(() => { dlZipBtn.textContent = '📥 ZIP'; }, 2000);
-        })
-        .catch(() => {
-          window.location.href = './arena-strike-lite.zip';
-          dlZipBtn.textContent = '📥 ZIP';
-        });
+  const cacheBadgeEl = document.getElementById('menu-cache-badge');
+  if (cacheBadgeEl) {
+    const syncBadge = () => {
+      cacheBadgeEl.textContent = SmartCacheManager.getLabel(lang);
+      cacheBadgeEl.className = `cache-status-badge ${SmartCacheManager.state}`;
     };
+    cacheBadgeEl.style.cursor = 'pointer';
+    cacheBadgeEl.onclick = () => {
+      if (SmartCacheManager.state === 'downloading') SmartCacheManager.pause();
+      else if (SmartCacheManager.state === 'paused' || SmartCacheManager.state === 'update') SmartCacheManager.resume();
+    };
+    if (window._unsubMenuCacheBadge) window._unsubMenuCacheBadge();
+    window._unsubMenuCacheBadge = SmartCacheManager.subscribe(syncBadge);
   }
 
   const installBtn = document.getElementById('btn-install');
@@ -14621,7 +18331,8 @@ function boot() {
             sv.settings.detectedDevice = info;
             sv.settings.graphicsQuality = info.preset;
             sv.settings.fpsTarget = info.recommendedFps;
-            sv.settings.adaptiveQuality = info.preset === 'low' || info.preset === 'medium';
+            sv.settings.adaptiveQuality = ['very_very_low', 'very_low', 'low', 'medium'].includes(info.preset);
+            if (info.preset === 'very_very_low' || info.preset === 'very_low') sv.settings.sharpen = true;
             sv.settings.customGfx = { ...GRAPHICS_PRESETS[info.preset] };
           }
         });
@@ -14668,6 +18379,191 @@ function boot() {
       openMenu();
     }
   });
+}
+
+// ===== Task 15: Loading -> Agent Select -> Pre-Match VS -> Guided Tutorial =====
+function showMatchStartSequence(matchCfg, onReady) {
+  const save = loadSave();
+  const lang = save.language || 'en';
+  const mapDef = MAPS.find((m) => m.id === matchCfg.mapId) || MAPS[0];
+  const mapName = mapDef ? t(mapDef.nameKey, lang) : String(matchCfg.mapId || 'MAP').toUpperCase();
+  const mapPreview = mapDef?.preview || '';
+  const overlay = document.createElement('div');
+  overlay.className = 'prematch-overlay';
+  document.body.appendChild(overlay);
+
+  let timerId = 0;
+  const cleanup = () => {
+    clearInterval(timerId);
+    overlay.remove();
+  };
+
+  overlay.innerHTML = `
+    <div class="agent-select-card" style="text-align:center;align-items:center;">
+      ${mapPreview ? `<img src="${mapPreview}" alt="${escHtml(mapName)}" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;border:1px solid rgba(56,189,248,0.35);" />` : ''}
+      <div style="font-size:12px;letter-spacing:0.14em;color:#38bdf8;font-weight:800;">LOADING MATCH</div>
+      <div style="font-size:26px;font-weight:900;">${escHtml(mapName)}</div>
+      <div style="width:100%;height:8px;border-radius:999px;background:#1e293b;overflow:hidden;">
+        <div id="pm-load-bar" style="width:20%;height:100%;background:linear-gradient(90deg,#38bdf8,#facc15);transition:width 0.35s ease;"></div>
+      </div>
+    </div>
+  `;
+  setTimeout(() => { const b = document.getElementById('pm-load-bar'); if (b) b.style.width = '88%'; }, 60);
+
+  setTimeout(() => {
+    if (!overlay.parentNode) return;
+    let selected = false;
+    let locked = false;
+    let left = 12;
+    const pSun = getZeyPortraitDataUrl('headshot', '#f59e0b');
+    const pMoon = getZeyPortraitDataUrl('headshot', '#38bdf8');
+    const fullZey = getZeyPortraitDataUrl('full', '#38bdf8');
+
+    const teamNames = ['YOU', 'VALE', 'KAI', 'SORA', 'NOVA'];
+    const renderSelect = () => {
+      const lockedCount = Math.min(teamNames.length, (locked ? 1 : 0) + Math.floor((12 - left) / 2.2));
+      overlay.innerHTML = `
+        <div class="agent-select-card">
+          <div class="row-between">
+            <div>
+              <div style="font-size:11px;letter-spacing:0.12em;color:#38bdf8;font-weight:800;">AGENT SELECT • ${escHtml(mapName)}</div>
+              <div style="font-size:22px;font-weight:900;">SELECT AGENT ZEY</div>
+            </div>
+            <div style="font-size:22px;font-weight:900;color:${left <= 4 ? '#ef4444' : '#facc15'};">${left}s</div>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+            <img src="${fullZey}" alt="Zey" style="width:110px;height:165px;border-radius:12px;object-fit:cover;border:2px solid ${locked ? '#4ade80' : '#38bdf8'};" />
+            <div style="flex:1;min-width:210px;display:flex;flex-direction:column;gap:10px;">
+              <div id="as-zey-tile" class="agent-pick-tile ${selected ? 'selected' : ''} ${locked ? 'locked' : ''}">
+                <img src="${pMoon}" alt="Zey" style="width:52px;height:52px;border-radius:10px;object-fit:cover;" />
+                <div style="flex:1;">
+                  <div style="font-size:16px;font-weight:900;">${AGENT_ZEY.name}</div>
+                  <div style="font-size:11px;color:#94a3b8;">${AGENT_ZEY.role} • Q Smoke • E Dash • C Flash • X Revive</div>
+                </div>
+                <span style="font-size:11px;font-weight:900;color:${locked ? '#4ade80' : '#38bdf8'};">${locked ? 'LOCKED' : selected ? 'READY' : 'TAP'}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${teamNames.map((nm, i) => `
+                  <div style="display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:#0f172a;border:1px solid ${i < lockedCount ? '#4ade80' : '#334155'};font-size:11px;">
+                    <img src="${i === 0 ? pMoon : pSun}" alt="Zey" style="width:20px;height:20px;border-radius:4px;" />
+                    <span>${nm}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button id="as-lock" class="btn btn-primary" style="flex:1;" ${locked ? 'disabled' : ''}>${locked ? 'LOCKED IN' : 'LOCK IN ZEY'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      const tile = document.getElementById('as-zey-tile');
+      const lockBtn = document.getElementById('as-lock');
+      if (tile) tile.onclick = () => { selected = true; audio.playClick(1.1); renderSelect(); };
+      if (lockBtn) lockBtn.onclick = () => {
+        selected = true; locked = true;
+        audio.playZeyIntroSting();
+        renderSelect();
+        clearInterval(timerId);
+        setTimeout(() => showVsScreen(), 420);
+      };
+    };
+
+    const showVsScreen = () => {
+      if (!overlay.parentNode) return;
+      const myRank = getRankInfo((save.ranks && save.ranks[matchCfg.mode]) || save.ranks.arena || 0);
+      const myTeam = [{ name: save.username || 'YOU', rank: myRank, portrait: pMoon }];
+      const allyBots = ['VALE', 'KAI', 'SORA', 'NOVA'].slice(0, matchCfg.mode === 'deathmatch' ? 2 : 4);
+      allyBots.forEach((n) => myTeam.push({ name: n, rank: myRank, portrait: pMoon }));
+      const enemyTeam = ['RAVEN', 'APEX', 'ZERO', 'LYNX', 'ORION'].slice(0, myTeam.length).map((n) => ({ name: n, rank: myRank, portrait: pSun }));
+
+      const rowHtml = (pl, side) => `
+        <div class="vs-player-row ${side}">
+          <img src="${pl.portrait}" alt="Zey" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid ${side === 'ally' ? '#38bdf8' : '#ef4444'};" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(pl.name)}</div>
+            <div style="font-size:10px;color:#94a3b8;">AGENT ZEY • ${t(pl.rank.tier.nameKey, lang)} ${pl.rank.division}</div>
+          </div>
+          ${renderRankBadgeSvg(pl.rank, 28)}
+        </div>
+      `;
+
+      overlay.innerHTML = `
+        <div style="text-align:center;margin-bottom:12px;">
+          <div style="font-size:11px;letter-spacing:0.16em;color:#38bdf8;font-weight:800;">${escHtml(String(matchCfg.mode || 'arena_strike').replace(/_/g, ' ').toUpperCase())}</div>
+          <div style="font-size:26px;font-weight:900;">${escHtml(mapName)}</div>
+          ${mapPreview ? `<img src="${mapPreview}" alt="${escHtml(mapName)}" style="width:min(360px,80vw);height:92px;object-fit:cover;border-radius:10px;border:1px solid rgba(250,204,21,0.35);margin-top:6px;" />` : ''}
+        </div>
+        <div class="vs-grid">
+          <div class="vs-team-col">${myTeam.map((pl) => rowHtml(pl, 'ally')).join('')}</div>
+          <div class="vs-badge">VS</div>
+          <div class="vs-team-col">${enemyTeam.map((pl) => rowHtml(pl, 'enemy')).join('')}</div>
+        </div>
+      `;
+      audio.playZeyIntroSting();
+      setTimeout(() => { cleanup(); onReady(); }, 2100);
+    };
+
+    renderSelect();
+    timerId = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(timerId);
+        locked = true; selected = true;
+        showVsScreen();
+      } else {
+        renderSelect();
+      }
+    }, 1000);
+  }, 550);
+}
+
+function showGuidedTutorial(onDone) {
+  const steps = [
+    { key: 'MOVE', title: 'Movement & Look', body: 'Use the left joystick / WASD to move, drag right side or mouse to aim. Walk (Shift) or Crouch (Ctrl) to stay silent.' },
+    { key: 'AIM', title: 'Shooting & Accuracy', body: 'In NORMAL mode, stop moving before shooting for laser accuracy. In EASY mode, movement penalty is forgiving.' },
+    { key: 'BUY', title: 'Buy Menu & Economy', body: 'Press B or tap BUY during Buy Phase. Spend credits on rifles, armor, and Zey abilities.' },
+    { key: 'Q/E/C', title: 'Zey Abilities', body: 'Q opens map to place Smoke (15s LOS block). E dashes with zero delay. C throws a wall-bounce 3s Flash.' },
+    { key: 'SPIKE', title: 'The Spike Objective', body: 'Equip Spike (4) inside site A, B, or C and hold Plant (4s). Defenders hold Defuse (7s, checkpoint at 3.5s).' },
+    { key: 'MAP', title: 'Minimap & Callouts', body: 'Watch top-left minimap for sites A/B/C, teammate locations, Spike icon, and spotted enemies.' },
+    { key: 'ULT X', title: 'Revive Ultimate (8 pts)', body: 'Earn points from kills, assists, and plants/defuses. Press X after dying to revive for 10s — get 2K or 1K+1A to stay alive!' }
+  ];
+  let idx = 0;
+  const ov = document.createElement('div');
+  ov.className = 'guided-tut-overlay';
+  document.body.appendChild(ov);
+
+  const render = () => {
+    const st = steps[idx];
+    const isLast = idx === steps.length - 1;
+    ov.innerHTML = `
+      <div class="agent-select-card" style="max-width:480px;">
+        <div class="row-between">
+          <span class="brand-tag">TUTORIAL ${idx + 1} / ${steps.length}</span>
+          <button id="gt-skip" class="btn btn-ghost">SKIP</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="min-width:64px;height:64px;border-radius:12px;background:#0f172a;border:2px solid #38bdf8;color:#38bdf8;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;">${st.key}</div>
+          <div>
+            <h3 style="margin:0 0 4px;">${st.title}</h3>
+            <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.45;">${st.body}</p>
+          </div>
+        </div>
+        <div class="row-between" style="margin-top:6px;">
+          <button id="gt-prev" class="btn" ${idx === 0 ? 'disabled' : ''}>BACK</button>
+          <button id="gt-next" class="btn btn-primary">${isLast ? 'DONE' : 'NEXT'}</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('gt-skip').onclick = () => { ov.remove(); onDone?.(); };
+    document.getElementById('gt-prev').onclick = () => { if (idx > 0) { idx--; render(); } };
+    document.getElementById('gt-next').onclick = () => {
+      audio.playClick(1.1);
+      if (isLast) { ov.remove(); onDone?.(); }
+      else { idx++; render(); }
+    };
+  };
+  render();
 }
 
 window.addEventListener('DOMContentLoaded', boot);

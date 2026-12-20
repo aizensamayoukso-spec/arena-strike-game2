@@ -1,4 +1,4 @@
-const VERSION = '1.8.0';
+const VERSION = '1.20.0';
 const CACHE_NAME = `arena-strike-${VERSION}`;
 const HD_CACHE_NAME = 'arena-strike-hd-v2';
 const FIREBASE_RUNTIME_CACHE = 'arena-strike-firebase-v1';
@@ -20,6 +20,10 @@ const ASSETS = [
   './vendor/three.module.min.js',
   './vendor/peerjs.min.js',
   './assets/manifest.json',
+  './assets/tiers/low/manifest.json',
+  './assets/tiers/medium/manifest.json',
+  './assets/tiers/high/manifest.json',
+  './assets/tiers/ultra/manifest.json',
   './assets/previews/yard.webp',
   './assets/previews/yard_night.webp',
   './assets/previews/maze.webp',
@@ -63,9 +67,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-
-  // Allow browser to stream zip file downloads directly without service worker interception
-  if (url.pathname.endsWith('.zip')) return;
 
   // Runtime cache for Firebase modular SDK CDN files (never required during offline install)
   if (url.origin === 'https://www.gstatic.com' && url.pathname.startsWith(FIREBASE_CDN_PREFIX)) {
