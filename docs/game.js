@@ -7692,7 +7692,7 @@ class GameHud {
         <button data-slot="4" class="hud-slot-btn hud-spike-slot hidden">4 Spike</button>
       </div>
 
-      <div id="hud-ability-bar" class="hud-ability-bar hud-interactive ${areAbilitiesEnabled(this.config.mode) ? '' : 'hidden'}">
+      <div id="hud-ability-bar" class="hud-ability-bar hud-interactive ${areAbilitiesEnabled(this.modeInfo.mode) ? '' : 'hidden'}">
         <button data-ab="smoke" id="ab-btn-smoke" class="hud-ab-btn"><span class="hud-ab-key">Q</span><span class="hud-ab-name">SMOKE</span><span class="hud-ab-meta" id="ab-meta-smoke">1</span></button>
         <button data-ab="dash" id="ab-btn-dash" class="hud-ab-btn"><span class="hud-ab-key">E</span><span class="hud-ab-name">DASH</span><span class="hud-ab-meta" id="ab-meta-dash">RDY</span></button>
         <button data-ab="flash" id="ab-btn-flash" class="hud-ab-btn"><span class="hud-ab-key">C</span><span class="hud-ab-name">FLASH</span><span class="hud-ab-meta" id="ab-meta-flash">1</span></button>
@@ -12157,9 +12157,9 @@ class MatchEngine {
     this.local.scopeIdx = 0;
     this.camera.fov = chClamp(this.save.settings.fov, 60, 105, 75);
     this.camera.updateProjectionMatrix();
-    this.hud.setScope(1.0, w.category, w, 0);
+    this.hud?.setScope(1.0, w.category, w, 0);
     const sniperFrac = w.category === 'sniper' ? Math.max(0, 1 - this.local.boltCooldown / (w.fireInterval || 1.5)) : 1;
-    this.hud.updateVitals(this.local, sniperFrac, this.local.activeSlot, this.local.smashCd);
+    this.hud?.updateVitals(this.local, sniperFrac, this.local.activeSlot, this.local.smashCd);
   }
 
   resetScope() {
@@ -18385,7 +18385,7 @@ function boot() {
 function showMatchStartSequence(matchCfg, onReady) {
   const save = loadSave();
   const lang = save.language || 'en';
-  const mapDef = MAPS.find((m) => m.id === matchCfg.mapId) || MAPS[0];
+  const mapDef = MAPS[matchCfg.mapId] || MAPS.yard;
   const mapName = mapDef ? t(mapDef.nameKey, lang) : String(matchCfg.mapId || 'MAP').toUpperCase();
   const mapPreview = mapDef?.preview || '';
   const overlay = document.createElement('div');

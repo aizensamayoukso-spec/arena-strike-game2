@@ -1,7 +1,7 @@
 # ARENA STRIKE — PROJECT NOTES
 
 ## VERSION
-1.20.0
+1.20.1
 
 ## TASKS
 - TASK 19 (Low-end performance first): DONE (v1.9.0)
@@ -80,3 +80,10 @@
 
 ## KNOWN BUGS
 - None known from syntax/asset checks. Runtime playtest verification still recommended for remaining tasks.
+
+
+## BUGFIX v1.20.1 (match could not start: blank screen)
+- `showMatchStartSequence`: `MAPS.find` -> `MAPS[matchCfg.mapId] || MAPS.yard` (MAPS is an object, not an array)
+- `MatchEngine.syncWeaponVisual`: `this.hud?.` (called before HUD exists; re-synced after HUD creation)
+- `GameHud.buildDom`: `this.config.mode` -> `this.modeInfo.mode`
+- CHANGED: docs/game.js, docs/sw.js, docs/pwa.js, docs/version.json, PROJECT_NOTES.md
