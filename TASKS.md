@@ -1,6 +1,6 @@
 # ARENA STRIKE: TASKS (do them in THIS order, one after another; status lives in PROJECT_NOTES.md)
 
-Order: 16, 17, 18, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, FINAL.
+Order: 16, 17, 18, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, FINAL.
 DESIGN RULE for tasks 26-36: the game should RESEMBLE a modern tactical mobile shooter (Valorant Mobile style: layout, flow, feel, naming style like Unrated / Competitive / Swiftplay / Premier-like) but use ORIGINAL names, art, icons, sounds and map layouts made by us (procedural canvas/SVG/WebAudio or CC0). Do not copy Riot assets, logos, names of agents/maps/skins, or sounds. Generic mode names are fine.
 Tasks 1 to 15 and 19 to 21 are already implemented (see PROJECT_NOTES.md). Follow the RULES from the start message for every task. Finished tasks are removed from this file between sessions, so every task listed here is still to do unless PROJECT_NOTES.md marks it DONE.
 
@@ -130,6 +130,14 @@ Be honest: build the best REALISTIC version and say at the end what cannot be gu
 - Use the same rules per mode as a tactical shooter: different maps per queue, random-map option, offline bots can pick the map; online cannot.
 - Bots: some hold sites, rotate, use utility; difficulty Easy/Normal/Hard/Extreme: hard shoots body mostly, extreme headshots but no aimbot and no idle staring at walls; bots can sometimes miss or even die from a clutch; teammates' bots visible with a different outline.
 
+
+## TASK 37: BUG LIST FROM PLAY-TESTING (do FIRST if possible; test on a phone-sized viewport)
+1. ABILITIES NOT WORKING: tapping an ability opens its description but the CONFIRM/buy button does nothing, even after many taps (touch events not firing / overlay blocking / handler not bound). Fix so confirm buys/equips the ability, and abilities can be bought from the start of the round and used (tap = equip in hand, tap again = use/throw). Test with touch events AND mouse.
+2. LOBBY/MENU INTERACTION: in the whole lobby/menu the UI reacts only to what the camera/pointer is on or looks at (reported as 'lobby only does what it looks at'). Investigate the lobby/menu input and rendering (hit-testing, overlays, pointer-events, 3D preview canvas stealing touches) and make every menu element tappable at all times.
+3. MAPS TOO SMALL: enlarge all maps a lot (about 2x-3x footprint), longer lanes, more rooms, stairs/ramps, second floors, more cover and callouts; keep performance on weak phones with culling and merged geometry.
+4. SPIKE SOUND: planting the spike must play a sound while planting (looping beeps/hum during the plant, a distinct 'planted' sound at the end, and the usual beeping that speeds up as the timer runs out). Defuse must also have its own sound.
+5. START-OF-ROUND AREA: at the start I cannot do anything in the spawn area and cannot see the blue barrier. Make the barrier clearly visible (blue translucent wall), larger (reaching up to a defined limit line near the spawn exit), and use a DOUBLE line (two parallel barrier lines) not a single one. During the barrier time I can still buy, use the buy menu, equip abilities, switch weapons and shoot at walls.
+6. Add more tactical-shooter-style features overall (round flow, buy phase, scoreboard, callouts) while keeping everything original.
 
 ## FINAL TASK: FULL QA AND POLISH (no new big features)
 - Play-test every system: start screen, loading and caching, login (offline and online), tutorial, every Settings tab and every control actually applying, all graphics presets from Very Very Low to Ultra and the resolution options, FPS caps, agent select, Zey and his abilities, all modes, the spike (plant, defuse, explode, drop, pickup), awards, economy and buy menu (buy, sell, request, shields, no double charge), weapons and scopes (scope view clear), spray, crosshair import/export, minimap, chat/quick chat/voice, sounds and announcer, glass, doors, walls and collision, bots (movement, count setting, difficulty), shop and AR Points, accounts, rooms with friends, offline mode, service worker update.
