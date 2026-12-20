@@ -1,6 +1,7 @@
 # ARENA STRIKE: TASKS (do them in THIS order, one after another; status lives in PROJECT_NOTES.md)
 
-Order: 16, 17, 18, 22, 23, 24, 25, FINAL.
+Order: 16, 17, 18, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, FINAL.
+DESIGN RULE for tasks 26-36: the game should RESEMBLE a modern tactical mobile shooter (Valorant Mobile style: layout, flow, feel, naming style like Unrated / Competitive / Swiftplay / Premier-like) but use ORIGINAL names, art, icons, sounds and map layouts made by us (procedural canvas/SVG/WebAudio or CC0). Do not copy Riot assets, logos, names of agents/maps/skins, or sounds. Generic mode names are fine.
 Tasks 1 to 15 and 19 to 21 are already implemented (see PROJECT_NOTES.md). Follow the RULES from the start message for every task. Finished tasks are removed from this file between sessions, so every task listed here is still to do unless PROJECT_NOTES.md marks it DONE.
 
 ## TASK 16: WEAPONS, BUY MENU, ECONOMY, SPRAY
@@ -52,6 +53,79 @@ Be honest: build the best REALISTIC version and say at the end what cannot be gu
 - Keep Firebase usage tiny: shard lobbies by region and short time buckets, short-lived room records with cleanup, no big listeners, no polling.
 - Lowest possible ping: host with the best measured round-trip, show ping and jitter, interpolation + prediction + lag compensation, snapshot compression, 20-30 Hz tick, adaptive send rate, a connection-quality icon, a warning when a match will be laggy.
 - Be honest at the end: what this can and cannot do with free services (millions of simultaneous players, dedicated worldwide servers, strong anti-cheat) and the cheapest upgrade path.
+
+## TASK 26: HUD AND CONTROLS (icons, clarity, ping)
+- Replace text buttons with icons: FIRE = crosshair/bullet icon (red tint), RELOAD = ammo/magazine icon, JUMP = up-arrow icon, CROUCH, WALK, plus ability buttons shown as icons only (no extra labels); tapping an ability puts it in the hand and I can throw/use it.
+- Make the minimap smaller, more detailed (stairs, boxes, sites) and move it so it never covers buttons; buttons larger and clearer, all editable in Settings.
+- Ping wheel: tap/hold to mark 'Danger here', 'Going here', 'Enemy seen'; visible to teammates.
+- In-match settings menu: invite/add a friend to the party, report a player, mute.
+- Show allies' weapons and enemies' money in the scoreboard/buy phase, plus every agent name (like a tactical shooter scoreboard).
+- Allies shown through walls with a distinct color/outline; enemies never through walls.
+
+## TASK 27: KILL FEED, KILL EFFECTS, ACE, ANNOUNCER LINES
+- Kill feed under/near the minimap: killer on the RIGHT, victim on the LEFT, weapon icon between, headshot icon, highlights my team's entries.
+- Original kill effect for normal kills: a BLUE SKULL icon animation. ACE banner in a framed box with team portraits on top, plus a distinct kill/ace sound (original, WebAudio).
+- Agents speak short voice-style text lines (subtitles + optional synthesized blips): e.g. 'Nice!' after a teammate ace, 'Defusing!', 'Spike planted'. Lines per agent personality.
+- After the match: MVP screen (match MVP / team MVP), score table, rank change.
+
+## TASK 28: WEAPONS, STATS POPUP, ORGANIZED ARMORY
+- Add many more weapons grouped like an armory: Sidearms, SMGs, Shotguns, Rifles, Sniper Rifles, Machine Guns, Melee (organized in columns by category, not mixed). Original names; each with DIFFERENT model, fire rate, damage by range, headshot multiplier, recoil, price.
+- Long-press any weapon: popup with fire rate, damage at 0-30 m / 30-50 m / 50+ m, magazine, reload time, wall penetration.
+- Make Sniper and Shooter-type weapons available; remove clone baseball-bat-like weapons.
+- Headshots clearly strong (kill in 1-2 shots with rifles at range) like tactical shooters.
+- Team Deathmatch weapon progression: first 5 weapons, then sidearm, ... up to the strongest weapon at the end, with the same timings as the reference style.
+
+## TASK 29: ORIGINAL WEAPON SKIN 'GOYA' FOR THE ARENFUL
+- Arenful = assault rifle (like a classic phantom/vandal-class rifle). Skin 'Goya': grey-blue twisting thorn/branch body with a glowing red magazine and red leaves (reference images are in the repo owner's chat: draw an ORIGINAL version procedurally, same mood).
+- Applies to the Arenful ONLY. Price 150 Champion Points. Has its own finisher, unique fire sound, unique kill sound and a unique kill effect.
+- Make the first-person view model look good even on weak phones (static high-quality sprite/baked look when needed).
+- Add an 'accessory' (charm) slot to every skin; charms are original, purchasable, new ones every week.
+
+## TASK 30: AGENTS (original characters, similar roles and ability styles)
+- Keep Zey (free; Duelist; dash/flash/smoke style kit, fast and aggressive). Add 4 more agents with similar ROLES to well-known ones but ORIGINAL names/looks/abilities: a fire/flash duelist, a healer/wall-maker sentinel, an incendiary/orbital controller, a recon/drone initiator. Each ability has its own timing/cost; difference between Zey's flash and the fire duelist's flash must be clear (different aim, delay, duration).
+- Abilities appear as icon slots at the bottom; tap = equip, tap again = use. Smoke shows money for abilities/utility spent where relevant.
+- Agent info screen with role description, ability descriptions on tap, and a mastery/tutorial per agent.
+- Unlock: 8000 AR Points each; Zey is free. If nobody on the team owns a non-free agent the game assigns random free/owned agents.
+- Agent pick screen: team grid with agent portraits, role tabs, enemy 'locked in' banner, same flow as a tactical shooter.
+
+## TASK 31: HOME, PLAY, MAP POOL, QUEUES, PARTY, CAREER
+- Main menu redesigned as a top tab bar: PLAY, Career, Agents, Armory, Shop, Battle pass/Missions, Settings, with AR Points and Champion Points shown at the top.
+- Play screen: queue selector (Unrated, Competitive, Swiftplay, Skirmish 2v2 (4 maps + random), Deathmatch, Team Deathmatch, Escalation, Spike Rush-like, Custom, Tutorial, Range). Each queue has its own map pool. Play offline vs bots has NORMAL and EASY (no ranks in Easy, cannot change mode names).
+- Map pool screen with maps; tap a map to see stats: most used agent, win rate attack/defense, sites A/B/C. Sites: 3-site maps have A, B, C (no mid-only), 2-site maps have A, B plus Mid.
+- Add 'Enter Range' (practice shooting) and Party: friends list at the right with a '+' to invite a friend directly (no 'create party' step), party code, party open/closed, leave party.
+- Custom games: up to 9 friends + me, spectators, see each friend's rank, add bots.
+- Career: match history (KDA, score, MVP, rank change), agent mastery, competitive hub with rank and replays.
+- Weekly missions + progress screen, season/battlepass style page.
+
+## TASK 32: RANKS, COMPETITIVE vs UNRATED, CHAMPION POINTS
+- Only COMPETITIVE changes rank. Unrated, Swiftplay, Custom, Bots never change rank.
+- Harder ranks: more tiers, each tier has 3 divisions, +1..+30 RR style gain tuned so progress is slow; shield system; promotion/demotion rules; higher ranks need much more; Stone/Champion levels gain less.
+- Placement: 5 placement matches the first time.
+- Champion Points: +1 only the FIRST time I reach each new rank (no repeats). Tap the points icon to see how to earn: 'Achieve each rank for the first time'. AR Points: tap shows 'Play matches' etc. Impossible to buy all skins just from ranks.
+- Real-money option shown as: 'Requires real money, contact the owner on Instagram axistse' (manual grants through the owner Panel).
+- Weekly changing AR shop; normal shop sells with Champion Points.
+
+## TASK 33: ACCOUNTS, SECURITY AND OWNER/ADMIN PANEL
+- Username + password required (unique usernames, no duplicates). Email is optional; changing the password requires email verification. Data saved per account; a new account starts from zero and goes through the tutorial; existing players get reset once.
+- Owner account (username 'owner'-style, set from the server side, not from the client): opens a PANEL screen to search a user, ban by account / device id / IP with duration and reason, give/take AR Points and Champion Points, grant skins/agents, unban, view reports. A second 'admin' account gets all skins/agents unlocked but NO panel.
+- All panel actions and all point/purchase logic must be enforced on the SERVER (never trusted from the client). Passwords hashed (never stored in plain text). Collect only the minimum data needed for bans and say so in a privacy note.
+
+## TASK 34: SERVER FOR LARGE PLAYER COUNTS (free tier first, documented)
+- Write docs/SERVER.md: how to set up a real backend step by step: Cloudflare Workers + Durable Objects (one room per match, WebSocket, free tier, no card) for realtime matches, D1/KV for accounts/points/bans; fallback Firebase. Explain limits honestly (free tiers cap requests/connections, thousands of simultaneous players will eventually need a paid plan) and how to scale (more rooms, regions).
+- Implement the client side: server list (regions), ping display, create/join server, server code. Keep offline play fully working with no server.
+- Add anti-cheat basics on the server (movement/speed checks, rate limits, server-side hit validation).
+
+## TASK 35: GRAPHICS, PERFORMANCE AND PLATFORM
+- Quality tiers up to very detailed on strong devices (4K-capable render scale), decent look on weak phones, character icons always high quality even if 3D is simplified. 'Ultra' maps to Normal/Low cost on weak GPUs; device benchmark picks the best preset.
+- Same code runs on PC without touch buttons (keyboard + mouse). Explain in docs/BUILD.md how to wrap the PWA as an APK (Trusted Web Activity / Bubblewrap or Capacitor) and keep the install under what a phone can hold.
+- Spawn barrier at round start (blue zone) that cannot be crossed for a few seconds in Competitive, Unrated and Swiftplay (and in Custom/Skirmish).
+
+## TASK 36: MAPS REWORK (original layouts with familiar structure)
+- Remove weak/empty maps. Build a new pool of original maps with familiar tactical-shooter structure: 3-site maps (A, B, C), 2-site maps (A, B + Mid), stairs/ramps/doors/glass, lanes, cover. Each map has a distinct theme, callout names and a minimap.
+- Breakable doors: after breaking a door I can shoot through it; keep wall penetration rules consistent with weapon stats.
+- Use the same rules per mode as a tactical shooter: different maps per queue, random-map option, offline bots can pick the map; online cannot.
+- Bots: some hold sites, rotate, use utility; difficulty Easy/Normal/Hard/Extreme: hard shoots body mostly, extreme headshots but no aimbot and no idle staring at walls; bots can sometimes miss or even die from a clutch; teammates' bots visible with a different outline.
+
 
 ## FINAL TASK: FULL QA AND POLISH (no new big features)
 - Play-test every system: start screen, loading and caching, login (offline and online), tutorial, every Settings tab and every control actually applying, all graphics presets from Very Very Low to Ultra and the resolution options, FPS caps, agent select, Zey and his abilities, all modes, the spike (plant, defuse, explode, drop, pickup), awards, economy and buy menu (buy, sell, request, shields, no double charge), weapons and scopes (scope view clear), spray, crosshair import/export, minimap, chat/quick chat/voice, sounds and announcer, glass, doors, walls and collision, bots (movement, count setting, difficulty), shop and AR Points, accounts, rooms with friends, offline mode, service worker update.
