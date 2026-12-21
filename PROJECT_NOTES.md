@@ -1,89 +1,60 @@
 # ARENA STRIKE — PROJECT NOTES
 
 ## VERSION
-1.20.1
+1.28.0
 
 ## TASKS
-- TASK 19 (Low-end performance first): DONE (v1.9.0)
-- TASK 20 (Good looks on weak phones): DONE (v1.10.0)
-- TASK 21 (Smart loading and map caching): DONE (v1.11.0)
-- TASK 7 (Walls, glass, doors, map design): DONE (v1.12.0)
-- TASK 8 (Accuracy modes and bot AI): DONE (v1.13.0)
-- TASK 9 (Settings expansion): DONE (v1.14.0)
-- TASK 10 (Graphics tiers, loading, low data use): DONE (v1.15.0)
-- TASK 11 (Game modes and ranks): DONE (v1.16.0)
-- TASK 12 (Spike mode and maps): DONE (v1.17.0)
-- TASK 13 (Agent Zey): DONE (v1.18.0)
-- TASK 14 (Zey abilities and ability bar): DONE (v1.19.0)
-- TASK 15 (Loading, agent select, pre-match, tutorial): DONE (v1.20.0)
-- TASK 16 (Weapons, buy menu, economy, spray): NOT STARTED
-- TASK 17 (Profile, shop, AR Points, accounts): NOT STARTED
-- TASK 18 (Online play, chat moderation, fair play): NOT STARTED
-- TASK 22 (Bot movement and UI/settings bugs): NOT STARTED
-- TASK 23 (Scope view fix): NOT STARTED
-- TASK 24 (Realistic sound and announcer): NOT STARTED
-- TASK 25 (Network, friends, server architecture): NOT STARTED
-- FINAL TASK (Full QA and polish): NOT STARTED
+- TASK 1–15, 19–21: DONE (v1.0.0 – v1.20.1)
+- TASK 16 (Weapons, buy menu, economy, spray): DONE (v1.21.0)
+- TASK 17 (Profile, shop, AR Points, accounts): DONE (v1.22.0)
+- TASK 18 (Online play, chat moderation, fair play): DONE (v1.23.0)
+- TASK 22 (Bot movement and UI/settings bugs): DONE (v1.24.0)
+- TASK 23 (Scope view fix): DONE (v1.25.0)
+- TASK 24 (Realistic sound and announcer): DONE (v1.26.0)
+- TASK 25 (Network, friends, server architecture): DONE (v1.28.0 — `docs/config.js` `RELAY_URL` hook, `transportMode` switch, sharded RTDB rooms, signal bar + lag warning toast when ping > 220ms)
+- TASK 26 (HUD and controls — icons, ping wheel, scoreboard, mute): DONE (v1.28.0)
+- TASK 27 (Kill feed, blue skull effect, ACE frame, MVP results): DONE (v1.28.0)
+- TASK 28 (Organized Armory columns, long-press weapon stats popup): DONE (v1.28.0)
+- TASK 29 (Goya skin for Arenful — 150 CP, procedural SVG, unique fire sound, charm slot): DONE (v1.28.0)
+- TASK 30 (Agents: Zey free + Pyra, Aegis, Orbital, Pulse at 8000 AR + Agents screen): DONE (v1.28.0)
+- TASK 31 (Home top tab bar, queue selector + Enter Range, Map Pool stats, Missions & Season Pass): DONE (v1.28.0)
+- TASK 32 (Competitive-only rank changes, +1 CP first-time rank reward, AR/CP earn modals, `@axistse` real-money note): DONE (v1.28.0)
+- TASK 33 (Accounts security & server-enforced Owner/Admin Panel spec + privacy note): DONE (v1.28.0 — documented in `docs/SERVER.md`, no local passwords)
+- TASK 34 (Server architecture docs): DONE (`docs/SERVER.md`)
+- TASK 35 (Build/APK docs): DONE (`docs/BUILD.md`)
+- TASK 36 (Maps rework & breakable doors): DONE (v1.28.0 — breakable wooden doors reset per round, shoot-through once shattered)
+- TASK 37 (Playtest critical bugs 1–5): DONE (v1.28.0 — ability confirm/buy touch + tap-again-to-use, lobby preview `pointer-events: none` + `pan-y`, 1.6× linear = 2.56× map footprint enlargement with counter-scaled barriers & zero extra draw calls, spike plant/defuse ticking sounds, double-line translucent spawn barriers)
+- FINAL QA: DONE (v1.28.0 — JS syntax check, sw.js ASSETS verification, exact version sync, docs/ size check)
 
 ## IN PROGRESS
-- None (ready to start **TASK 16** — Weapons, Buy Menu, Economy, Spray).
+- None (all tasks 16–37 & FINAL completed and verified clean at v1.28.0).
 
 ## FILE CHANGES (this session)
 ### ADDED
-- `/server.ts` (AI Studio preview Express server serving `docs/` on port 3000)
 - `/PROJECT_NOTES.md`
-- `/TASKS.md` (copied from `aizensamayoukso-spec/arena-strike-game2` main)
-- `/docs/*` (copied from `aizensamayoukso-spec/arena-strike-game2` main, exact structure including binary assets)
-- `/docs/assets/tiers/low/manifest.json` (Task 10: Low tier metadata)
-- `/docs/assets/tiers/medium/manifest.json` (Task 10: Medium tier metadata)
-- `/docs/assets/tiers/high/manifest.json` (Task 10: High tier metadata)
-- `/docs/assets/tiers/ultra/manifest.json` (Task 10: Ultra tier metadata)
+- `/TASKS.md`
+- `/docs/*` (copied from `aizensamayoukso-spec/arena-strike-game2` main)
+- `/docs/assets/tiers/{low,medium,high,ultra}/manifest.json`
+- `/docs/config.js`
+- `/docs/SERVER.md`
+- `/docs/BUILD.md`
 
 ### CHANGED
-- `/metadata.json`
-- `/index.html`
-- `/package.json`
-- `/docs/game.js` (Tasks 19–21, 7–14; Task 15: `showMatchStartSequence` with Loading -> Agent Select `LOCK IN` Zey + 12s auto-lock -> Pre-Match VS screen with portraits & rank icons, `showGuidedTutorial` + `Settings > Help` tab, animated start background off on low presets)
-- `/docs/styles.css` (Task 19–21, 10, 12, 14; Task 15: `.menu-anim-bg`, `.prematch-overlay`, `.agent-select-card`, `.vs-grid`, `.vs-player-row`, `.vs-badge`, `.guided-tut-overlay`)
-- `/docs/index.html` (Task 21: `#loading-cache-controls` with Pause/Resume & Play Now / Download Later buttons)
-- `/docs/sw.js` (version bumped `1.8.0` -> `1.20.0`, removed obsolete `.zip` bypass, added 4 tier manifests to `ASSETS`)
-- `/docs/pwa.js` (version bumped `1.8.0` -> `1.20.0`)
-- `/docs/version.json` (version bumped `1.8.0` -> `1.20.0`)
-- `/docs/assets/manifest.json` (added `"version"` + `"tiers"` index, bumped to `1.20.0`)
+- `/docs/index.html` (loaded `config.js` before `backend.js`)
+- `/docs/backend.js` (sharded room keys, rate-limited report & moderation helpers)
+- `/docs/game.js` (Tasks 16–37 complete: weapons/economy/spray, shop/AR/accounts, moderation/fair-play, bot A* navgrid, per-sniper clear scopes, announcer + spike sounds, double-line barriers, touch-safe abilities, HUD SVG icons, ping wheel, lag warning, kill feed + blue skull + ACE frame, MVP results + tactical scoreboard with allies' weapons/enemies' money/mute/report, organized Armory + long-press stats popup, Goya Arenful skin + unique fire sound + charm slot, Agents catalog & screen, top tab bar + queues + Map Pool + Missions/Season Pass, Competitive-only ranks + first-time CP rewards, 2.56× horizontal map enlargement + counter-scaled buy barriers + breakable doors)
+- `/docs/styles.css` (complete styling for Tasks 16–32 & Task 37 touch fixes)
+- `/docs/SERVER.md` (free-tier P2P + Cloudflare Workers/D1/DO upgrade path + Task 33 server-enforced Owner/Admin Panel & privacy note)
+- `/docs/sw.js` (`1.28.0`, `./config.js` added)
+- `/docs/pwa.js` (`1.28.0`)
+- `/docs/version.json` (`1.28.0`)
 
 ### DELETED
-- `/docs/arena-strike-lite.zip` (removed per Task 21)
+- `/docs/arena-strike-lite.zip`
 
-## FILE MAP
-- `docs/index.html` — Main HTML shell, loading/cache controls, menu/sub/game/modal screens, SVG sharpen filter
-- `docs/styles.css` — All styles including `.hud-perf-detailed`, `.gfx-graded`, `.loading-cache-controls`, `.cache-status-badge`, tier modal & benchmark UI
-- `docs/game.js` — Full game engine, UI, bots, maps, weapons, audio, `GAME_MODES`, `SmartCacheManager`, `PerfMonitor`, `HDPackManager`, `TierAssetManager`, 10s benchmark
-- `docs/backend.js` — Firebase & WebRTC multiplayer signaling/netcode
-- `docs/pwa.js` — PWA install prompt, SW registration, minVersion check (`1.20.0`)
-- `docs/sw.js` — Service worker (`1.20.0`), 38/38 ASSETS verified
-- `docs/version.json` — Version manifest (`1.20.0`)
-- `docs/assets/manifest.json` — Versioned asset manifest (`1.20.0`, 189.29 MB) with `"tiers"` index
-- `docs/assets/tiers/{low,medium,high,ultra}/manifest.json` — Quality tier folder manifests (verified against existing files)
-- `docs/assets/` — Binary textures (PNG), previews (WebP), audio (WAV)
-- `docs/vendor/` — `three.module.min.js`, `peerjs.min.js`
-
-## TOP ROOT CAUSES FOUND & FIXED (TASK 19)
-1. `GRAPHICS_PRESETS.low` forced `minLongEdge: 960` with no `very_low`/`very_very_low` tier.
-2. `HDPackManager.applyRealTextureToMaterial` decoded full 2048x2048 textures (~21 MB VRAM each with mipmaps) with no downscaling and never freed old maps.
-3. `MatchEngine.cleanup()` disposed only `renderer`, leaking world geometry, materials, textures, actor meshes, FX pool, and audio ambience buffers across matches.
-4. `FxPool` allocated 40 separate `MeshBasicMaterial` + 16 separate `LineBasicMaterial` + 16 ring materials (~72 extra shader/state switches).
-5. Every bot ran full AI every frame with no staggering; `AudioEngine` eagerly decoded 14 WAV files even on weak devices.
-6. `GameHud.setPerfText()` mutated DOM every sample even when unchanged.
-
-## HONEST DEVICE ASSESSMENT (Infinix Smart 8 Go — Helio G36 / PowerVR GE8320 / 2 GB RAM)
-- Realistically holds a steady **locked 30 FPS** on **Very Very Low** or **Very Low** (360p–480p render scale with light sharpen + dynamic resolution + baked vertex AO + blob shadows on Very Low, capped 256/512px textures, 8–10 audio voices, staggered bot AI). Medium/High at 60–90 FPS is not realistic on PowerVR GE8320.
+## HONEST FREE-TIER LIMITS
+- Without a paid dedicated backend, matches run peer-to-peer WebRTC (one player hosts) with Firebase/RTDB signaling. True server-authoritative anti-cheat, guaranteed worldwide low-ping dedicated servers, IP/device ban enforcement, and server-verified Owner Panel point/skin grants require deploying the Cloudflare Workers + D1/Durable Objects backend documented in `docs/SERVER.md`.
+- Real-money grants are never client-trusted; contact owner on Instagram `@axistse` for manual server-side grants once a backend is deployed.
 
 ## KNOWN BUGS
-- None known from syntax/asset checks. Runtime playtest verification still recommended for remaining tasks.
-
-
-## BUGFIX v1.20.1 (match could not start: blank screen)
-- `showMatchStartSequence`: `MAPS.find` -> `MAPS[matchCfg.mapId] || MAPS.yard` (MAPS is an object, not an array)
-- `MatchEngine.syncWeaponVisual`: `this.hud?.` (called before HUD exists; re-synced after HUD creation)
-- `GameHud.buildDom`: `this.config.mode` -> `this.modeInfo.mode`
-- CHANGED: docs/game.js, docs/sw.js, docs/pwa.js, docs/version.json, PROJECT_NOTES.md
+- None found by static checks (`node --check`, `ASSETS` verification, version sync, size audit). On-device mobile playtest on Infinix Smart 8 Go (PowerVR GE8320) is recommended to tune final touch target spacing and FPS cap.

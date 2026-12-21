@@ -1,5 +1,5 @@
 {
-  "version": "1.20.1",
+  "version": "1.28.0",
   "minVersion": "1.0.0",
-  "notes": "Arena Strike 1.20.0 - Loading -> Agent Select (LOCK IN Zey + auto-lock) -> Pre-Match VS screen with portraits & rank icons, guided offline tutorial + Settings Help tab, animated start screen background (off on low presets)"
+  "notes": "Arena Strike 1.28.0 - Tasks 25-37 & Final QA: HUD SVG icons, ping wheel, lag warning, kill feed + blue skull + ACE frame + MVP scoreboard, organized Armory + long-press weapon stats, Goya skin (150 CP) + unique fire sound, Agents (Zey + 4), top tab bar + queues + Map Pool + Missions/Pass, Competitive-only ranks + first-time CP rewards, 2.56x map enlargement + breakable doors, SERVER.md security/admin docs"
 }

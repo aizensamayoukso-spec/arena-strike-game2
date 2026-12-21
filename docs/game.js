@@ -117,6 +117,27 @@ const RECOIL_PATTERNS = {
       [1.20, 0.00], [1.95, 0.12], [3.20, -0.28], [4.10, 0.42], [4.80, -0.55], [5.20, 0.65]
     ]
   },
+  whisper: {
+    recoverySpeed: 12.2,
+    pistolRamp: true,
+    pattern: [
+      [0.24, 0.00], [0.38, -0.04], [0.72, 0.08], [1.05, -0.10], [1.38, 0.14], [1.62, -0.18]
+    ]
+  },
+  wasp: {
+    recoverySpeed: 10.8,
+    pattern: [
+      [0.62, 0.05], [0.75, 0.09], [0.88, -0.08], [0.95, 0.16], [0.90, -0.32],
+      [0.82, 0.55], [0.78, -0.68], [0.74, 0.72], [0.70, -0.78]
+    ]
+  },
+  cobalt: {
+    recoverySpeed: 6.8,
+    pistolRamp: true,
+    pattern: [
+      [1.45, 0.00], [2.25, 0.10], [3.40, -0.22], [4.35, 0.36], [4.95, -0.45]
+    ]
+  },
   zip: {
     recoverySpeed: 11.0,
     pattern: [
@@ -141,6 +162,26 @@ const RECOIL_PATTERNS = {
     recoverySpeed: 8.5,
     pattern: [[2.4, 0.1], [2.7, -0.25], [2.9, 0.45], [3.0, -0.65], [2.8, 0.75]]
   },
+  pulse: {
+    recoverySpeed: 10.8,
+    pattern: [
+      [0.65, 0.03], [0.85, -0.06], [1.10, 0.10], [0.92, -0.18], [1.05, 0.24], [1.15, -0.26]
+    ]
+  },
+  vanguard: {
+    recoverySpeed: 9.8,
+    pistolRamp: true,
+    pattern: [
+      [1.05, 0.02], [1.35, -0.06], [1.65, 0.12], [1.85, -0.18], [1.95, 0.24]
+    ]
+  },
+  specter: {
+    recoverySpeed: 10.2,
+    pattern: [
+      [0.95, 0.04], [1.10, 0.06], [1.22, 0.09], [1.28, -0.10], [1.20, -0.24],
+      [0.95, -0.85], [0.80, -1.05], [0.72, 1.08], [0.68, 1.18], [0.62, -1.12]
+    ]
+  },
   arenful: {
     recoverySpeed: 9.2,
     pattern: [
@@ -151,9 +192,20 @@ const RECOIL_PATTERNS = {
       [0.60, -1.75], [0.65, 1.70], [0.70, 1.45], [0.60, -1.55]
     ]
   },
+  anvil: {
+    recoverySpeed: 8.2,
+    pattern: [
+      [1.55, 0.10], [1.78, 0.14], [1.95, 0.18], [2.05, -0.22], [1.90, -0.40],
+      [1.25, -1.35], [1.05, -1.60], [0.92, 1.55], [0.86, 1.80], [0.80, -1.72]
+    ]
+  },
   falcon: {
     recoverySpeed: 8.5,
     pattern: [[2.6, 0.08], [2.9, -0.14]]
+  },
+  viper: {
+    recoverySpeed: 7.4,
+    pattern: [[2.95, 0.06], [3.35, -0.16], [3.65, 0.22]]
   },
   skyline: {
     recoverySpeed: 5.5,
@@ -696,7 +748,8 @@ const ECONOMY = {
 
 const ARMOR = {
   light: { id: 'light', nameKey: 'armor_light', price: 400, amount: 25, absorb: 0.6 },
-  heavy: { id: 'heavy', nameKey: 'armor_heavy', price: 900, amount: 50, absorb: 0.6 }
+  medium: { id: 'medium', nameKey: 'armor_medium', price: 700, amount: 35, absorb: 0.6 },
+  heavy: { id: 'heavy', nameKey: 'armor_heavy', price: 1000, amount: 50, absorb: 0.6 }
 };
 
 const WEAPON_CATEGORIES = [
@@ -744,6 +797,36 @@ const WEAPONS = {
     falloff: { start: 30, end: 65, minMult: 0.72 },
     silhouette: 'pistol_heavy'
   },
+  whisper: {
+    id: 'whisper', name: 'Whisper', category: 'sidearm', slot: 2,
+    price: 450, fireMode: 'semi', magSize: 14, reserve: 56,
+    damage: { head: 96, body: 28, leg: 22 },
+    fireInterval: 0.145, reloadTime: 1.55, moveSpeedMult: 1.0,
+    penetration: 0.45, scopeZooms: [1.0], killBonus: 0, silenced: true,
+    spread: { still: 0, walk: 0.30, run: 3.1, air: 5.8 },
+    falloff: { start: 22, end: 48, minMult: 0.66 },
+    silhouette: 'pistol_silenced'
+  },
+  wasp: {
+    id: 'wasp', name: 'Wasp', category: 'sidearm', slot: 2,
+    price: 650, fireMode: 'auto', magSize: 20, reserve: 80,
+    damage: { head: 62, body: 18, leg: 15 },
+    fireInterval: 0.088, reloadTime: 1.85, moveSpeedMult: 0.99,
+    penetration: 0.42, scopeZooms: [1.0], killBonus: 0,
+    spread: { still: 0.32, walk: 0.62, run: 4.9, air: 7.4 },
+    falloff: { start: 15, end: 36, minMult: 0.50 },
+    silhouette: 'pistol_auto'
+  },
+  cobalt: {
+    id: 'cobalt', name: 'Cobalt', category: 'sidearm', slot: 2,
+    price: 750, fireMode: 'semi', magSize: 6, reserve: 24,
+    damage: { head: 210, body: 78, leg: 60 },
+    fireInterval: 0.54, reloadTime: 2.25, moveSpeedMult: 0.96,
+    penetration: 0.55, scopeZooms: [1.0], killBonus: 0,
+    spread: { still: 0, walk: 0.55, run: 5.4, air: 8.8 },
+    falloff: { start: 34, end: 72, minMult: 0.78 },
+    silhouette: 'pistol_revolver'
+  },
   zip: {
     id: 'zip', name: 'Zip', category: 'smg', slot: 1,
     price: 900, fireMode: 'auto', magSize: 30, reserve: 90,
@@ -786,6 +869,36 @@ const WEAPONS = {
     falloff: { start: 8, end: 20, minMult: 0.22 },
     silhouette: 'shotgun_drum'
   },
+  pulse: {
+    id: 'pulse', name: 'Pulse', category: 'rifle', slot: 1,
+    price: 2350, fireMode: 'burst3', magSize: 24, reserve: 72,
+    damage: { head: 112, body: 29, leg: 23 },
+    fireInterval: 0.34, burstGap: 0.055, reloadTime: 2.15, equipTime: 0.72, moveSpeedMult: 0.92,
+    penetration: 0.5, scopeZooms: [1.0, 1.35], killBonus: 0,
+    spread: { still: 0.05, walk: 0.38, run: 3.9, air: 6.8 },
+    falloff: { start: 30, end: 68, minMult: 0.74 },
+    silhouette: 'rifle_burst'
+  },
+  vanguard: {
+    id: 'vanguard', name: 'Vanguard', category: 'rifle', slot: 1,
+    price: 2150, fireMode: 'semi', magSize: 12, reserve: 48,
+    damage: { head: 165, body: 55, leg: 44 },
+    fireInterval: 0.27, reloadTime: 2.2, equipTime: 0.75, moveSpeedMult: 0.90,
+    penetration: 0.6, scopeZooms: [1.0, 1.5], killBonus: 0,
+    spread: { still: 0, walk: 0.42, run: 4.8, air: 7.5 },
+    falloff: { start: 42, end: 90, minMult: 0.85 },
+    silhouette: 'rifle_marksman'
+  },
+  specter: {
+    id: 'specter', name: 'Specter', category: 'rifle', slot: 1,
+    price: 2900, fireMode: 'auto', magSize: 30, reserve: 90,
+    damage: { head: 156, body: 35, leg: 28 },
+    fireInterval: 0.095, reloadTime: 2.25, equipTime: 0.78, moveSpeedMult: 0.91,
+    penetration: 0.5, scopeZooms: [1.0, 1.35], killBonus: 0, silenced: true,
+    spread: { still: 0, walk: 0.36, run: 3.8, air: 6.5 },
+    falloff: { start: 26, end: 62, minMult: 0.75 },
+    silhouette: 'rifle_silenced'
+  },
   arenful: {
     id: 'arenful', name: 'Arenful', category: 'rifle', slot: 1,
     price: 2900, fireMode: 'auto', magSize: 25, reserve: 75,
@@ -796,6 +909,16 @@ const WEAPONS = {
     falloff: { start: 35, end: 75, minMult: 0.8 },
     silhouette: 'rifle_arenful'
   },
+  anvil: {
+    id: 'anvil', name: 'Anvil', category: 'rifle', slot: 1,
+    price: 3150, fireMode: 'auto', magSize: 24, reserve: 72,
+    damage: { head: 265, body: 44, leg: 35 },
+    fireInterval: 0.125, reloadTime: 2.45, equipTime: 0.85, moveSpeedMult: 0.87,
+    penetration: 0.65, scopeZooms: [1.0, 1.4], killBonus: 0,
+    spread: { still: 0.04, walk: 0.48, run: 4.6, air: 7.6 },
+    falloff: { start: 40, end: 85, minMult: 0.86 },
+    silhouette: 'rifle_heavy'
+  },
   falcon: {
     id: 'falcon', name: 'Falcon', category: 'sniper', slot: 1,
     price: 1800, fireMode: 'bolt', magSize: 5, reserve: 15,
@@ -805,6 +928,16 @@ const WEAPONS = {
     spread: { still: 0, walk: 0.3, run: 6.5, air: 10.0 },
     falloff: { start: 70, end: 135, minMult: 0.92 },
     silhouette: 'sniper_light'
+  },
+  viper: {
+    id: 'viper', name: 'Viper', category: 'sniper', slot: 1,
+    price: 3100, fireMode: 'semi', magSize: 10, reserve: 20,
+    damage: { head: 260, body: 112, leg: 88 },
+    fireInterval: 0.58, reloadTime: 2.6, equipTime: 0.72, moveSpeedMult: 0.85,
+    penetration: 0.58, scopeZooms: [1.0, 2.0, 4.0], killBonus: 100,
+    spread: { still: 0, walk: 0.42, run: 7.2, air: 11.0 },
+    falloff: { start: 80, end: 145, minMult: 0.94 },
+    silhouette: 'sniper_semi'
   },
   skyline: {
     id: 'skyline', name: 'Skyline', category: 'sniper', slot: 1,
@@ -888,8 +1021,10 @@ function actorLoadoutValue(actor) {
   if (actor.primaryId && WEAPONS[actor.primaryId]) val += WEAPONS[actor.primaryId].price || 0;
   if (actor.sidearmId && actor.sidearmId !== 'pop' && WEAPONS[actor.sidearmId]) val += WEAPONS[actor.sidearmId].price || 0;
   if (actor.armorId === 'heavy') val += 1000;
+  else if (actor.armorId === 'medium') val += 700;
   else if (actor.armorId === 'light') val += 400;
   else if ((actor.armor || 0) >= 40) val += 1000;
+  else if ((actor.armor || 0) >= 30) val += 700;
   else if ((actor.armor || 0) >= 20) val += 400;
   return val;
 }
@@ -1129,12 +1264,22 @@ const ABANDON_PENALTY_STEPS_SEC = [300, 1800, 7200, 86400, 604800]; // 5m, 30m, 
 function getAbandonPenaltyState(saveObj) {
   const s = saveObj || (typeof loadSave === 'function' ? loadSave() : null);
   const p = (s && s.penalties) || {};
-  const until = Number(p.queueBanUntil) || 0;
-  const remainingSec = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+  const now = Date.now();
+  const abandonUntil = Number(p.queueBanUntil) || 0;
+  const chatBanUntil = Number(p.chat && p.chat.banUntil) || 0;
+  const fairBanUntil = Number(p.fairPlay && p.fairPlay.banUntil) || 0;
+  const until = Math.max(abandonUntil, chatBanUntil, fairBanUntil);
+  const remainingSec = Math.max(0, Math.ceil((until - now) / 1000));
+  let reason = 'abandon';
+  if (remainingSec > 0) {
+    if (fairBanUntil === until) reason = 'fair_play';
+    else if (chatBanUntil === until) reason = 'chat_abuse';
+  }
   return {
     blocked: remainingSec > 0,
     remainingSec,
     untilMs: until,
+    reason,
     level: Number(p.abandonCount) || 0
   };
 }
@@ -1164,6 +1309,203 @@ function recordMatchAbandon() {
     out = { level: nextLvl, durationSec: dur };
   });
   return out;
+}
+
+// ===== TASK 18: MULTILINGUAL CHAT MODERATION (EN + Arabic dialects + Franco-Arab + evasion) =====
+const CHAT_BAN_STEPS_SEC = [0, 120, 300, 1800, 7200, 86400, 604800, 1209600, 2592000];
+// Strikes: 1=warning, 2=2m mute, 3=5m ban, 4=30m ban, 5=2h ban, 6=24h ban, 7=7d ban, 8=14d ban, 9+=30d ban
+
+const PROFANITY_EN = [
+  'fuck', 'fucker', 'fucking', 'shit', 'bitch', 'asshole', 'bastard', 'dickhead',
+  'motherfucker', 'mf', 'stfu', 'wtf', 'cunt', 'whore', 'slut', 'nigger', 'nigga',
+  'faggot', 'retard', 'kys', 'kill yourself', 'rape', 'porn', 'dick', 'pussy', 'cock'
+];
+
+// Normalized Arabic stems covering Egyptian, Gulf, Levantine, Iraqi, Maghrebi, Sudanese, Yemeni
+const PROFANITY_AR = [
+  'كس', 'كسم', 'كسخت', 'كسمك', 'شرموط', 'شرموطه', 'خول', 'منيوك', 'متناك', 'عرص', 'قحاب',
+  'قحبه', 'قحبة', 'زبي', 'زب', 'طيز', 'نيك', 'انيك', 'ينيك', 'تنايك', 'بعبص', 'ابنالكلب',
+  'ابنكلب', 'ابنالشرموط', 'وسخ', 'حيوان', 'منيك', 'مخصي', 'ديوث', 'خنزير', 'عاهر', 'عاهره',
+  'ساقطه', 'زامل', 'حمار', 'كلب', 'تافه', 'ملعون', 'لعنه', 'يلعن', 'يلعنابوك', 'يلعنربك',
+  'انقلع', 'تبا', 'خرا', 'خرى', 'زفت', 'كوكو', 'فاجر', 'بغل', 'تبن', 'كلتبن', 'معرص', 'منيكه',
+  'هبل', 'غبي', 'عرصه', 'قواد', 'سرسري', 'ملوط', 'لوطي', 'جحش', 'عرصات', 'بومبا', 'شرمطه',
+  'نيج', 'منيج', 'كسامك', 'زباله', 'قذر', 'مقرف', 'تفو', 'احمق', 'سافل', 'منحط', 'وقح'
+];
+
+// Franco-Arab (Arabic written with Latin letters + digits 2/3/5/6/7/8/9)
+const PROFANITY_FRANCO = [
+  'kos', 'kosom', 'kosomak', 'kosomk', 'ksmk', 'kosokht', 'sharmota', 'sharmouta', 'sharmoot',
+  '5awal', 'khawal', 'manyak', 'manyook', 'metnak', '3ars', '3rs', 'a3rs', 'ars', 'qahba',
+  'a7ba', '7ba', 'zoby', 'zobby', 'teez', 'tiz', 'neek', 'nayek', 'aneek', 'tnyak',
+  'b3b9', 'ebn el kalb', 'ebn kalb', 'ibn el kalb', 'yel3an', 'yl3an', 'yl3n', 'la3na',
+  '5ara', 'khara', 'zft', 'kafra', 'metnayek', 'sharmoota', 'm3rs', 'qawad', '5anzeer',
+  'zamel', 'ga7sh', 'ja7sh', 'sarsari', '3ahra', 'bn el 7aram', 'ya 3ars', 'kos omak'
+];
+
+function normalizeForModeration(raw) {
+  let s = String(raw || '').toLowerCase();
+  // Strip zero-width chars, Arabic diacritics (tashkeel), tatweel
+  s = s.replace(/[\u200B-\u200F\u202A-\u202E\u0610-\u061A\u064B-\u065F\u0670\u0640]/g, '');
+  // Normalize Arabic alef/yaa/taa marbuta variants
+  s = s.replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+  // Leetspeak substitutions
+  s = s.replace(/[@]/g, 'a').replace(/[$]/g, 's').replace(/[!|1]/g, 'i').replace(/0/g, 'o');
+  // Collapse non-alphanumeric separators (keep spaces temporarily)
+  const withSpaces = s.replace(/[^a-z0-9\u0600-\u06FF\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  // Squash repeated letters (3+ -> 1, and build 1-char collapsed copy)
+  const collapsedWords = withSpaces.replace(/(.)\1+/g, '$1');
+  const compact = collapsedWords.replace(/\s+/g, '');
+  const compactRaw = withSpaces.replace(/\s+/g, '');
+  return { withSpaces, collapsedWords, compact, compactRaw };
+}
+
+function checkChatProfanity(rawText) {
+  const txt = String(rawText || '');
+  if (!txt.trim()) return { flagged: false };
+  const norm = normalizeForModeration(txt);
+  const tokens = new Set(norm.collapsedWords.split(' ').concat(norm.withSpaces.split(' ')));
+
+  // Check English (word-boundary safe for short terms)
+  for (const w of PROFANITY_EN) {
+    const clean = w.replace(/\s+/g, '');
+    if (tokens.has(w)) return { flagged: true, lang: 'en' };
+    if (clean.length >= 4 && (norm.compact.includes(clean) || norm.compactRaw.includes(clean))) {
+      return { flagged: true, lang: 'en' };
+    }
+  }
+  // Check Franco-Arab
+  for (const w of PROFANITY_FRANCO) {
+    const clean = w.replace(/\s+/g, '');
+    if (tokens.has(w)) return { flagged: true, lang: 'franco' };
+    if (clean.length >= 4 && (norm.compact.includes(clean) || norm.compactRaw.includes(clean))) {
+      return { flagged: true, lang: 'franco' };
+    }
+    if (norm.withSpaces.includes(w)) return { flagged: true, lang: 'franco' };
+  }
+  // Check Arabic dialects
+  for (const w of PROFANITY_AR) {
+    if (w.length <= 2) {
+      if (tokens.has(w)) return { flagged: true, lang: 'ar' };
+    } else if (norm.withSpaces.includes(w) || norm.compact.includes(w) || norm.compactRaw.includes(w)) {
+      return { flagged: true, lang: 'ar' };
+    }
+  }
+  return { flagged: false };
+}
+
+function getChatModerationState(saveObj) {
+  const s = saveObj || (typeof loadSave === 'function' ? loadSave() : null);
+  const c = (s && s.penalties && s.penalties.chat) || {};
+  const now = Date.now();
+  const muteLeft = Math.max(0, Math.ceil(((Number(c.muteUntil) || 0) - now) / 1000));
+  const banLeft = Math.max(0, Math.ceil(((Number(c.banUntil) || 0) - now) / 1000));
+  return {
+    strikes: Number(c.strikes) || 0,
+    muted: muteLeft > 0 || banLeft > 0,
+    banned: banLeft > 0,
+    muteRemainingSec: muteLeft,
+    banRemainingSec: banLeft,
+    remainingSec: Math.max(muteLeft, banLeft)
+  };
+}
+
+function recordChatOffense() {
+  let result = { strikes: 1, action: 'warn', durationSec: 0, untilMs: 0 };
+  updateSave((s) => {
+    if (!s.penalties) s.penalties = { abandonCount: 0, queueBanUntil: 0, lastAbandonAt: 0 };
+    if (!s.penalties.chat) s.penalties.chat = { strikes: 0, muteUntil: 0, banUntil: 0, lastOffenseAt: 0 };
+    const now = Date.now();
+    // Soft decay 1 strike after 14 clean days
+    if (s.penalties.chat.lastOffenseAt && now - s.penalties.chat.lastOffenseAt > 14 * 86400 * 1000) {
+      s.penalties.chat.strikes = Math.max(0, (s.penalties.chat.strikes || 0) - 1);
+    }
+    const strikes = (s.penalties.chat.strikes || 0) + 1;
+    const idx = Math.min(CHAT_BAN_STEPS_SEC.length - 1, strikes - 1);
+    const dur = CHAT_BAN_STEPS_SEC[idx];
+    const untilMs = dur > 0 ? now + dur * 1000 : 0;
+    s.penalties.chat.strikes = strikes;
+    s.penalties.chat.lastOffenseAt = now;
+    if (strikes === 2) {
+      s.penalties.chat.muteUntil = untilMs;
+      result = { strikes, action: 'mute', durationSec: dur, untilMs };
+    } else if (strikes >= 3) {
+      s.penalties.chat.banUntil = untilMs;
+      s.penalties.chat.muteUntil = untilMs;
+      result = { strikes, action: 'ban', durationSec: dur, untilMs };
+    } else {
+      result = { strikes, action: 'warn', durationSec: 0, untilMs: 0 };
+    }
+  });
+  try {
+    if (result.action !== 'warn' && window.ArenaBackend && typeof window.ArenaBackend.recordModerationPenalty === 'function') {
+      window.ArenaBackend.recordModerationPenalty({
+        kind: result.action === 'ban' ? 'chat_ban' : 'chat_mute',
+        level: result.strikes,
+        durationSec: result.durationSec,
+        untilMs: result.untilMs,
+        reason: 'chat_profanity'
+      }).catch(() => {});
+    }
+  } catch (_) {}
+  return result;
+}
+
+// Best-effort client/host-side fair-play validator (cannot replace server authority on Spark plan)
+class FairPlayValidator {
+  constructor() {
+    this.peers = new Map();
+  }
+  getPeer(id) {
+    let p = this.peers.get(id);
+    if (!p) {
+      p = { lastPos: null, lastPosTs: 0, lastShotTs: 0, msgWindowStart: 0, msgCount: 0, flags: 0 };
+      this.peers.set(id, p);
+    }
+    return p;
+  }
+  allowPacket(id, nowMs) {
+    const p = this.getPeer(id);
+    if (nowMs - p.msgWindowStart > 1000) {
+      p.msgWindowStart = nowMs;
+      p.msgCount = 0;
+    }
+    p.msgCount++;
+    return p.msgCount <= 60; // drop spam > 60 msg/s
+  }
+  checkMove(id, x, z, nowMs, isBuyPhase = false) {
+    const p = this.getPeer(id);
+    if (p.lastPos && p.lastPosTs > 0 && nowMs > p.lastPosTs) {
+      const dt = (nowMs - p.lastPosTs) / 1000;
+      const dist = Math.hypot(x - p.lastPos.x, z - p.lastPos.z);
+      if (!isBuyPhase && dt < 1.5 && dist > Math.max(8.5, dt * 16.5)) {
+        p.flags++;
+        p.lastPos = { x, z };
+        p.lastPosTs = nowMs;
+        return { ok: false, reason: 'speed_teleport', flags: p.flags };
+      }
+    }
+    p.lastPos = { x, z };
+    p.lastPosTs = nowMs;
+    return { ok: true, flags: p.flags };
+  }
+  checkHit(id, w, dmg, oneShot, nowMs) {
+    const p = this.getPeer(id);
+    if (!w) return { ok: false, reason: 'invalid_weapon' };
+    if (!oneShot && dmg > (w.damage?.head || 100) * 1.15) {
+      p.flags += 2;
+      return { ok: false, reason: 'damage_limit', flags: p.flags };
+    }
+    const minIntervalMs = w.pellets ? (w.fireRate || 0.7) * 500 : Math.max(35, (w.fireRate || 0.1) * 650);
+    if (p.lastShotTs > 0 && nowMs - p.lastShotTs < minIntervalMs && !w.pellets) {
+      p.flags++;
+      return { ok: false, reason: 'fire_rate', flags: p.flags };
+    }
+    p.lastShotTs = nowMs;
+    return { ok: true, flags: p.flags };
+  }
+  reset() {
+    this.peers.clear();
+  }
 }
 
 const RANK_TIERS = [
@@ -1502,6 +1844,7 @@ const STRINGS = {
     buy_drop: 'Drop Primary',
     cant_afford: 'Cannot afford',
     armor_light: 'Light Vest (+25)',
+    armor_medium: 'Medium Vest (+35)',
     armor_heavy: 'Heavy Vest (+50)',
     team_sun: 'Sun',
     team_moon: 'Moon',
@@ -1718,6 +2061,7 @@ const STRINGS = {
     buy_drop: 'إسقاط السلاح',
     cant_afford: 'رصيد غير كافٍ',
     armor_light: 'درع خفيف (+25)',
+    armor_medium: 'درع متوسط (+35)',
     armor_heavy: 'درع ثقيل (+50)',
     team_sun: 'الشمس',
     team_moon: 'القمر',
@@ -1876,6 +2220,12 @@ function createDefaultSave() {
     language: 'en',
     equippedPrimary: 'arenful',
     equippedSidearm: 'pop',
+    equippedAgent: 'zey',
+    ownedAgents: ['zey'],
+    ownedSkins: [],
+    equippedSkins: {},
+    championPoints: 0,
+    claimedRankCp: [],
     seenTips: {},
     character: {
       body: 'boy',
@@ -1913,10 +2263,15 @@ function createDefaultSave() {
       fov: 75,
       viewmodel: { side: 'right', x: 0, y: 0, z: 0, fov: 68, showHands: true },
       enemyOutline: { enabled: true, preset: 'red', color: '#ef4444', thickness: 1.0, opacity: 0.9 },
+      spray: { enabled: true, size: 1.0, opacity: 0.85, selectedId: 'ez' },
+      botCount: 9,
+      lastDifficulty: 'normal',
+      lastMapId: 'citadel_tri',
+      lastOneShot: false,
       keybinds: {
         forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
         jump: 'Space', crouch: 'KeyC', walk: 'ShiftLeft',
-        reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB',
+        reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB', spray: 'KeyT',
         slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3'
       },
       mousebinds: { fire: 0, scope: 2 },
@@ -1957,6 +2312,8 @@ function createDefaultSave() {
       volEffects: 0.9,
       volVoice: 0.8,
       volFootsteps: 0.9,
+      announcerEnabled: true,
+      volAnnouncer: 0.85,
       haptics: true,
       fillWithBots: false,
       damageNumbers: true,
@@ -1997,8 +2354,19 @@ function createDefaultSave() {
     penalties: {
       abandonCount: 0,
       queueBanUntil: 0,
-      lastAbandonAt: 0
-    }
+      lastAbandonAt: 0,
+      chat: { strikes: 0, muteUntil: 0, banUntil: 0, lastOffenseAt: 0 },
+      fairPlay: { flags: 0, banUntil: 0, lastFlagAt: 0 }
+    },
+    arPoints: 0,
+    usernameChangedAt: 0,
+    ownedItems: { charm: [], color: [], spray: ['ez'], title: ['rookie'], banner: ['slate'] },
+    equippedTitle: 'rookie',
+    equippedBanner: 'slate',
+    equippedCharm: null,
+    equippedColor: null,
+    matchHistory: [],
+    missions: { dayKey: '', weekKey: '', daily: {}, weekly: {}, claimed: {} }
   };
 }
 
@@ -2427,6 +2795,29 @@ function migrateSaveObj(obj) {
   if ('passHash' in obj) delete obj.passHash;
   if ('password' in obj) delete obj.password;
   if (obj.hudLayout && 'scanner' in obj.hudLayout) delete obj.hudLayout.scanner;
+  // Safe additive migration (never wipes existing accounts, ranks, stats or settings)
+  if (typeof obj.arPoints !== 'number' || !Number.isFinite(obj.arPoints) || obj.arPoints < 0) obj.arPoints = 0;
+  if (typeof obj.championPoints !== 'number' || !Number.isFinite(obj.championPoints) || obj.championPoints < 0) obj.championPoints = 0;
+  if (!Array.isArray(obj.ownedAgents)) obj.ownedAgents = ['zey'];
+  else if (!obj.ownedAgents.includes('zey')) obj.ownedAgents.unshift('zey');
+  if (!obj.equippedAgent || !obj.ownedAgents.includes(obj.equippedAgent)) obj.equippedAgent = 'zey';
+  if (!Array.isArray(obj.ownedSkins)) obj.ownedSkins = [];
+  if (!obj.equippedSkins || typeof obj.equippedSkins !== 'object') obj.equippedSkins = {};
+  if (!Array.isArray(obj.claimedRankCp)) obj.claimedRankCp = [];
+  if (typeof obj.usernameChangedAt !== 'number' || !Number.isFinite(obj.usernameChangedAt)) obj.usernameChangedAt = 0;
+  if (!obj.ownedItems || typeof obj.ownedItems !== 'object') obj.ownedItems = {};
+  if (!Array.isArray(obj.ownedItems.charm)) obj.ownedItems.charm = [];
+  if (!Array.isArray(obj.ownedItems.color)) obj.ownedItems.color = [];
+  if (!Array.isArray(obj.ownedItems.spray)) obj.ownedItems.spray = ['ez'];
+  else if (!obj.ownedItems.spray.includes('ez')) obj.ownedItems.spray.unshift('ez');
+  if (!Array.isArray(obj.ownedItems.title)) obj.ownedItems.title = ['rookie'];
+  else if (!obj.ownedItems.title.includes('rookie')) obj.ownedItems.title.unshift('rookie');
+  if (!Array.isArray(obj.ownedItems.banner)) obj.ownedItems.banner = ['slate'];
+  else if (!obj.ownedItems.banner.includes('slate')) obj.ownedItems.banner.unshift('slate');
+  if (!obj.equippedTitle) obj.equippedTitle = 'rookie';
+  if (!obj.equippedBanner) obj.equippedBanner = 'slate';
+  if (!Array.isArray(obj.matchHistory)) obj.matchHistory = [];
+  if (!obj.missions || typeof obj.missions !== 'object') obj.missions = { dayKey: '', weekKey: '', daily: {}, weekly: {}, claimed: {} };
   if (obj.settings) {
     if (obj.settings.graphicsQuality === 'auto') obj.settings.graphicsQuality = 'high';
     if (obj.settings.fpsTarget === 144) obj.settings.fpsTarget = 0;
@@ -2486,14 +2877,34 @@ function migrateSaveObj(obj) {
       thickness: chClamp(eo.thickness, 0.5, 2.5, 1.0),
       opacity: chClamp(eo.opacity, 0.2, 1.0, 0.9)
     };
+    const sp = obj.settings.spray || {};
+    obj.settings.spray = {
+      enabled: sp.enabled !== false,
+      size: chClamp(sp.size, 0.4, 2.0, 1.0),
+      opacity: chClamp(sp.opacity, 0.05, 1.0, 0.85),
+      selectedId: typeof sp.selectedId === 'string' && sp.selectedId ? sp.selectedId : 'ez'
+    };
+    obj.settings.botCount = Math.min(9, Math.max(1, Math.round(chClamp(obj.settings.botCount, 1, 9, 9))));
+    if (!['easy', 'normal', 'hard', 'expert', 'extreme'].includes(obj.settings.lastDifficulty)) obj.settings.lastDifficulty = 'normal';
+    if (typeof obj.settings.lastMapId !== 'string' || !obj.settings.lastMapId) obj.settings.lastMapId = 'citadel_tri';
+    obj.settings.lastOneShot = Boolean(obj.settings.lastOneShot);
     const dk = {
       forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
       jump: 'Space', crouch: 'KeyC', walk: 'ShiftLeft',
-      reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB',
+      reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB', spray: 'KeyT',
       slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3'
     };
     obj.settings.keybinds = { ...dk, ...(obj.settings.keybinds && typeof obj.settings.keybinds === 'object' ? obj.settings.keybinds : {}) };
     obj.settings.mousebinds = { fire: 0, scope: 2, ...(obj.settings.mousebinds && typeof obj.settings.mousebinds === 'object' ? obj.settings.mousebinds : {}) };
+  }
+  if (!obj.penalties || typeof obj.penalties !== 'object') {
+    obj.penalties = { abandonCount: 0, queueBanUntil: 0, lastAbandonAt: 0 };
+  }
+  if (!obj.penalties.chat || typeof obj.penalties.chat !== 'object') {
+    obj.penalties.chat = { strikes: 0, muteUntil: 0, banUntil: 0, lastOffenseAt: 0 };
+  }
+  if (!obj.penalties.fairPlay || typeof obj.penalties.fairPlay !== 'object') {
+    obj.penalties.fairPlay = { flags: 0, banUntil: 0, lastFlagAt: 0 };
   }
   return obj;
 }
@@ -2695,7 +3106,9 @@ class AudioEngine {
     this.noiseBuf = null;
     this.activeVoices = 0;
     this.maxVoices = 12;
-    this.vols = { master: 0.85, music: 0.5, effects: 0.9, voice: 0.8, footsteps: 0.9 };
+    this.vols = { master: 0.85, music: 0.5, effects: 0.9, voice: 0.8, footsteps: 0.9, announcer: 0.85 };
+    this.announcerEnabled = true;
+    this.announcerCache = new Map();
     this.bufferCache = new Map();
     this.ambSource = null;
     this.ambGain = null;
@@ -2830,6 +3243,8 @@ class AudioEngine {
     this.vols.effects = s.volEffects ?? 0.9;
     this.vols.voice = s.volVoice ?? 0.8;
     this.vols.footsteps = s.volFootsteps ?? 0.9;
+    this.vols.announcer = s.volAnnouncer ?? 0.85;
+    this.announcerEnabled = s.announcerEnabled !== false;
     if (this.ambGain) this.ambGain.gain.value = 0.22 * this.vols.master * this.vols.music;
   }
 
@@ -2923,6 +3338,9 @@ class AudioEngine {
       blink:        { wav: 'pistol',      wavRate: 1.28, dur: 0.10, rate: 1.48, freq: 1560, q: 1.5,  oscType: 'sine',     fStart: 320, fEnd: 88, oscDur: 0.06,  oscGain: 0.55, gain: 0.80 },
       hornet:       { wav: 'pistol',      wavRate: 1.18, dur: 0.11, rate: 1.36, freq: 1410, q: 1.4,  oscType: 'triangle', fStart: 292, fEnd: 74, oscDur: 0.065, oscGain: 0.60, gain: 0.84 },
       thunder:      { wav: 'thunder',     wavRate: 1.00, dur: 0.27, rate: 0.76, freq: 660,  q: 0.85, oscType: 'sawtooth', fStart: 198, fEnd: 40, oscDur: 0.16,  oscGain: 0.98, gain: 1.16, subBoom: true },
+      whisper:      { wav: 'pistol',      wavRate: 1.48, dur: 0.08, rate: 1.72, freq: 1850, q: 2.1,  oscType: 'sine',     fStart: 280, fEnd: 92, oscDur: 0.04,  oscGain: 0.36, gain: 0.50 },
+      wasp:         { wav: 'smg',         wavRate: 1.32, dur: 0.085,rate: 1.66, freq: 1720, q: 1.5,  oscType: 'triangle', fStart: 350, fEnd: 100,oscDur: 0.04,  oscGain: 0.46, gain: 0.72 },
+      cobalt:       { wav: 'thunder',     wavRate: 0.86, dur: 0.32, rate: 0.68, freq: 580,  q: 0.80, oscType: 'sawtooth', fStart: 182, fEnd: 35, oscDur: 0.19,  oscGain: 1.08, gain: 1.24, subBoom: true },
       // SMGs
       smg:          { wav: 'smg',         wavRate: 1.00, dur: 0.10, rate: 1.42, freq: 1480, q: 1.3,  oscType: 'triangle', fStart: 300, fEnd: 80, oscDur: 0.05,  oscGain: 0.55, gain: 0.78 },
       zip:          { wav: 'smg',         wavRate: 1.14, dur: 0.09, rate: 1.58, freq: 1650, q: 1.4,  oscType: 'triangle', fStart: 332, fEnd: 94, oscDur: 0.045, oscGain: 0.52, gain: 0.75 },
@@ -2933,9 +3351,15 @@ class AudioEngine {
       pump:         { wav: 'shotgun',     wavRate: 1.10, dur: 0.24, rate: 0.78, freq: 580,  q: 0.78, oscType: 'triangle', fStart: 178, fEnd: 38, oscDur: 0.14,  oscGain: 0.92, gain: 1.08 },
       // Rifles
       rifle:        { wav: 'rifle',       wavRate: 1.00, dur: 0.17, rate: 1.04, freq: 980,  q: 1.05, oscType: 'sawtooth', fStart: 225, fEnd: 46, oscDur: 0.10,  oscGain: 0.85, gain: 0.98 },
+      pulse:        { wav: 'rifle',       wavRate: 1.16, dur: 0.14, rate: 1.22, freq: 1180, q: 1.25, oscType: 'triangle', fStart: 265, fEnd: 62, oscDur: 0.08,  oscGain: 0.78, gain: 0.92 },
+      vanguard:     { wav: 'rifle',       wavRate: 0.88, dur: 0.24, rate: 0.86, freq: 760,  q: 0.88, oscType: 'sawtooth', fStart: 196, fEnd: 38, oscDur: 0.14,  oscGain: 0.98, gain: 1.12, subBoom: true },
+      specter:      { wav: 'rifle',       wavRate: 1.26, dur: 0.11, rate: 1.44, freq: 1580, q: 1.85, oscType: 'sine',     fStart: 235, fEnd: 74, oscDur: 0.055, oscGain: 0.42, gain: 0.56 },
       arenful:      { wav: 'arenful',     wavRate: 1.00, dur: 0.19, rate: 1.01, freq: 930,  q: 1.15, oscType: 'sawtooth', fStart: 238, fEnd: 44, oscDur: 0.12,  oscGain: 0.98, gain: 1.14 },
-      // Snipers: Falcon (crisp scout), Skyline (heavy tactical), Titan (massive Operator-like cannon)
+      goya_thorn:   { wav: 'arenful',     wavRate: 1.14, dur: 0.24, rate: 1.18, freq: 1320, q: 1.9,  oscType: 'triangle', fStart: 390, fEnd: 58, oscDur: 0.15,  oscGain: 1.12, gain: 1.24, tail: 0.22 },
+      anvil:        { wav: 'arenful',     wavRate: 0.86, dur: 0.23, rate: 0.84, freq: 760,  q: 0.92, oscType: 'sawtooth', fStart: 205, fEnd: 36, oscDur: 0.14,  oscGain: 1.06, gain: 1.24, subBoom: true },
+      // Snipers: Falcon (crisp scout), Viper (semi tactical), Skyline (heavy tactical), Titan (massive Operator-like cannon)
       falcon:       { wav: 'sniper',      wavRate: 1.28, dur: 0.30, rate: 0.78, freq: 540,  q: 0.72, oscType: 'sawtooth', fStart: 182, fEnd: 34, oscDur: 0.18,  oscGain: 1.02, gain: 1.16, tail: 0.28 },
+      viper:        { wav: 'sniper',      wavRate: 1.12, dur: 0.36, rate: 0.68, freq: 440,  q: 0.66, oscType: 'sawtooth', fStart: 158, fEnd: 29, oscDur: 0.21,  oscGain: 1.10, gain: 1.22, tail: 0.34 },
       sniper:       { wav: 'sniper',      wavRate: 1.00, dur: 0.44, rate: 0.58, freq: 350,  q: 0.58, oscType: 'sawtooth', fStart: 132, fEnd: 24, oscDur: 0.25,  oscGain: 1.18, gain: 1.28, subBoom: true, tail: 0.42 },
       skyline:      { wav: 'sniper',      wavRate: 0.94, dur: 0.48, rate: 0.52, freq: 300,  q: 0.54, oscType: 'sawtooth', fStart: 118, fEnd: 21, oscDur: 0.29,  oscGain: 1.26, gain: 1.36, subBoom: true, tail: 0.48 },
       titan:        { wav: 'sniper',      wavRate: 0.72, dur: 0.72, rate: 0.38, freq: 215,  q: 0.44, oscType: 'sawtooth', fStart: 98,  fEnd: 18, oscDur: 0.40,  oscGain: 1.45, gain: 1.62, subBoom: true, tail: 0.78, operatorCannon: true },
@@ -2949,6 +3373,11 @@ class AudioEngine {
       knife_heavy:  { wav: 'melee_heavy', wavRate: 1.00, isMelee: true, dur: 0.24, freq: 1500, fStart: 920,  fEnd: 260, gain: 1.02 }
     };
 
+    if (weaponIdOrCat === 'arenful' && dist <= 1) {
+      try {
+        if (loadSave().equippedSkins?.arenful === 'goya_arenful') weaponIdOrCat = 'goya_thorn';
+      } catch (_) {}
+    }
     const p = PROFILES[weaponIdOrCat] || PROFILES.rifle;
     const ctx = this.ctx;
     const now = ctx.currentTime;
@@ -3610,6 +4039,46 @@ class AudioEngine {
     });
   }
 
+  playSpikePlantTick(progress = 0) {
+    if (!this.canSpawnVoice()) return;
+    const u = Math.max(0, Math.min(1, progress));
+    const v = (0.09 + u * 0.08) * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    // Rising mechanical hum + crisp arming chirp
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(340 + u * 440, now);
+    osc.frequency.exponentialRampToValueAtTime(480 + u * 520, now + 0.09);
+    g.gain.setValueAtTime(v, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(g); g.connect(ctx.destination);
+    this.activeVoices++;
+    osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+    osc.start(now); osc.stop(now + 0.12);
+  }
+
+  playSpikeDefuseTick(progress = 0) {
+    if (!this.canSpawnVoice()) return;
+    const u = Math.max(0, Math.min(1, progress));
+    const v = (0.085 + u * 0.06) * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(760 - u * 180, now);
+    g.gain.setValueAtTime(v, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(g); g.connect(ctx.destination);
+    this.activeVoices++;
+    osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+    osc.start(now); osc.stop(now + 0.09);
+  }
+
   playSpikeDefuse() {
     if (!this.canSpawnVoice()) return;
     const v = 0.2 * this.vols.master * this.vols.effects;
@@ -3629,6 +4098,165 @@ class AudioEngine {
       osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
       osc.start(t0); osc.stop(t0 + 0.28);
     });
+  }
+
+  playBuyConfirm() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.1 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    [660, 990].forEach((freq, i) => {
+      const t0 = now + i * 0.045;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(v, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+      osc.connect(g); g.connect(ctx.destination);
+      this.activeVoices++;
+      osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      osc.start(t0); osc.stop(t0 + 0.1);
+    });
+  }
+
+  playRoundStartSting() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.14 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    [146.8, 220, 293.6].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i === 0 ? 'sawtooth' : 'triangle';
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(900, now);
+      osc.frequency.setValueAtTime(freq, now + i * 0.04);
+      g.gain.setValueAtTime(0.001, now + i * 0.04);
+      g.gain.linearRampToValueAtTime(v * (i === 0 ? 0.55 : 0.4), now + i * 0.04 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.connect(lp); lp.connect(g); g.connect(ctx.destination);
+      this.activeVoices++;
+      osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      osc.start(now + i * 0.04); osc.stop(now + 0.58);
+    });
+  }
+
+  playKillFeedPop() {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.055 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(580, now);
+    osc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
+    g.gain.setValueAtTime(v, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(g); g.connect(ctx.destination);
+    this.activeVoices++;
+    osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+    osc.start(now); osc.stop(now + 0.055);
+  }
+
+  playHeartbeat(intensity = 0.5) {
+    if (!this.canSpawnVoice()) return;
+    const v = Math.min(0.18, (0.06 + intensity * 0.1) * this.vols.master * this.vols.effects);
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    [0, 0.19].forEach((delay, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(idx === 0 ? 72 : 58, now + delay);
+      osc.frequency.exponentialRampToValueAtTime(34, now + delay + 0.11);
+      g.gain.setValueAtTime(v * (idx === 0 ? 1 : 0.72), now + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.13);
+      osc.connect(g); g.connect(ctx.destination);
+      this.activeVoices++;
+      osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      osc.start(now + delay); osc.stop(now + delay + 0.14);
+    });
+  }
+
+  // Task 24: Announcer (tries optional ./assets/audio/announcer/<id>.ogg, else deep speechSynthesis + sting)
+  playAnnouncer(lineId) {
+    if (!this.announcerEnabled) return;
+    const vol = Math.max(0, Math.min(1, (this.vols.master ?? 0.85) * (this.vols.announcer ?? 0.85)));
+    if (vol <= 0.02) return;
+    const LINES = {
+      ace: 'Ace!',
+      team_ace: 'Team Ace!',
+      enemy_ace: 'Enemy Ace.',
+      clutch: 'Clutch!',
+      flawless: 'Flawless!',
+      thrifty: 'Thrifty!',
+      spike_planted: 'Spike planted.',
+      spike_defused: 'Spike defused.',
+      round_won: 'Round won.',
+      round_lost: 'Round lost.',
+      victory: 'Victory!',
+      defeat: 'Defeat.'
+    };
+    const text = LINES[lineId];
+    if (!text) return;
+    // Play subtle whoosh sting on WebAudio
+    if (this.canSpawnVoice() && this.noiseBuf) {
+      const ctx = this.ctx;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(280, now);
+      bp.frequency.exponentialRampToValueAtTime(980, now + 0.22);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.08 * vol, now + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      this.activeVoices++;
+      src.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      src.start(now); src.stop(now + 0.3);
+    }
+    const speakFallback = () => {
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.pitch = 0.78;
+          u.rate = 0.94;
+          u.volume = vol;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    };
+    // Optional drop-in real audio file hook (docs/assets/audio/announcer/<lineId>.ogg)
+    if (this.announcerCache.get(lineId) === 'missing') {
+      speakFallback();
+      return;
+    }
+    try {
+      const a = new Audio(`./assets/audio/announcer/${lineId}.ogg`);
+      a.volume = vol;
+      a.onerror = () => {
+        this.announcerCache.set(lineId, 'missing');
+        speakFallback();
+      };
+      a.play().catch(() => {
+        this.announcerCache.set(lineId, 'missing');
+        speakFallback();
+      });
+    } catch (_) {
+      speakFallback();
+    }
   }
 
   playSpikeExplode() {
@@ -4009,6 +4637,12 @@ function raycastWorld(ox, oy, oz, dx, dy, dz, world, maxDist = 180) {
     if (t > 0.01) {
       if (b.glass) {
         glassHits.push({ dist: t, box: b });
+      } else if (b.isDoor) {
+        glassHits.push({ dist: t, box: b });
+        if (!firstWall || t < firstWall.dist) {
+          firstWall = { dist: t, box: b, thin: true, penMult: 0.55 };
+        }
+        passedThin = true;
       } else if (b.thin) {
         if (!firstWall || t < firstWall.dist) {
           firstWall = { dist: t, box: b, thin: true, penMult: b.penMult };
@@ -4967,13 +5601,50 @@ function buildWeaponMesh(THREE, weapon, skinCfg = null, quality = 'high') {
   if (sil.startsWith('pistol_')) {
     const long = sil === 'pistol_heavy';
     const short = sil === 'pistol_short';
-    const len = long ? 0.30 : short ? 0.18 : 0.22;
+    const silenced = sil === 'pistol_silenced';
+    const auto = sil === 'pistol_auto';
+    const rev = sil === 'pistol_revolver';
+    const len = long ? 0.30 : rev ? 0.29 : silenced ? 0.21 : short ? 0.18 : auto ? 0.24 : 0.22;
     add(new THREE.BoxGeometry(0.042, 0.048, len), matPrimary, 0, 0.03, len * 0.25, 0, 0, 0, 'slide');
     add(new THREE.BoxGeometry(0.038, 0.032, len * 0.85), matDark, 0, -0.005, len * 0.2);
     add(new THREE.BoxGeometry(0.034, 0.11, 0.048), matDark, 0, -0.065, -0.02, 0.22, 0, 0);
-    add(new THREE.BoxGeometry(0.028, 0.025, 0.04), matEdge, 0, -0.115, -0.03, 0.22, 0, 0, 'mag');
+    add(new THREE.BoxGeometry(0.028, auto ? 0.11 : 0.025, 0.04), matEdge, 0, auto ? -0.14 : -0.115, auto ? -0.01 : -0.03, 0.22, 0, 0, 'mag');
     add(new THREE.BoxGeometry(0.01, 0.012, 0.012), matGlow, 0, 0.06, len * 0.65);
     if (long) add(new THREE.CylinderGeometry(0.013, 0.013, 0.12, 6), matDark, 0, 0.025, len * 0.85, Math.PI / 2);
+    if (silenced) add(new THREE.CylinderGeometry(0.018, 0.018, 0.19, 8), matDark, 0, 0.03, len * 0.72 + 0.10, Math.PI / 2);
+    if (rev) {
+      add(new THREE.CylinderGeometry(0.030, 0.030, 0.068, 8), matEdge, 0, 0.015, 0.055, Math.PI / 2);
+      add(new THREE.CylinderGeometry(0.014, 0.014, 0.19, 6), matDark, 0, 0.032, 0.23, Math.PI / 2);
+    }
+    if (auto) add(new THREE.BoxGeometry(0.026, 0.026, 0.14), matDark, 0, 0.03, -0.10);
+  } else if (sil === 'sniper_semi') {
+    const matScopeLens = new THREE.MeshBasicMaterial({ color: '#4ade80' });
+    add(new THREE.BoxGeometry(0.064, 0.092, 0.50), matPrimary, 0, 0.002, 0.10);
+    add(new THREE.BoxGeometry(0.050, 0.058, 0.25), matDark, 0, 0.010, 0.43);
+    add(new THREE.CylinderGeometry(0.017, 0.018, 0.50, 8), matDark, 0, 0.026, 0.60, Math.PI / 2);
+    add(new THREE.BoxGeometry(0.036, 0.032, 0.06), matEdge, 0, 0.026, 0.87);
+    add(new THREE.CylinderGeometry(0.021, 0.021, 0.22, 10), matDark, 0, 0.088, 0.09, Math.PI / 2);
+    add(new THREE.CylinderGeometry(0.028, 0.023, 0.08, 10), matPrimary, 0, 0.088, 0.21, Math.PI / 2);
+    add(new THREE.CylinderGeometry(0.024, 0.024, 0.008, 10), matScopeLens, 0, 0.088, 0.252, Math.PI / 2);
+    add(new THREE.BoxGeometry(0.044, 0.052, 0.24), matPrimary, 0, 0.010, -0.22);
+    add(new THREE.BoxGeometry(0.040, 0.095, 0.042), matDark, 0, -0.02, -0.34);
+    add(new THREE.BoxGeometry(0.038, 0.115, 0.072), matEdge, 0, -0.085, 0.13, 0.08, 0, 0, 'mag');
+  } else if (sil === 'rifle_burst' || sil === 'rifle_marksman' || sil === 'rifle_silenced' || sil === 'rifle_heavy') {
+    const isSil = sil === 'rifle_silenced';
+    const isDmr = sil === 'rifle_marksman';
+    const isHvy = sil === 'rifle_heavy';
+    const bodyLen = isDmr ? 0.56 : isHvy ? 0.52 : 0.48;
+    add(new THREE.BoxGeometry(isHvy ? 0.074 : 0.062, isHvy ? 0.106 : 0.092, bodyLen), matPrimary, 0, 0.006, 0.10);
+    add(new THREE.BoxGeometry(0.048, 0.062, 0.24), matDark, 0, 0.012, 0.40);
+    add(new THREE.CylinderGeometry(0.016, 0.016, isDmr ? 0.36 : 0.28, 8), matDark, 0, 0.022, isDmr ? 0.62 : 0.56, Math.PI / 2);
+    if (isSil) add(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 10), matDark, 0, 0.022, 0.68, Math.PI / 2);
+    if (isHvy) add(new THREE.BoxGeometry(0.056, 0.042, 0.08), matEdge, 0, 0.022, 0.72);
+    add(new THREE.BoxGeometry(0.038, 0.125, 0.065), matEdge, 0, -0.09, 0.14, isDmr ? 0.05 : 0.24, 0, 0, 'mag');
+    add(new THREE.BoxGeometry(0.046, 0.085, 0.22), matDark, 0, 0.0, -0.22);
+    add(new THREE.BoxGeometry(0.036, 0.095, 0.048), matDark, 0, -0.068, -0.04, 0.22);
+    // Compact rail optic for marksman / burst / silenced / heavy
+    add(new THREE.BoxGeometry(0.034, 0.036, isDmr ? 0.16 : 0.09), matDark, 0, 0.072, 0.09);
+    add(new THREE.BoxGeometry(0.026, 0.024, 0.008), matGlow, 0, 0.072, isDmr ? 0.172 : 0.136);
   } else if (sil.startsWith('smg_')) {
     add(new THREE.BoxGeometry(0.056, 0.09, 0.34), matPrimary, 0, 0.01, 0.08);
     add(new THREE.CylinderGeometry(0.015, 0.015, 0.16, 6), matDark, 0, 0.02, 0.31, Math.PI / 2);
@@ -5997,11 +6668,47 @@ class FirstPersonRig {
     }
 
     if (this.inspectT > 0) {
-      const f = 1 - this.inspectT / 1.45;
-      const ins = Math.sin(f * Math.PI);
-      rotY += isMelee ? f * Math.PI * 2 : ins * 0.72;
-      rotZ -= ins * 0.36;
-      rotX += ins * 0.15;
+      // Smooth realistic flex/inspect animation per weapon category (skin flexStyle hook ready)
+      const f = Math.max(0, Math.min(1, 1 - this.inspectT / 1.45));
+      const cat = this.weaponDef?.category || 'rifle';
+      const easeInOut = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const lift = f < 0.2 ? easeInOut(f / 0.2) : (f > 0.8 ? easeInOut((1 - f) / 0.2) : 1);
+      const midSwing = Math.sin(f * Math.PI * 2);
+      if (isMelee) {
+        rotY += f * Math.PI * 2;
+        rotZ += Math.sin(f * Math.PI) * 0.55;
+        rotX += Math.sin(f * Math.PI * 2) * 0.22;
+        baseZ -= Math.sin(f * Math.PI) * 0.05;
+      } else if (cat === 'sidearm') {
+        rotY += lift * 0.58 + midSwing * 0.24;
+        rotZ -= lift * 0.42 - midSwing * 0.18;
+        rotX += lift * 0.16;
+        baseZ -= lift * 0.04;
+      } else if (cat === 'sniper') {
+        rotY += lift * 0.78 + midSwing * 0.16;
+        rotZ -= lift * 0.48;
+        rotX += lift * 0.22;
+        baseZ -= lift * 0.06;
+        if (this.boltMesh) {
+          const bCycle = f > 0.32 && f < 0.72 ? Math.sin(((f - 0.32) / 0.40) * Math.PI) : 0;
+          this.boltMesh.position.z = this.boltRestZ - bCycle * 0.08;
+          this.boltMesh.rotation.z = bCycle * 0.65;
+        }
+      } else if (cat === 'shotgun' || cat === 'mg') {
+        rotY += lift * 0.66 - midSwing * 0.18;
+        rotZ -= lift * 0.34;
+        rotX += lift * 0.18;
+        baseZ -= lift * 0.03;
+      } else {
+        rotY += lift * 0.72 + midSwing * 0.20;
+        rotZ -= lift * 0.44 + midSwing * 0.10;
+        rotX += lift * 0.16;
+        baseZ -= lift * 0.05;
+        if (this.magMesh && f > 0.3 && f < 0.7) {
+          const mp = Math.sin(((f - 0.3) / 0.4) * Math.PI);
+          this.magMesh.position.y = this.magRestY - mp * 0.04;
+        }
+      }
     }
 
     if (this.slashT > 0) {
@@ -6743,7 +7450,7 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
       minX: x - effW / 2, maxX: x + effW / 2,
       minY: 0, maxY: h,
       minZ: z - effD / 2, maxZ: z + effD / 2,
-      isDoor: true, thin: false
+      isDoor: true, thin: true, hp: 100, maxHp: 100, broken: false, doorMesh: mesh
     });
   };
   if (cfg.id === 'yard') {
@@ -6854,7 +7561,40 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
   }
   world.safeFallback = world.spawnsSun[2] || { x: 0, y: 0.1, z: 0 };
 
+  // TASK 37.3: Uniform horizontal map enlargement (1.6x linear = 2.56x footprint) with zero extra draw calls
+  const MAP_SCALE = 1.6;
+  world.group.scale.set(MAP_SCALE, 1, MAP_SCALE);
+  if (skyDome && skyDome.scale) skyDome.scale.set(1 / MAP_SCALE, 1, 1 / MAP_SCALE);
+  world.bounds.minX *= MAP_SCALE;
+  world.bounds.maxX *= MAP_SCALE;
+  world.bounds.minZ *= MAP_SCALE;
+  world.bounds.maxZ *= MAP_SCALE;
+  world.boxes.forEach((b) => {
+    b.minX *= MAP_SCALE; b.maxX *= MAP_SCALE;
+    b.minZ *= MAP_SCALE; b.maxZ *= MAP_SCALE;
+  });
+  world.floors.forEach((f) => {
+    f.minX *= MAP_SCALE; f.maxX *= MAP_SCALE;
+    f.minZ *= MAP_SCALE; f.maxZ *= MAP_SCALE;
+  });
+  const scalePts = (arr) => arr && arr.forEach((pt) => { pt.x *= MAP_SCALE; pt.z *= MAP_SCALE; });
+  scalePts(world.spawnsSun);
+  scalePts(world.spawnsMoon);
+  scalePts(world.spawnsFfa);
+  if (world.safeFallback) { world.safeFallback.x *= MAP_SCALE; world.safeFallback.z *= MAP_SCALE; }
+  if (Array.isArray(world.spikeSites)) {
+    world.spikeSites.forEach((st) => {
+      st.x *= MAP_SCALE;
+      st.z *= MAP_SCALE;
+      if (typeof st.radius === 'number') st.radius *= Math.min(1.25, MAP_SCALE);
+    });
+  }
+  world.mapScale = MAP_SCALE;
+
   buildBuyBarriers(THREE, world, cfg);
+  if (world.buyBarriersGroup && world.buyBarriersGroup.scale) {
+    world.buyBarriersGroup.scale.set(1 / MAP_SCALE, 1, 1 / MAP_SCALE);
+  }
 
   scene.add(world.group);
   return world;
@@ -6997,23 +7737,27 @@ function buildBuyBarriers(THREE, world, cfg) {
     const avgX = sumX / spawns.length;
     const avgZ = sumZ / spawns.length;
 
+    // Double parallel blue/orange translucent spawn barrier walls on the front exit (Task 37.5)
     if (cfg.id === 'corridor') {
       const isNegX = avgX < 0;
-      const wallX = isNegX ? Math.min(bnd.maxX - 4, sMaxX + frontPad) : Math.max(bnd.minX + 4, sMinX - frontPad);
+      const wallX = isNegX ? Math.min(bnd.maxX - 4, sMaxX + frontPad + 2.2) : Math.max(bnd.minX + 4, sMinX - frontPad - 2.2);
+      const offset = isNegX ? -1.25 : 1.25;
       const spanZ = Math.max(4, bnd.maxZ - bnd.minZ);
       addBarrierWall(wallX, (bnd.minZ + bnd.maxZ) * 0.5, wallT, spanZ, id, mat, trimMat);
+      addBarrierWall(wallX + offset, (bnd.minZ + bnd.maxZ) * 0.5, wallT * 0.7, spanZ, id, mat, trimMat);
       return;
     }
 
     const isNegZ = avgZ < 0;
     const frontZ = isNegZ
-      ? Math.min(bnd.maxZ - 4, sMaxZ + frontPad)
-      : Math.max(bnd.minZ + 4, sMinZ - frontPad);
+      ? Math.min(bnd.maxZ - 4, sMaxZ + frontPad + 2.4)
+      : Math.max(bnd.minZ + 4, sMinZ - frontPad - 2.4);
+    const innerLineOffset = isNegZ ? -1.25 : 1.25;
     const backZ = isNegZ
       ? Math.max(bnd.minZ + 0.2, sMinZ - backPad)
       : Math.min(bnd.maxZ - 0.2, sMaxZ + backPad);
-    const leftX = Math.max(bnd.minX + 0.2, sMinX - latPad);
-    const rightX = Math.min(bnd.maxX - 0.2, sMaxX + latPad);
+    const leftX = Math.max(bnd.minX + 0.2, sMinX - latPad - 1.5);
+    const rightX = Math.min(bnd.maxX - 0.2, sMaxX + latPad + 1.5);
     const spanX = Math.max(3, rightX - leftX);
     const midX = (leftX + rightX) * 0.5;
     const zLo = Math.min(frontZ, backZ);
@@ -7021,8 +7765,9 @@ function buildBuyBarriers(THREE, world, cfg) {
     const spanZ = Math.max(3, zHi - zLo);
     const midZ = (zLo + zHi) * 0.5;
 
-    // Front wall facing center
+    // Front DOUBLE barrier wall facing center (clearly visible translucent blue/team zone)
     addBarrierWall(midX, frontZ, spanX, wallT, id, mat, trimMat);
+    addBarrierWall(midX, frontZ + innerLineOffset, spanX, wallT * 0.7, id, mat, trimMat);
     // Side walls if not already hugging outer map enclosure
     if (leftX > bnd.minX + 0.7) {
       addBarrierWall(leftX, midZ, wallT, spanZ, id, mat, trimMat);
@@ -7381,6 +8126,9 @@ const WEAPON_ACCURACY_ERROR = {
   blink:   { baseDeg: 0.30, moveDeg: 1.9, jumpDeg: 4.0, crouchMult: 0.74, sprayPerShot: 0.38, maxSprayDeg: 3.2 },
   hornet:  { baseDeg: 0.42, moveDeg: 2.0, jumpDeg: 4.2, crouchMult: 0.75, sprayPerShot: 0.46, maxSprayDeg: 4.2 },
   thunder: { baseDeg: 0.14, moveDeg: 3.0, jumpDeg: 6.0, crouchMult: 0.68, sprayPerShot: 0.85, maxSprayDeg: 4.8 },
+  whisper: { baseDeg: 0.20, moveDeg: 1.7, jumpDeg: 3.8, crouchMult: 0.72, sprayPerShot: 0.34, maxSprayDeg: 2.9 },
+  wasp:    { baseDeg: 0.48, moveDeg: 2.2, jumpDeg: 4.6, crouchMult: 0.76, sprayPerShot: 0.44, maxSprayDeg: 4.6 },
+  cobalt:  { baseDeg: 0.10, moveDeg: 3.3, jumpDeg: 6.5, crouchMult: 0.66, sprayPerShot: 0.92, maxSprayDeg: 5.0 },
   // SMGs (better run-and-gun than rifles, still punished in NORMAL)
   zip:     { baseDeg: 0.38, moveDeg: 1.6, jumpDeg: 3.8, crouchMult: 0.76, sprayPerShot: 0.32, maxSprayDeg: 3.8 },
   buzz:    { baseDeg: 0.32, moveDeg: 1.8, jumpDeg: 4.0, crouchMult: 0.74, sprayPerShot: 0.30, maxSprayDeg: 3.6 },
@@ -7388,9 +8136,14 @@ const WEAPON_ACCURACY_ERROR = {
   boom:    { baseDeg: 3.80, moveDeg: 1.5, jumpDeg: 3.2, crouchMult: 0.84, sprayPerShot: 0.45, maxSprayDeg: 5.5 },
   pump:    { baseDeg: 3.10, moveDeg: 1.4, jumpDeg: 3.0, crouchMult: 0.82, sprayPerShot: 0.40, maxSprayDeg: 4.8 },
   // Rifles (crisp first shot when stopped/counter-strafed, heavy run/jump penalty)
+  pulse:   { baseDeg: 0.14, moveDeg: 3.2, jumpDeg: 5.8, crouchMult: 0.68, sprayPerShot: 0.40, maxSprayDeg: 4.6 },
+  vanguard:{ baseDeg: 0.09, moveDeg: 4.2, jumpDeg: 7.4, crouchMult: 0.64, sprayPerShot: 0.62, maxSprayDeg: 5.2 },
+  specter: { baseDeg: 0.10, moveDeg: 3.5, jumpDeg: 6.2, crouchMult: 0.67, sprayPerShot: 0.46, maxSprayDeg: 4.8 },
   arenful: { baseDeg: 0.12, moveDeg: 3.8, jumpDeg: 6.8, crouchMult: 0.68, sprayPerShot: 0.55, maxSprayDeg: 5.8 },
+  anvil:   { baseDeg: 0.14, moveDeg: 4.3, jumpDeg: 7.4, crouchMult: 0.65, sprayPerShot: 0.64, maxSprayDeg: 6.4 },
   // Snipers (razor sharp scoped/standing, massive noscope/jump/run penalty in NORMAL)
   falcon:  { baseDeg: 0.10, moveDeg: 4.2, jumpDeg: 7.5, crouchMult: 0.65, sprayPerShot: 0.70, maxSprayDeg: 6.5 },
+  viper:   { baseDeg: 0.09, moveDeg: 4.8, jumpDeg: 8.2, crouchMult: 0.64, sprayPerShot: 0.82, maxSprayDeg: 7.0 },
   skyline: { baseDeg: 0.08, moveDeg: 5.2, jumpDeg: 9.0, crouchMult: 0.65, sprayPerShot: 0.90, maxSprayDeg: 7.5 },
   titan:   { baseDeg: 0.06, moveDeg: 6.0, jumpDeg: 10.5, crouchMult: 0.60, sprayPerShot: 1.10, maxSprayDeg: 8.0 },
   // Machine Guns (heavy move/jump error, fast spam bloom, tight crouch)
@@ -7693,10 +8446,28 @@ class GameHud {
       </div>
 
       <div id="hud-ability-bar" class="hud-ability-bar hud-interactive ${areAbilitiesEnabled(this.modeInfo.mode) ? '' : 'hidden'}">
-        <button data-ab="smoke" id="ab-btn-smoke" class="hud-ab-btn"><span class="hud-ab-key">Q</span><span class="hud-ab-name">SMOKE</span><span class="hud-ab-meta" id="ab-meta-smoke">1</span></button>
-        <button data-ab="dash" id="ab-btn-dash" class="hud-ab-btn"><span class="hud-ab-key">E</span><span class="hud-ab-name">DASH</span><span class="hud-ab-meta" id="ab-meta-dash">RDY</span></button>
-        <button data-ab="flash" id="ab-btn-flash" class="hud-ab-btn"><span class="hud-ab-key">C</span><span class="hud-ab-name">FLASH</span><span class="hud-ab-meta" id="ab-meta-flash">1</span></button>
-        <button data-ab="ult" id="ab-btn-ult" class="hud-ab-btn"><span class="hud-ab-key">X</span><span class="hud-ab-name">ULT</span><span class="hud-ab-meta" id="ab-meta-ult">0/8</span></button>
+        <button data-ab="smoke" id="ab-btn-smoke" class="hud-ab-btn" title="Smoke (Q)" aria-label="Smoke">
+          <svg class="hud-ab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span class="hud-ab-meta" id="ab-meta-smoke">1</span>
+        </button>
+        <button data-ab="dash" id="ab-btn-dash" class="hud-ab-btn" title="Dash (E)" aria-label="Dash">
+          <svg class="hud-ab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+          <span class="hud-ab-meta" id="ab-meta-dash">RDY</span>
+        </button>
+        <button data-ab="flash" id="ab-btn-flash" class="hud-ab-btn" title="Flash (C)" aria-label="Flash">
+          <svg class="hud-ab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+          <span class="hud-ab-meta" id="ab-meta-flash">1</span>
+        </button>
+        <button data-ab="ult" id="ab-btn-ult" class="hud-ab-btn" title="Revive Ult (X)" aria-label="Ultimate">
+          <svg class="hud-ab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span class="hud-ab-meta" id="ab-meta-ult">0/8</span>
+        </button>
+      </div>
+      <button id="hud-ping-wheel-btn" class="hud-ping-wheel-btn hud-interactive" title="Ping" aria-label="Ping">⚑</button>
+      <div id="hud-ping-wheel" class="hud-ping-wheel hud-interactive hidden">
+        <button type="button" data-ping-msg="Danger here!" data-ping-col="#f87171" class="hud-ping-opt" style="border-color:#f87171;color:#fca5a5;">⚠ Danger here</button>
+        <button type="button" data-ping-msg="Going here." data-ping-col="#4ade80" class="hud-ping-opt" style="border-color:#4ade80;color:#86efac;">➜ Going here</button>
+        <button type="button" data-ping-msg="Enemy seen!" data-ping-col="#facc15" class="hud-ping-opt" style="border-color:#facc15;color:#fde047;">◉ Enemy seen</button>
       </div>
       <div id="hud-ab-prompt" class="hud-ab-prompt hud-interactive hidden">
         <span id="hud-ab-prompt-txt">AIMING</span>
@@ -7747,15 +8518,27 @@ class GameHud {
       <div id="ctrl-joy" class="hud-joystick-base hud-interactive" style="left:${(l.joystick || DEFAULT_HUD_LAYOUT.joystick).x}%;top:${(l.joystick || DEFAULT_HUD_LAYOUT.joystick).y}%;">
         <div id="ctrl-joy-knob" class="hud-joystick-knob"></div>
       </div>
-      <button id="ctrl-walk" class="hud-ctrl hud-interactive" style="${posStyle('walk', 52)}">WALK</button>
-      ${doubleFire ? `<button id="ctrl-fire-l" class="hud-ctrl fire hud-interactive" style="${posStyle('fireLeft', 64)}">FIRE</button>` : ''}
-      <button id="ctrl-fire" class="hud-ctrl fire hud-interactive" style="${posStyle('fire', 74)}">
-        <span id="ctrl-fire-label">FIRE</span>
+      <button id="ctrl-walk" class="hud-ctrl hud-interactive" style="${posStyle('walk', 52)}" aria-label="Walk" title="Walk">
+        <svg class="hud-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13" cy="4" r="2"/><path d="M9 20l2-6-2-3 4-3 3 3 3 1M11 14l4 6"/></svg>
       </button>
-      <button id="ctrl-jump" class="hud-ctrl hud-interactive" style="${posStyle('jump', 54)}">JUMP</button>
-      <button id="ctrl-scope" class="hud-ctrl hud-interactive hidden" style="${posStyle('scope', 54)}">SCOPE</button>
-      <button id="ctrl-reload" class="hud-ctrl hud-interactive" style="${posStyle('reload', 50)}">RELOAD</button>
-      <button id="ctrl-crouch" class="hud-ctrl hud-interactive" style="${posStyle('crouch', 48)}">CROUCH</button>
+      ${doubleFire ? `<button id="ctrl-fire-l" class="hud-ctrl fire hud-interactive" style="${posStyle('fireLeft', 64)}" aria-label="Fire"><svg class="hud-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>` : ''}
+      <button id="ctrl-fire" class="hud-ctrl fire hud-interactive" style="${posStyle('fire', 74)}" aria-label="Fire" title="Fire">
+        <svg class="hud-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="#ef4444"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        <span id="ctrl-fire-label" style="position:absolute;bottom:4px;font-size:9px;font-weight:900;"></span>
+      </button>
+      <button id="ctrl-jump" class="hud-ctrl hud-interactive" style="${posStyle('jump', 54)}" aria-label="Jump" title="Jump">
+        <svg class="hud-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+      <button id="ctrl-scope" class="hud-ctrl hud-interactive hidden" style="${posStyle('scope', 54)}" aria-label="Scope" title="Scope">
+        <svg class="hud-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>
+      </button>
+      <button id="ctrl-reload" class="hud-ctrl hud-interactive" style="${posStyle('reload', 50)}" aria-label="Reload" title="Reload">
+        <svg class="hud-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <button id="ctrl-crouch" class="hud-ctrl hud-interactive" style="${posStyle('crouch', 48)}" aria-label="Crouch" title="Crouch">
+        <svg class="hud-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      </button>
+      <button id="ctrl-spray" class="hud-spray-btn hud-interactive ${this.save.settings?.spray?.enabled === false ? 'hidden' : ''}" aria-label="Spray">SPRAY</button>
     `;
 
     this.drawCrosshair(ch);
@@ -7850,11 +8633,21 @@ class GameHud {
       spikeActBtn.onpointerleave = stopHold;
     }
 
+    const sprayBtn = document.getElementById('ctrl-spray');
+    if (sprayBtn) {
+      sprayBtn.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); this.cb.onSpray?.(); };
+    }
+
+    this._lastSlotTap = { slot: null, at: 0 };
     root.querySelectorAll('[data-slot]').forEach((b) => {
       b.onpointerdown = (e) => {
         e.preventDefault(); e.stopPropagation();
         const slot = Number(b.getAttribute('data-slot'));
-        this.cb.onSlot(slot);
+        const now = performance.now();
+        const isDoubleTap = this._lastSlotTap.slot === slot && (now - this._lastSlotTap.at) < 420;
+        this._lastSlotTap = { slot, at: now };
+        if (isDoubleTap) this.cb.onInspect?.(slot);
+        else this.cb.onSlot(slot);
       };
     });
 
@@ -7864,12 +8657,38 @@ class GameHud {
         this.cb.onAbilityTap?.(b.getAttribute('data-ab'));
       };
     });
+    const bindTap = (el, fn) => {
+      if (!el || typeof fn !== 'function') return;
+      let lastAt = 0;
+      const fire = (e) => {
+        const now = performance.now();
+        if (now - lastAt < 260) return;
+        lastAt = now;
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        fn();
+      };
+      el.onpointerdown = fire;
+      el.onclick = fire;
+    };
     const abConf = document.getElementById('hud-ab-confirm');
     const abCanc = document.getElementById('hud-ab-cancel');
     const smCanc = document.getElementById('hud-smoke-cancel');
-    if (abConf) abConf.onclick = () => this.cb.onAbilityConfirm?.();
-    if (abCanc) abCanc.onclick = () => this.cb.onAbilityCancel?.();
-    if (smCanc) smCanc.onclick = () => this.cb.onAbilityCancel?.();
+    bindTap(abConf, () => this.cb.onAbilityConfirm?.());
+    bindTap(abCanc, () => this.cb.onAbilityCancel?.());
+    bindTap(smCanc, () => this.cb.onAbilityCancel?.());
+
+    const pwBtn = document.getElementById('hud-ping-wheel-btn');
+    const pwMenu = document.getElementById('hud-ping-wheel');
+    bindTap(pwBtn, () => {
+      if (pwMenu) pwMenu.classList.toggle('hidden');
+    });
+    root.querySelectorAll('[data-ping-msg]').forEach((b) => {
+      bindTap(b, () => {
+        const msg = b.getAttribute('data-ping-msg');
+        if (pwMenu) pwMenu.classList.add('hidden');
+        this.cb.onSendPing?.(msg);
+      });
+    });
 
     document.getElementById('hud-quit').onclick = () => this.cb.onQuitRequest();
     document.getElementById('hud-pause').onclick = () => this.cb.onPause?.();
@@ -8023,7 +8842,7 @@ class GameHud {
     this.spectating = active;
     const ids = [
       'ctrl-joy', 'ctrl-fire', 'ctrl-fire-l', 'ctrl-jump', 'ctrl-scope',
-      'ctrl-reload', 'ctrl-crouch', 'ctrl-walk', 'hud-slots', 'hud-ammo',
+      'ctrl-reload', 'ctrl-crouch', 'ctrl-walk', 'ctrl-spray', 'hud-slots', 'hud-ammo',
       'hud-buy-btn', 'hud-crosshair', 'hud-sniper-cd', 'hud-reload-fx', 'hud-vitals'
     ];
     ids.forEach((id) => {
@@ -8161,7 +8980,7 @@ class GameHud {
     const fireLabel = document.getElementById('ctrl-fire-label');
     if (fireLabel) {
       const cdDur = w && w.category === 'sniper' ? (w.fireInterval || 1.5) : 1.5;
-      fireLabel.textContent = onSniperCd ? `${((1 - sniperBoltFrac) * cdDur).toFixed(1)}s` : 'FIRE';
+      fireLabel.textContent = onSniperCd ? `${((1 - sniperBoltFrac) * cdDur).toFixed(1)}s` : '';
     }
   }
 
@@ -8172,14 +8991,66 @@ class GameHud {
   setScope(zoom, category = 'rifle', weaponDef = null, scopeIdx = 0) {
     const isSniper = zoom > 1.05 && category === 'sniper';
     const wrap = document.getElementById('hud-scope-wrap');
+    const wid = weaponDef?.id || 'skyline';
     if (wrap) {
       wrap.classList.toggle('hidden', !isSniper);
-      wrap.dataset.scopeModel = weaponDef?.id || 'skyline';
+      wrap.dataset.scopeModel = wid;
     }
     const ring = document.getElementById('hud-scope-ring');
+    const svg = document.getElementById('hud-scope-lines');
     if (isSniper && ring) {
-      // Subtle per-sniper thin bezel ring thickness while keeping clear circular Valorant lens
-      ring.style.borderWidth = weaponDef?.id === 'titan' ? '9px' : weaponDef?.id === 'falcon' ? '5px' : '7px';
+      ring.style.borderWidth = wid === 'titan' ? '6px' : wid === 'falcon' ? '3px' : wid === 'viper' ? '4px' : '5px';
+      if (svg && svg.dataset.reticleId !== wid) {
+        svg.dataset.reticleId = wid;
+        if (wid === 'falcon') {
+          // Light scout: ultra-thin full crosshair with minimal ticks
+          svg.innerHTML = `
+            <line x1="100" y1="0" x2="100" y2="200" stroke="#000000" stroke-width="0.28"/>
+            <line x1="0" y1="100" x2="200" y2="100" stroke="#000000" stroke-width="0.28"/>
+            <line x1="0" y1="100" x2="22" y2="100" stroke="#000000" stroke-width="0.9"/>
+            <line x1="178" y1="100" x2="200" y2="100" stroke="#000000" stroke-width="0.9"/>
+            <line x1="100" y1="178" x2="100" y2="200" stroke="#000000" stroke-width="0.9"/>
+            <line x1="98.8" y1="118" x2="101.2" y2="118" stroke="#000000" stroke-width="0.32"/>
+            <line x1="98.8" y1="136" x2="101.2" y2="136" stroke="#000000" stroke-width="0.32"/>
+          `;
+        } else if (wid === 'viper') {
+          // Semi-auto tactical: clean duplex mil-line reticle
+          svg.innerHTML = `
+            <line x1="100" y1="0" x2="100" y2="200" stroke="#000000" stroke-width="0.28"/>
+            <line x1="0" y1="100" x2="200" y2="100" stroke="#000000" stroke-width="0.28"/>
+            <line x1="78" y1="98.8" x2="78" y2="101.2" stroke="#000000" stroke-width="0.36"/>
+            <line x1="122" y1="98.8" x2="122" y2="101.2" stroke="#000000" stroke-width="0.36"/>
+            <line x1="56" y1="98.4" x2="56" y2="101.6" stroke="#000000" stroke-width="0.4"/>
+            <line x1="144" y1="98.4" x2="144" y2="101.6" stroke="#000000" stroke-width="0.4"/>
+            <line x1="98.5" y1="115" x2="101.5" y2="115" stroke="#000000" stroke-width="0.36"/>
+            <line x1="98.5" y1="130" x2="101.5" y2="130" stroke="#000000" stroke-width="0.36"/>
+          `;
+        } else if (wid === 'titan') {
+          // Heavy cannon: precision stadia rangefinder lines
+          svg.innerHTML = `
+            <line x1="100" y1="0" x2="100" y2="200" stroke="#000000" stroke-width="0.3"/>
+            <line x1="0" y1="100" x2="200" y2="100" stroke="#000000" stroke-width="0.3"/>
+            <line x1="0" y1="100" x2="40" y2="100" stroke="#000000" stroke-width="1.5"/>
+            <line x1="160" y1="100" x2="200" y2="100" stroke="#000000" stroke-width="1.5"/>
+            <line x1="100" y1="158" x2="100" y2="200" stroke="#000000" stroke-width="1.4"/>
+            <line x1="96.5" y1="112" x2="103.5" y2="112" stroke="#000000" stroke-width="0.36"/>
+            <line x1="97.5" y1="124" x2="102.5" y2="124" stroke="#000000" stroke-width="0.36"/>
+            <line x1="95.5" y1="138" x2="104.5" y2="138" stroke="#000000" stroke-width="0.4"/>
+          `;
+        } else {
+          // Skyline balanced sniper: classic ultra-thin tactical crosshair
+          svg.innerHTML = `
+            <line x1="100" y1="0" x2="100" y2="200" stroke="#000000" stroke-width="0.3"/>
+            <line x1="0" y1="100" x2="200" y2="100" stroke="#000000" stroke-width="0.3"/>
+            <line x1="0" y1="100" x2="32" y2="100" stroke="#000000" stroke-width="1.25"/>
+            <line x1="168" y1="100" x2="200" y2="100" stroke="#000000" stroke-width="1.25"/>
+            <line x1="98.6" y1="112" x2="101.4" y2="112" stroke="#000000" stroke-width="0.4"/>
+            <line x1="98.9" y1="124" x2="101.1" y2="124" stroke="#000000" stroke-width="0.38"/>
+            <line x1="98.6" y1="136" x2="101.4" y2="136" stroke="#000000" stroke-width="0.4"/>
+            <line x1="98.2" y1="152" x2="101.8" y2="152" stroke="#000000" stroke-width="0.46"/>
+          `;
+        }
+      }
       const zooms = Array.isArray(weaponDef?.scopeZooms) ? weaponDef.scopeZooms : [1.0, zoom];
       const lbl = document.getElementById('hud-scope-zoom-label');
       const slider = document.getElementById('scope-zoom-slider');
@@ -8202,12 +9073,26 @@ class GameHud {
 
   pushPersonalKillFeed(line) {
     const kf = document.getElementById('hud-killfeed');
+    if (!kf) return;
     const div = document.createElement('div');
     div.className = 'killfeed-line';
     div.textContent = line;
     kf.prepend(div);
-    while (kf.children.length > 3) kf.lastChild.remove();
+    while (kf.children.length > 4) kf.lastChild.remove();
     setTimeout(() => div.remove(), 4200);
+  }
+
+  // Task 27: Kill feed with VICTIM on LEFT, weapon + HS icon in MIDDLE, KILLER on RIGHT
+  pushKillEntry({ killerName, victimName, weaponName, isHeadshot, isAllyKill }) {
+    const kf = document.getElementById('hud-killfeed');
+    if (!kf) return;
+    const div = document.createElement('div');
+    div.className = `kf-row${isAllyKill ? ' kf-ally' : ''}`;
+    div.innerHTML = `<span>${escHtml(victimName || '')}</span><span class="kf-wep">${escHtml(weaponName || '•')}</span>${isHeadshot ? '<span class="kf-hs" title="Headshot">◎</span>' : ''}<span>${escHtml(killerName || '')}</span>`;
+    kf.prepend(div);
+    while (kf.children.length > 5) kf.lastChild.remove();
+    audio.playKillFeedPop?.();
+    setTimeout(() => div.remove(), 4800);
   }
 
   showHitMarker(headshot = false, wallbang = false) {
@@ -8227,6 +9112,7 @@ class GameHud {
   showKillBanner(tags = []) {
     const km = this.save.settings.killMarker;
     const b = document.getElementById('hud-banner');
+    const isAce = tags.some((tg) => String(tg).toUpperCase().includes('ACE'));
     const majorSet = ['ACE', 'TEAM ACE', 'CLUTCH', 'FLAWLESS', 'THRIFTY', 'SPIKE PLANTED', 'SPIKE DEFUSED', 'SPIKE DETONATED',
       t('banner_ace', this.lang), t('banner_team_ace', this.lang), t('banner_clutch', this.lang),
       t('banner_flawless', this.lang), t('banner_thrifty', this.lang),
@@ -8234,16 +9120,22 @@ class GameHud {
     const hasMajor = tags.some((tg) => majorSet.includes(tg));
     const accent = tags.some((tg) => String(tg).includes('DETONATED') || String(tg).includes('PLANTED')) ? '#ef4444'
       : tags.some((tg) => String(tg).includes('DEFUSED')) ? '#38bdf8'
-      : hasMajor ? '#facc15' : km.color;
-    const svg = renderKillMarkerSvg(km.shape, accent, Math.round(46 * (km.size || 1)));
-    const wing = `<svg width="160" height="18" viewBox="0 0 160 18" aria-hidden="true" style="display:block;margin:0 auto;">
-      <polygon points="80,2 146,9 80,16 14,9" fill="rgba(15,23,42,0.84)" stroke="${accent}" stroke-width="1.4"/>
-      <polygon points="10,9 26,5 26,13" fill="${accent}"/><polygon points="150,9 134,5 134,13" fill="${accent}"/>
+      : isAce ? '#facc15' : '#38bdf8';
+    // Original BLUE SKULL kill icon for normal kills (Task 27)
+    const blueSkullSvg = `<svg width="${Math.round(44 * (km.size || 1))}" height="${Math.round(44 * (km.size || 1))}" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 6C13.5 6 7 13.5 7 22c0 6.2 3.2 10.6 7.5 13v5a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-5C37.8 32.6 41 28.2 41 22c0-8.5-6.5-16-17-16Z" fill="#0ea5e9" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2.5"/>
+      <circle cx="17.5" cy="23" r="4" fill="#e0f2fe"/><circle cx="30.5" cy="23" r="4" fill="#e0f2fe"/>
+      <polygon points="24,26 21,31 27,31" fill="#38bdf8"/>
+      <line x1="19" y1="36" x2="19" y2="41" stroke="#38bdf8" stroke-width="2"/><line x1="24" y1="36" x2="24" y2="41" stroke="#38bdf8" stroke-width="2"/><line x1="29" y1="36" x2="29" y2="41" stroke="#38bdf8" stroke-width="2"/>
     </svg>`;
-    b.innerHTML = `<div class="kill-banner-card">${svg}${wing}<div class="kill-banner-text" style="color:${accent}">${tags.slice(0, 3).join(' • ')}</div></div>`;
+    if (isAce) {
+      b.innerHTML = `<div class="ace-frame"><div class="ace-portraits"><span class="ace-dot"></span><span class="ace-dot"></span><span class="ace-dot"></span><span class="ace-dot"></span><span class="ace-dot"></span></div><div class="kill-banner-text" style="color:#facc15;font-size:20px;">${tags.slice(0, 3).join(' • ')}</div></div>`;
+    } else {
+      b.innerHTML = `<div class="kill-banner-card">${blueSkullSvg}<div class="kill-banner-text" style="color:${hasMajor ? accent : '#7dd3fc'}">${tags.slice(0, 3).join(' • ')}</div></div>`;
+    }
     b.classList.remove('hidden');
     clearTimeout(this.kbTimer);
-    this.kbTimer = setTimeout(() => b.classList.add('hidden'), hasMajor ? 2600 : 1800);
+    this.kbTimer = setTimeout(() => b.classList.add('hidden'), isAce ? 3200 : hasMajor ? 2500 : 1650);
   }
 
   updateSpikeHud(info) {
@@ -8341,10 +9233,25 @@ class GameHud {
     el.classList.toggle('hidden', !show);
     if (!show) return;
     const v = Math.max(0, Math.round(pingMs || 0));
-    el.textContent = `${v} ms`;
+    const qIcon = v > 260 ? '▂' : v > 120 ? '▄' : '▆';
+    el.textContent = `${qIcon} ${v} ms`;
     el.classList.remove('warn', 'bad');
-    if (v > 350) el.classList.add('bad');
-    else if (v > 140) el.classList.add('warn');
+    if (v > 260) el.classList.add('bad');
+    else if (v > 120) el.classList.add('warn');
+
+    let warnEl = document.getElementById('hud-lag-warn');
+    if (v > 220) {
+      if (!warnEl) {
+        warnEl = document.createElement('div');
+        warnEl.id = 'hud-lag-warn';
+        warnEl.className = 'lag-warn-toast';
+        document.body.appendChild(warnEl);
+      }
+      warnEl.textContent = `⚠ High Ping (${v} ms) — Match may feel laggy`;
+      warnEl.classList.remove('hidden');
+    } else if (warnEl) {
+      warnEl.classList.add('hidden');
+    }
   }
 
   toggleChatPanel(forceState) {
@@ -8681,10 +9588,248 @@ function openLayoutEditor(onClose) {
 // ===== src/game/buyMenu.js =====
 // Arena Strike Buy Menu: weapon categories, prices, stat bars, armor, Buy Last Loadout, and Drop Primary.
 
+// Data-driven spray catalog (starts with 'EZ'; Shop adds unlockable sprays)
+const SPRAYS = {
+  ez:     { id: 'ez',     name: 'EZ',     price: 0,   accent: '#facc15', secondary: '#38bdf8', defaultOwned: true },
+  gg:     { id: 'gg',     name: 'GG',     price: 250, accent: '#4ade80', secondary: '#f8fafc', defaultOwned: false },
+  boom:   { id: 'boom',   name: 'BOOM',   price: 350, accent: '#fb923c', secondary: '#ef4444', defaultOwned: false },
+  clutch: { id: 'clutch', name: 'CLUTCH', price: 500, accent: '#a78bfa', secondary: '#38bdf8', defaultOwned: false }
+};
+
+// ===== Task 17: Accounts (multi-account switcher, 30-day username cooldown), Shop & AR Points =====
+const ACCOUNTS_LIST_KEY = 'arena_strike_accounts_v1';
+const USERNAME_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
+
+function getUsernameCooldownInfo(save) {
+  const last = Number(save?.usernameChangedAt) || 0;
+  if (!last) return { blocked: false, remainingMs: 0, remainingDays: 0 };
+  const rem = Math.max(0, (last + USERNAME_COOLDOWN_MS) - Date.now());
+  return { blocked: rem > 0, remainingMs: rem, remainingDays: Math.ceil(rem / (24 * 60 * 60 * 1000)) };
+}
+
+function getLocalAccountsList() {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_LIST_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.filter((a) => a && a.accountId && a.data);
+    }
+  } catch (_) {}
+  return [];
+}
+
+function saveLocalAccountsList(list) {
+  try { localStorage.setItem(ACCOUNTS_LIST_KEY, JSON.stringify(list)); } catch (_) {}
+}
+
+function syncCurrentSaveToAccountList(saveObj = loadSave()) {
+  if (!saveObj || !saveObj.accountId) return;
+  const list = getLocalAccountsList();
+  // Never store passwords locally
+  const clean = JSON.parse(JSON.stringify(saveObj));
+  delete clean.password; delete clean.passHash;
+  const idx = list.findIndex((a) => a.accountId === clean.accountId);
+  const entry = { accountId: clean.accountId, username: clean.username || 'Player', updatedAt: Date.now(), data: clean };
+  if (idx >= 0) list[idx] = entry;
+  else list.push(entry);
+  saveLocalAccountsList(list);
+}
+
+function switchLocalAccount(accountId) {
+  const cur = loadSave();
+  syncCurrentSaveToAccountList(cur);
+  const list = getLocalAccountsList();
+  const target = list.find((a) => a.accountId === accountId);
+  if (!target || !target.data) return false;
+  const next = migrateSaveObj(deepMerge(createDefaultSave(), target.data));
+  writeSave(next);
+  cachedSave = next;
+  return true;
+}
+
+function createLocalAccount(rawUsername) {
+  const cleanName = String(rawUsername || '').trim().replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16) || 'Player';
+  const cur = loadSave();
+  syncCurrentSaveToAccountList(cur);
+  const fresh = createDefaultSave();
+  fresh.username = cleanName;
+  fresh.firstRunDone = true;
+  fresh.offlineGuest = true;
+  fresh.createdAt = Date.now();
+  fresh.updatedAt = Date.now();
+  // Keep user's language/theme convenience without copying progress
+  fresh.language = cur.language || 'en';
+  writeSave(fresh);
+  cachedSave = fresh;
+  syncCurrentSaveToAccountList(fresh);
+  return fresh;
+}
+
+// Data-driven Shop catalog (permanent items + weekly rotation; future skins plug in with flexStyle)
+const SHOP_CATALOG = [
+  // Accessories: Charms
+  { id: 'charm_star',   type: 'charm',  name: 'Amber Star',    price: 300,  color: '#facc15', desc: 'Tactical keychain charm', permanent: true },
+  { id: 'charm_bolt',   type: 'charm',  name: 'Volt Bolt',     price: 400,  color: '#38bdf8', desc: 'Glowing cyan bolt charm', permanent: true },
+  { id: 'charm_skull',  type: 'charm',  name: 'Night Crest',   price: 600,  color: '#a78bfa', desc: 'Matte violet crest charm', permanent: true },
+  { id: 'charm_flame',  type: 'charm',  name: 'Solar Core',    price: 550,  color: '#fb923c', desc: 'Warm ember core charm', permanent: false },
+  // Accessories: Weapon Colors
+  { id: 'col_cobalt',   type: 'color',  name: 'Cobalt Alloy',  price: 450,  color: '#2563eb', desc: 'Cool metallic blue tint', permanent: true },
+  { id: 'col_crimson',  type: 'color',  name: 'Crimson Matte', price: 500,  color: '#dc2626', desc: 'Deep red anodized finish', permanent: true },
+  { id: 'col_emerald',  type: 'color',  name: 'Emerald Edge',  price: 500,  color: '#10b981', desc: 'Tactical green matte coat', permanent: false },
+  { id: 'col_gold',     type: 'color',  name: 'Apex Gold',     price: 900,  color: '#f59e0b', desc: 'Signature brushed gold', permanent: false, flexStyle: 'spin_shine' },
+  // Sprays
+  { id: 'gg',           type: 'spray',  name: 'GG Spray',      price: 250,  color: '#4ade80', desc: 'Post-round GG decal', permanent: true },
+  { id: 'boom',         type: 'spray',  name: 'BOOM Spray',    price: 350,  color: '#fb923c', desc: 'Explosive BOOM wall tag', permanent: false },
+  { id: 'clutch',       type: 'spray',  name: 'CLUTCH Spray',  price: 500,  color: '#a78bfa', desc: 'Rare clutch wall tag', permanent: false },
+  // Titles
+  { id: 'rookie',       type: 'title',  name: 'Rookie',        price: 0,    color: '#94a3b8', desc: 'Default title', permanent: true },
+  { id: 'striker',      type: 'title',  name: 'Striker',       price: 200,  color: '#38bdf8', desc: 'Frontline duelist', permanent: true },
+  { id: 'sharpshooter', type: 'title',  name: 'Sharpshooter',  price: 350,  color: '#facc15', desc: 'Precision aim title', permanent: true },
+  { id: 'clutch_king',  type: 'title',  name: 'Clutch King',   price: 600,  color: '#f43f5e', desc: 'Wins impossible rounds', permanent: false },
+  // Banners
+  { id: 'slate',        type: 'banner', name: 'Slate Horizon', price: 0,    color: '#334155', desc: 'Default profile banner', permanent: true },
+  { id: 'sunset_grid',  type: 'banner', name: 'Solar Grid',    price: 300,  color: '#ea580c', desc: 'Warm sunset banner', permanent: true },
+  { id: 'neon_pulse',   type: 'banner', name: 'Cyan Pulse',    price: 450,  color: '#0891b2', desc: 'Electric cyan wave', permanent: false },
+  { id: 'royal_dusk',   type: 'banner', name: 'Royal Dusk',    price: 650,  color: '#7c3aed', desc: 'Deep violet prestige', permanent: false }
+];
+
+function getWeekRotationKey(now = new Date()) {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+function getDayKey(now = new Date()) {
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;
+}
+
+function getWeeklyShopItems(now = new Date()) {
+  const wk = getWeekRotationKey(now);
+  let seed = 0;
+  for (let i = 0; i < wk.length; i++) seed = (seed * 31 + wk.charCodeAt(i)) >>> 0;
+  const pool = SHOP_CATALOG.filter((it) => it.price > 0);
+  const shuffled = pool.slice().sort((a, b) => {
+    const ha = (seed ^ (a.id.charCodeAt(0) * 97 + a.id.length * 131)) >>> 0;
+    const hb = (seed ^ (b.id.charCodeAt(0) * 97 + b.id.length * 131)) >>> 0;
+    return ha - hb;
+  });
+  return { weekKey: wk, items: shuffled.slice(0, 4) };
+}
+
+function getActiveMissionsDef(save) {
+  const dayKey = getDayKey();
+  const weekKey = getWeekRotationKey();
+  if (!save.missions) save.missions = { dayKey, weekKey, daily: {}, weekly: {}, claimed: {} };
+  if (save.missions.dayKey !== dayKey) {
+    save.missions.dayKey = dayKey;
+    save.missions.daily = { matches: 0, wins: 0, kills: 0 };
+    Object.keys(save.missions.claimed || {}).filter((k) => k.startsWith('d_')).forEach((k) => delete save.missions.claimed[k]);
+  }
+  if (save.missions.weekKey !== weekKey) {
+    save.missions.weekKey = weekKey;
+    save.missions.weekly = { matches: 0, wins: 0, kills: 0 };
+    Object.keys(save.missions.claimed || {}).filter((k) => k.startsWith('w_')).forEach((k) => delete save.missions.claimed[k]);
+  }
+  const d = save.missions.daily || {};
+  const w = save.missions.weekly || {};
+  const cl = save.missions.claimed || {};
+  return [
+    { id: 'd_play2',  period: 'DAILY',  label: 'Play 2 matches',  prog: d.matches || 0, goal: 2,  reward: 100, claimed: Boolean(cl.d_play2) },
+    { id: 'd_kill10', period: 'DAILY',  label: 'Get 10 kills',    prog: d.kills || 0,   goal: 10, reward: 120, claimed: Boolean(cl.d_kill10) },
+    { id: 'd_win1',   period: 'DAILY',  label: 'Win 1 match',     prog: d.wins || 0,    goal: 1,  reward: 150, claimed: Boolean(cl.d_win1) },
+    { id: 'w_play10', period: 'WEEKLY', label: 'Play 10 matches', prog: w.matches || 0, goal: 10, reward: 400, claimed: Boolean(cl.w_play10) },
+    { id: 'w_kill50', period: 'WEEKLY', label: 'Get 50 kills',    prog: w.kills || 0,   goal: 50, reward: 500, claimed: Boolean(cl.w_kill50) },
+    { id: 'w_win5',   period: 'WEEKLY', label: 'Win 5 matches',   prog: w.wins || 0,    goal: 5,  reward: 650, claimed: Boolean(cl.w_win5) }
+  ];
+}
+
+function isShopItemOwned(save, item) {
+  const bucket = (save.ownedItems && save.ownedItems[item.type]) || [];
+  return item.price === 0 || bucket.includes(item.id);
+}
+
+function buyShopItem(itemId) {
+  const item = SHOP_CATALOG.find((x) => x.id === itemId);
+  if (!item) return { ok: false, msg: 'Item not found' };
+  const s = loadSave();
+  if (isShopItemOwned(s, item)) return { ok: false, msg: 'Already owned' };
+  if ((s.arPoints || 0) < item.price) return { ok: false, msg: 'Not enough AR Points' };
+  updateSave((sv) => {
+    sv.arPoints = Math.max(0, (sv.arPoints || 0) - item.price);
+    if (!sv.ownedItems) sv.ownedItems = { charm: [], color: [], spray: ['ez'], title: ['rookie'], banner: ['slate'] };
+    if (!Array.isArray(sv.ownedItems[item.type])) sv.ownedItems[item.type] = [];
+    if (!sv.ownedItems[item.type].includes(item.id)) sv.ownedItems[item.type].push(item.id);
+    if (item.type === 'title') sv.equippedTitle = item.id;
+    else if (item.type === 'banner') sv.equippedBanner = item.id;
+    else if (item.type === 'spray') { sv.settings.spray = { ...(sv.settings.spray || {}), selectedId: item.id }; }
+    else if (item.type === 'charm') sv.equippedCharm = item.id;
+    else if (item.type === 'color') sv.equippedColor = item.id;
+  });
+  syncCurrentSaveToAccountList();
+  return { ok: true, msg: `Unlocked & equipped ${item.name}!` };
+}
+
+const _sprayDataUrlCache = new Map();
+function createSprayCanvas(sprayId = 'ez') {
+  const sp = SPRAYS[sprayId] || SPRAYS.ez;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+  // Stylized diamond-stenciled "EZ" spray tag
+  ctx.save();
+  ctx.translate(128, 128);
+  ctx.rotate(-0.08);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+  ctx.strokeStyle = sp.accent || '#facc15';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.roundRect(-102, -68, 204, 136, 20);
+  ctx.fill();
+  ctx.stroke();
+  // Corner spray splatter dots
+  ctx.fillStyle = sp.secondary || '#38bdf8';
+  [[-96, -78, 8], [98, -72, 10], [-104, 74, 7], [92, 76, 9], [116, 12, 5], [-116, -8, 6]].forEach(([x, y, r]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.font = '900 108px Impact, "Arial Black", system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = '#0b1020';
+  ctx.strokeText(sp.name || 'EZ', 0, 6);
+  ctx.fillStyle = sp.accent || '#facc15';
+  ctx.fillText(sp.name || 'EZ', 0, 6);
+  // Crisp cyan underline slash
+  ctx.fillStyle = sp.secondary || '#38bdf8';
+  ctx.fillRect(-66, 48, 132, 8);
+  ctx.restore();
+  return c;
+}
+
+function getSprayDataUrl(sprayId = 'ez') {
+  if (_sprayDataUrlCache.has(sprayId)) return _sprayDataUrlCache.get(sprayId);
+  try {
+    const url = createSprayCanvas(sprayId).toDataURL('image/png');
+    _sprayDataUrlCache.set(sprayId, url);
+    return url;
+  } catch (_) {
+    return '';
+  }
+}
+
 function getActorArmorId(actor) {
   if (!actor || !actor.armor || actor.armor <= 0) return null;
   if (actor.armorId && ARMOR[actor.armorId]) return actor.armorId;
-  return actor.armor >= 50 ? 'heavy' : 'light';
+  if (actor.armor >= 45) return 'heavy';
+  if (actor.armor >= 30) return 'medium';
+  return 'light';
 }
 
 function getWeaponPurchasePreview(actor, wid) {
@@ -8734,17 +9879,43 @@ function purchaseWeaponForActor(actor, wid) {
   };
 }
 
+function sellWeaponForActor(actor, wid) {
+  const w = WEAPONS[wid];
+  if (!actor || !w || w.slot === 3 || w.modeOnly || (w.price || 0) <= 0) {
+    return { ok: false, reason: 'not_sellable' };
+  }
+  const owned = w.slot === 1 ? actor.primaryId === w.id : actor.sidearmId === w.id;
+  if (!owned) return { ok: false, reason: 'not_owned' };
+  const refund = w.price || 0;
+  actor.money = Math.min(ECONOMY.MONEY_CAP, Math.max(0, (actor.money || 0) + refund));
+  if (w.slot === 1) {
+    actor.primaryId = null;
+    if (actor.activeSlot === 1) actor.activeSlot = actor.sidearmId ? 2 : 3;
+  } else {
+    actor.sidearmId = 'pop';
+    if (actor.activeSlot === 2) actor.activeSlot = 2;
+  }
+  return {
+    ok: true,
+    slot: w.slot,
+    soldId: w.id,
+    soldName: w.name,
+    soldPrice: refund,
+    netDelta: refund,
+    moneyAfter: actor.money
+  };
+}
+
 function getArmorPurchasePreview(actor, aid) {
   const ar = ARMOR[aid];
   if (!ar) return { ok: false, reason: 'invalid', refund: 0, netDelta: 0, effectiveMoney: actor ? actor.money : 0 };
   const oldId = getActorArmorId(actor);
   const oldAr = oldId ? ARMOR[oldId] : null;
-  // Already wearing full vest of this exact tier
   if (oldId === aid && actor.armor >= ar.amount) {
     return { ok: false, reason: 'already_owned', ar, oldAr, refund: 0, netDelta: 0, effectiveMoney: actor.money };
   }
-  // Switching tiers (e.g. light <-> heavy) automatically sells the old armor at FULL price.
-  // Repairing the same damaged tier charges full price to avoid free repair exploits.
+  // Switching tiers (light <-> medium <-> heavy) refunds the old armor at full price.
+  // Repairing the same damaged tier charges full price to prevent free-repair exploits.
   const isTierSwitch = Boolean(oldAr && oldId !== aid);
   const refund = isTierSwitch ? (oldAr.price || 0) : 0;
   const effectiveMoney = actor.money + refund;
@@ -8786,9 +9957,12 @@ function purchaseArmorForActor(actor, aid) {
 function formatPurchaseMsg(res, lang) {
   if (!res || !res.ok) return '';
   const nameOf = (idOrName) => {
-    if (idOrName === 'light' || idOrName === 'heavy') return t(ARMOR[idOrName].nameKey, lang);
+    if (ARMOR[idOrName]) return t(ARMOR[idOrName].nameKey, lang);
     return idOrName || '';
   };
+  if (res.soldName && !res.boughtName) {
+    return `Sold ${nameOf(res.soldName)} (+$${res.soldPrice})`;
+  }
   const boughtLabel = nameOf(res.boughtName);
   const netTxt = res.netDelta >= 0 ? `+$${res.netDelta}` : `-$${Math.abs(res.netDelta)}`;
   if (res.soldPrice > 0 && res.soldName) {
@@ -8800,54 +9974,85 @@ function formatPurchaseMsg(res, lang) {
   return `Bought ${boughtLabel} (${res.boughtPrice === 0 ? 'FREE' : '-$' + res.boughtPrice})`;
 }
 
+// Uncolored crisp monochrome silhouettes for every weapon shape (quality follows graphics settings)
 function renderShopWeaponIcon(w, quality = 'high') {
   const sil = w.silhouette || 'rifle_arenful';
-  const catColors = {
-    sidearm: ['#94a3b8', '#38bdf8'],
-    smg: ['#64748b', '#a78bfa'],
-    shotgun: ['#78716c', '#f59e0b'],
-    rifle: ['#475569', '#22d3ee'],
-    sniper: ['#334155', '#f43f5e'],
-    mg: ['#52525b', '#fb923c']
-  };
-  const [base, acc] = catColors[w.category] || ['#64748b', '#38bdf8'];
-  let shape = '<rect x="10" y="13" width="46" height="9" rx="2"/><rect x="26" y="21" width="6" height="12" rx="1"/><rect x="4" y="14" width="12" height="7" rx="1"/><rect x="54" y="15" width="18" height="4" rx="1"/>';
-  if (sil.startsWith('pistol_')) shape = '<rect x="22" y="11" width="34" height="9" rx="2"/><rect x="24" y="19" width="9" height="14" rx="2"/>';
-  else if (sil.startsWith('smg_')) shape = '<rect x="16" y="12" width="34" height="10" rx="2"/><rect x="30" y="21" width="6" height="12" rx="1"/><rect x="48" y="15" width="14" height="4" rx="1"/>';
-  else if (sil.startsWith('shotgun_')) shape = '<rect x="8" y="14" width="38" height="8" rx="1"/><rect x="42" y="13" width="28" height="5" rx="1"/><rect x="4" y="16" width="14" height="9" rx="2"/>';
-  else if (sil.startsWith('sniper_')) shape = '<rect x="6" y="15" width="42" height="7" rx="1"/><rect x="46" y="16" width="28" height="4" rx="1"/><rect x="22" y="9" width="20" height="5" rx="2"/><rect x="4" y="16" width="12" height="9" rx="1"/>';
-  else if (sil.startsWith('mg_')) shape = '<rect x="10" y="12" width="44" height="11" rx="2"/><rect x="28" y="22" width="14" height="11" rx="2"/><rect x="52" y="15" width="20" height="5" rx="1"/>';
+  let shape = '<rect x="10" y="14" width="40" height="8" rx="1.5"/><rect x="24" y="21" width="6" height="12" rx="1"/><rect x="3" y="15" width="11" height="7" rx="1"/><rect x="49" y="15" width="22" height="4" rx="1"/>';
+  if (sil === 'pistol_silenced') shape = '<rect x="14" y="12" width="26" height="8" rx="1.5"/><rect x="17" y="19" width="8" height="13" rx="1.5"/><rect x="40" y="13" width="22" height="5" rx="1.5"/>';
+  else if (sil === 'pistol_auto') shape = '<rect x="18" y="11" width="28" height="9" rx="1.5"/><rect x="20" y="19" width="8" height="14" rx="1.5"/><rect x="26" y="21" width="5" height="14" rx="1"/><rect x="8" y="13" width="10" height="3" rx="1"/>';
+  else if (sil === 'pistol_revolver') shape = '<rect x="16" y="13" width="38" height="5.5" rx="1"/><circle cx="29" cy="18" r="5"/><rect x="18" y="19" width="7" height="13" rx="2"/>';
+  else if (sil === 'pistol_heavy') shape = '<rect x="14" y="11" width="40" height="9" rx="1.5"/><rect x="18" y="19" width="9" height="14" rx="1.5"/><rect x="52" y="13" width="14" height="4" rx="1"/>';
+  else if (sil.startsWith('pistol_')) shape = '<rect x="20" y="12" width="32" height="8.5" rx="1.5"/><rect x="22" y="19.5" width="8.5" height="13.5" rx="1.5"/>';
+  else if (sil === 'smg_compact') shape = '<rect x="16" y="12" width="30" height="9.5" rx="1.5"/><rect x="28" y="20" width="6" height="13" rx="1"/><rect x="45" y="14" width="12" height="4" rx="1"/>';
+  else if (sil.startsWith('smg_')) shape = '<rect x="12" y="12" width="34" height="9.5" rx="1.5"/><rect x="28" y="20" width="6" height="13" rx="1"/><rect x="45" y="14" width="18" height="4" rx="1"/><rect x="4" y="14" width="9" height="5" rx="1"/>';
+  else if (sil === 'shotgun_pump') shape = '<rect x="10" y="14" width="34" height="7.5" rx="1"/><rect x="42" y="13.5" width="24" height="4.5" rx="1"/><rect x="34" y="18.5" width="15" height="4.5" rx="1"/><rect x="4" y="16" width="11" height="8.5" rx="1.5"/>';
+  else if (sil.startsWith('shotgun_')) shape = '<rect x="8" y="13" width="38" height="8.5" rx="1"/><rect x="44" y="13.5" width="26" height="4.5" rx="1"/><circle cx="33" cy="24" r="5.5"/><rect x="4" y="15.5" width="12" height="8.5" rx="1.5"/>';
+  else if (sil === 'rifle_burst') shape = '<rect x="12" y="13" width="38" height="8.5" rx="1.5"/><rect x="28" y="21" width="6" height="11" rx="1"/><rect x="22" y="9" width="14" height="4" rx="1"/><rect x="49" y="15" width="18" height="3.8" rx="1"/><rect x="3" y="15" width="11" height="6.5" rx="1"/>';
+  else if (sil === 'rifle_marksman') shape = '<rect x="8" y="14" width="38" height="7.5" rx="1"/><rect x="26" y="21" width="6" height="11" rx="1"/><rect x="20" y="9" width="20" height="4.5" rx="1.5"/><rect x="45" y="15" width="27" height="3.6" rx="1"/><rect x="2" y="15" width="10" height="7.5" rx="1"/>';
+  else if (sil === 'rifle_silenced') shape = '<rect x="10" y="13" width="36" height="8.5" rx="1.5"/><rect x="26" y="21" width="6" height="12" rx="1"/><rect x="46" y="14" width="24" height="5.5" rx="2"/><rect x="21" y="9.5" width="12" height="3.5" rx="1"/><rect x="2" y="15" width="10" height="6.5" rx="1"/>';
+  else if (sil === 'rifle_heavy') shape = '<rect x="10" y="12" width="42" height="9.5" rx="1.5"/><rect x="26" y="21" width="7" height="12.5" rx="1"/><rect x="51" y="14" width="20" height="5" rx="1"/><rect x="22" y="8.5" width="12" height="3.5" rx="1"/><rect x="2" y="14" width="10" height="8" rx="1"/>';
+  else if (sil === 'sniper_light') shape = '<rect x="6" y="15" width="38" height="6" rx="1"/><rect x="43" y="16" width="28" height="3" rx="1"/><rect x="20" y="10" width="17" height="4" rx="1.5"/><rect x="2" y="16" width="10" height="7" rx="1"/>';
+  else if (sil === 'sniper_semi') shape = '<rect x="6" y="14" width="40" height="7.5" rx="1"/><rect x="45" y="15.5" width="26" height="3.5" rx="1"/><rect x="20" y="9" width="20" height="4.5" rx="1.5"/><rect x="28" y="21" width="6" height="11" rx="1"/><rect x="2" y="15.5" width="10" height="7.5" rx="1"/>';
+  else if (sil === 'sniper_heavy') shape = '<rect x="6" y="13.5" width="40" height="9" rx="1"/><rect x="45" y="15" width="29" height="4.5" rx="1"/><rect x="18" y="7.5" width="26" height="5.5" rx="2"/><rect x="26" y="22" width="8" height="10.5" rx="1"/><rect x="1" y="15" width="10" height="9.5" rx="1"/>';
+  else if (sil.startsWith('sniper_')) shape = '<rect x="6" y="14.5" width="40" height="7.5" rx="1"/><rect x="45" y="16" width="28" height="3.8" rx="1"/><rect x="20" y="8.5" width="22" height="5" rx="2"/><rect x="2" y="15.5" width="11" height="8" rx="1"/>';
+  else if (sil === 'mg_heavy') shape = '<rect x="8" y="11" width="44" height="11.5" rx="2"/><rect x="26" y="22" width="15" height="11" rx="2"/><rect x="51" y="14.5" width="22" height="5" rx="1"/><rect x="18" y="7.5" width="18" height="3.5" rx="1"/>';
+  else if (sil.startsWith('mg_')) shape = '<rect x="10" y="12" width="42" height="10.5" rx="2"/><rect x="27" y="22" width="13" height="10.5" rx="2"/><rect x="51" y="15" width="19" height="4.5" rx="1"/><rect x="20" y="8.5" width="14" height="3.5" rx="1"/>';
 
-  if (quality === 'low') {
-    return `<svg width="78" height="36" viewBox="0 0 78 36" class="buy-weapon-icon" aria-hidden="true"><g fill="${base}">${shape}</g></svg>`;
-  }
-  if (quality === 'medium') {
-    return `<svg width="78" height="36" viewBox="0 0 78 36" class="buy-weapon-icon" aria-hidden="true"><g fill="${base}" stroke="#0f172a" stroke-width="1">${shape}</g><rect x="20" y="14" width="18" height="2.5" rx="1" fill="${acc}"/></svg>`;
-  }
-  const gid = `bg_${w.id}`;
-  return `<svg width="78" height="36" viewBox="0 0 78 36" class="buy-weapon-icon" aria-hidden="true">
-    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.32"/><stop offset="50%" stop-color="${base}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
-    <g fill="url(#${gid})" stroke="${acc}" stroke-width="0.9">${shape}</g>
-    <rect x="20" y="14" width="22" height="2.5" rx="1" fill="${acc}"/>
-    <line x1="12" y1="13" x2="50" y2="13" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1"/>
-  </svg>`;
+  const fill = quality === 'low' ? '#cbd5e1' : '#e2e8f0';
+  const stroke = quality === 'low' ? 'none' : 'rgba(15,23,42,0.75)';
+  const sw = quality === 'high' ? 1.1 : 0.7;
+  return `<svg width="78" height="36" viewBox="0 0 78 36" class="buy-weapon-icon" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="${sw}">${shape}</g></svg>`;
 }
 
 function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
   const modal = document.getElementById('modal-layer');
-  let activeCat = 'rifle';
+  let activeCat = 'all';
   let feedbackMsg = '';
   let feedbackColor = '#4ade80';
   const weaponQuality = ['low', 'medium', 'high'].includes(opts.weaponQuality) ? opts.weaponQuality : 'high';
+  const catLabels = { sidearm: 'SIDEARMS', smg: 'SMGs', shotgun: 'SHOTGUNS', rifle: 'RIFLES', sniper: 'SNIPERS', mg: 'MACHINE GUNS' };
+
+  const renderWeaponCard = (w) => {
+    const prev = getWeaponPurchasePreview(player, w.id);
+    const owned = prev.reason === 'already_owned';
+    const afford = prev.ok;
+    const dmgPct = Math.min(100, Math.round((w.damage.head / 260) * 100));
+    const rofPct = Math.min(100, Math.round((0.12 / Math.max(0.07, w.fireInterval)) * 60));
+    const canSell = owned && (w.price || 0) > 0;
+    const priceLabel = owned
+      ? 'OWNED'
+      : (w.price === 0 ? 'FREE' : `$${w.price}`);
+    const subSwap = (!owned && prev.oldW && prev.refund > 0)
+      ? `<div class="buy-refund-note">Auto-sells ${escHtml(prev.oldW.name)} (+$${prev.refund})</div>`
+      : '';
+    return `
+      <div class="buy-card ${!afford && !owned ? 'cant-afford' : ''} ${owned ? 'is-owned' : ''}">
+        <button type="button" data-wid="${w.id}" class="buy-item-hit" ${!afford || owned ? 'disabled' : ''}>
+          <div class="row-between">
+            <strong class="buy-w-name">${escHtml(w.name)}</strong>
+            <span style="color:${owned ? '#4ade80' : !afford ? '#ef4444' : '#facc15'};font-weight:800;font-size:11px;">${priceLabel}</span>
+          </div>
+          <div style="display:flex;justify-content:center;margin:4px 0 2px;">${renderShopWeaponIcon(w, weaponQuality)}</div>
+          ${subSwap}
+          <div style="font-size:10px;color:var(--muted)">H:${w.damage.head} B:${w.damage.body} • ${w.magSize}${w.silenced ? ' • SIL' : ''}</div>
+          <div class="stat-mini-bar"><div style="width:${dmgPct}%"></div></div>
+          <div class="stat-mini-bar"><div style="width:${rofPct}%;background:#38bdf8"></div></div>
+        </button>
+        <div class="buy-card-actions">
+          ${canSell ? `<button type="button" data-sell="${w.id}" class="buy-mini-btn buy-sell-btn">SELL +$${w.price}</button>` : ''}
+          ${w.price > 0 ? `<button type="button" data-req="${w.id}" class="buy-mini-btn buy-req-btn">REQUEST</button>` : ''}
+        </div>
+      </div>
+    `;
+  };
 
   const render = () => {
     modal.classList.remove('hidden');
     const cats = WEAPON_CATEGORIES.filter((c) => c !== 'melee');
-    const items = getShopWeapons().filter((w) => w.category === activeCat);
-    const curArmorId = getActorArmorId(player);
+    const allShop = getShopWeapons();
 
     modal.innerHTML = `
-      <div class="modal-card" style="width:min(780px,94vw);">
+      <div class="modal-card" style="width:min(920px,96vw);max-height:92vh;overflow:auto;">
         <div class="row-between" style="flex-wrap:wrap;gap:8px;">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <strong style="font-size:19px;color:#4ade80">$${player.money}</strong>
@@ -8855,50 +10060,40 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
             <span class="buy-q-badge">Quality: ${weaponQuality.toUpperCase()}</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="buy-last" class="btn">${t('buy_last', lang)}</button>
-            <button id="buy-drop" class="btn" ${player.primaryId ? '' : 'disabled'}>${t('buy_drop', lang)}</button>
-            <button id="buy-close" class="btn btn-primary">${t('close', lang)}</button>
+            <button type="button" id="buy-last" class="btn">${t('buy_last', lang)}</button>
+            <button type="button" id="buy-drop" class="btn" ${player.primaryId ? '' : 'disabled'}>${t('buy_drop', lang)}</button>
+            <button type="button" id="buy-close" class="btn btn-primary">${t('close', lang)}</button>
           </div>
         </div>
 
         <div id="buy-feedback" class="buy-feedback ${feedbackMsg ? '' : 'hidden'}" style="color:${feedbackColor};">${escHtml(feedbackMsg)}</div>
 
-        <div class="tab-row" style="margin:10px 0;">
-          ${cats.map((c) => `<button data-cat="${c}" class="btn ${c === activeCat ? 'btn-primary' : ''}">${c.toUpperCase()}</button>`).join('')}
+        <div class="tab-row" style="margin:8px 0;">
+          <button type="button" data-cat="all" class="btn ${activeCat === 'all' ? 'btn-primary' : ''}">ALL</button>
+          ${cats.map((c) => `<button type="button" data-cat="${c}" class="btn ${c === activeCat ? 'btn-primary' : ''}">${catLabels[c] || c.toUpperCase()}</button>`).join('')}
         </div>
 
-        <div class="buy-grid">
-          ${items.map((w) => {
-            const prev = getWeaponPurchasePreview(player, w.id);
-            const owned = prev.reason === 'already_owned';
-            const afford = prev.ok;
-            const dmgPct = Math.min(100, Math.round((w.damage.head / 250) * 100));
-            const rofPct = Math.min(100, Math.round((0.12 / Math.max(0.07, w.fireInterval)) * 60));
-            const priceLabel = owned
-              ? 'EQUIPPED'
-              : (prev.refund > 0
-                ? (prev.netDelta >= 0 ? `+$${prev.netDelta} net` : `-$${Math.abs(prev.netDelta)} net`)
-                : (w.price === 0 ? 'FREE' : `$${w.price}`));
-            const subSwap = (!owned && prev.oldW && prev.refund > 0)
-              ? `<div class="buy-refund-note">Sells ${escHtml(prev.oldW.name)} (+$${prev.refund})</div>`
-              : (!owned && prev.oldW && w.price === 0 ? `<div class="buy-refund-note">Swaps ${escHtml(prev.oldW.name)}</div>` : '');
-            return `
-              <button data-wid="${w.id}" class="buy-item ${!afford && !owned ? 'cant-afford' : ''} ${owned ? 'is-owned' : ''}" ${!afford || owned ? 'disabled' : ''}>
-                <div class="row-between">
-                  <strong>${w.name}</strong>
-                  <span style="color:${owned ? '#4ade80' : !afford ? '#ef4444' : prev.netDelta > 0 ? '#4ade80' : '#facc15'};font-weight:800;font-size:12px;">${priceLabel}</span>
+        ${activeCat === 'all' ? `
+          <div class="buy-cat-stack">
+            ${cats.map((c) => {
+              const items = allShop.filter((w) => w.category === c);
+              if (!items.length) return '';
+              return `
+                <div class="buy-cat-section">
+                  <div class="buy-cat-title">${catLabels[c] || c.toUpperCase()}</div>
+                  <div class="buy-grid">${items.map(renderWeaponCard).join('')}</div>
                 </div>
-                <div style="display:flex;justify-content:center;margin:4px 0 2px;">${renderShopWeaponIcon(w, weaponQuality)}</div>
-                ${subSwap}
-                <div style="font-size:11px;color:var(--muted)">H:${w.damage.head} B:${w.damage.body} • ${w.magSize}</div>
-                <div class="stat-mini-bar"><div style="width:${dmgPct}%"></div></div>
-                <div class="stat-mini-bar"><div style="width:${rofPct}%;background:#38bdf8"></div></div>
-              </button>
-            `;
-          }).join('')}
-        </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="buy-grid">
+            ${allShop.filter((w) => w.category === activeCat).map(renderWeaponCard).join('')}
+          </div>
+        `}
 
-        <div class="grid-2" style="margin-top:10px;">
+        <div class="buy-cat-title" style="margin-top:10px;">SHIELDS (NO REQUEST)</div>
+        <div class="buy-armor-grid">
           ${Object.values(ARMOR).map((ar) => {
             const prev = getArmorPurchasePreview(player, ar.id);
             const owned = prev.reason === 'already_owned';
@@ -8910,9 +10105,9 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
                 : `$${ar.price}`);
             const subNote = (!owned && prev.oldAr && prev.refund > 0)
               ? `<div class="buy-refund-note">Sells ${escHtml(t(prev.oldAr.nameKey, lang))} (+$${prev.refund})</div>`
-              : (prev.isRepair ? `<div class="buy-refund-note">Refills damaged vest (${Math.ceil(player.armor)}/${ar.amount})</div>` : (curArmorId === ar.id ? '' : ''));
+              : (prev.isRepair ? `<div class="buy-refund-note">Refills damaged vest (${Math.ceil(player.armor)}/${ar.amount})</div>` : '');
             return `
-              <button data-armor="${ar.id}" class="buy-item ${!afford && !owned ? 'cant-afford' : ''} ${owned ? 'is-owned' : ''}" ${!afford || owned ? 'disabled' : ''}>
+              <button type="button" data-armor="${ar.id}" class="buy-item ${!afford && !owned ? 'cant-afford' : ''} ${owned ? 'is-owned' : ''}" ${!afford || owned ? 'disabled' : ''}>
                 <div class="row-between">
                   <strong>${t(ar.nameKey, lang)}</strong>
                   <span style="color:${owned ? '#4ade80' : !afford ? '#ef4444' : prev.netDelta > 0 ? '#4ade80' : '#38bdf8'};font-weight:800;">${priceLabel}</span>
@@ -8931,13 +10126,13 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
           const canFl = !flMax && player.money >= ZEY_ABILITIES.flash.cost;
           return `
             <div style="margin-top:10px;">
-              <div style="font-size:11px;font-weight:900;color:#38bdf8;letter-spacing:0.08em;margin-bottom:6px;">AGENT ZEY ABILITIES</div>
+              <div class="buy-cat-title">AGENT ZEY ABILITIES (NO REQUEST)</div>
               <div class="grid-2" style="gap:8px;">
-                <button data-buy-ab="smoke" class="buy-item ${!canSm && !smMax ? 'cant-afford' : ''} ${smMax ? 'is-owned' : ''}" ${!canSm ? 'disabled' : ''}>
+                <button type="button" data-buy-ab="smoke" class="buy-item ${!canSm && !smMax ? 'cant-afford' : ''} ${smMax ? 'is-owned' : ''}" ${!canSm ? 'disabled' : ''}>
                   <div class="row-between"><strong>Q • SMOKE (${ab.smoke}/${ZEY_ABILITIES.smoke.maxCharges})</strong><span style="color:${smMax ? '#4ade80' : canSm ? '#facc15' : '#ef4444'};font-weight:800;">${smMax ? 'FULL' : `$${ZEY_ABILITIES.smoke.cost}`}</span></div>
                   <div class="buy-refund-note">Map-placed vision smoke (15s)</div>
                 </button>
-                <button data-buy-ab="flash" class="buy-item ${!canFl && !flMax ? 'cant-afford' : ''} ${flMax ? 'is-owned' : ''}" ${!canFl ? 'disabled' : ''}>
+                <button type="button" data-buy-ab="flash" class="buy-item ${!canFl && !flMax ? 'cant-afford' : ''} ${flMax ? 'is-owned' : ''}" ${!canFl ? 'disabled' : ''}>
                   <div class="row-between"><strong>C • FLASH (${ab.flash}/${ZEY_ABILITIES.flash.maxCharges})</strong><span style="color:${flMax ? '#4ade80' : canFl ? '#facc15' : '#ef4444'};font-weight:800;">${flMax ? 'FULL' : `$${ZEY_ABILITIES.flash.cost}`}</span></div>
                   <div class="buy-refund-note">Wall-bounce 3s blind, zero delay</div>
                 </button>
@@ -8973,6 +10168,34 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
       };
     });
 
+    modal.querySelectorAll('[data-sell]').forEach((b) => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        const wid = b.getAttribute('data-sell');
+        const out = callbacks.onSellWeapon?.(wid);
+        if (out && out.ok) {
+          feedbackMsg = formatPurchaseMsg(out, lang);
+          feedbackColor = '#4ade80';
+          audio.playClick(1.1);
+          render();
+        }
+      };
+    });
+
+    modal.querySelectorAll('[data-req]').forEach((b) => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        const wid = b.getAttribute('data-req');
+        const out = callbacks.onRequestWeapon?.(wid);
+        if (out && out.ok) {
+          feedbackMsg = out.msg;
+          feedbackColor = '#38bdf8';
+          audio.playClick(1.05);
+          render();
+        }
+      };
+    });
+
     modal.querySelectorAll('[data-armor]').forEach((b) => {
       b.onclick = () => {
         const aid = b.getAttribute('data-armor');
@@ -8987,16 +10210,24 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
     });
 
     modal.querySelectorAll('[data-buy-ab]').forEach((b) => {
-      b.onclick = () => {
+      let lastAbTap = 0;
+      const triggerBuyAb = (e) => {
+        if (b.disabled) return;
+        const now = performance.now();
+        if (now - lastAbTap < 260) return;
+        lastAbTap = now;
+        if (e) { e.preventDefault(); e.stopPropagation(); }
         const abId = b.getAttribute('data-buy-ab');
         const out = callbacks.onBuyAbility?.(abId);
         if (out && out.ok) {
           feedbackMsg = out.msg;
           feedbackColor = '#38bdf8';
-          audio.playClick(1.18);
+          audio.playBuyConfirm?.() || audio.playClick(1.18);
           render();
         }
       };
+      b.onpointerup = triggerBuyAb;
+      b.onclick = triggerBuyAb;
     });
 
     document.getElementById('buy-last').onclick = () => {
@@ -9468,9 +10699,130 @@ class VoiceChatManager {
   }
 }
 
+// ===== TASK 22: CACHED 2D NAVGRID + A* PATHFINDER =====
+function getWorldNavGrid(world) {
+  if (!world) return null;
+  if (world._navGrid) return world._navGrid;
+  const hw = Math.max(20, Number(world.halfWidth) || 34);
+  const hd = Math.max(20, Number(world.halfDepth) || 34);
+  const maxCells = 48;
+  const cell = Math.max(2.2, Math.max(hw * 2, hd * 2) / maxCells);
+  const cols = Math.min(maxCells, Math.max(10, Math.ceil((hw * 2) / cell)));
+  const rows = Math.min(maxCells, Math.max(10, Math.ceil((hd * 2) / cell)));
+  const minX = -hw;
+  const minZ = -hd;
+  const blocked = new Uint8Array(cols * rows);
+  const pad = 0.55;
+  const colsList = Array.isArray(world.colliders) ? world.colliders : [];
+  for (let i = 0; i < colsList.length; i++) {
+    const b = colsList[i];
+    if (!b || b.isFloor || b.buyBarrier || b.isBuyBarrier || b.isRamp || b.disabled) continue;
+    // Only walls/cover tall enough to block walking (height >= 1.15m from ground)
+    const top = (b.maxY ?? b.y1 ?? 0);
+    const botY = (b.minY ?? b.y0 ?? 0);
+    if (botY > 1.7 || top < 1.15) continue;
+    const x0 = Math.max(0, Math.floor(((b.minX ?? b.x0) - pad - minX) / cell));
+    const x1 = Math.min(cols - 1, Math.floor(((b.maxX ?? b.x1) + pad - minX) / cell));
+    const z0 = Math.max(0, Math.floor(((b.minZ ?? b.z0) - pad - minZ) / cell));
+    const z1 = Math.min(rows - 1, Math.floor(((b.maxZ ?? b.z1) + pad - minZ) / cell));
+    for (let rz = z0; rz <= z1; rz++) {
+      for (let cx = x0; cx <= x1; cx++) {
+        blocked[rz * cols + cx] = 1;
+      }
+    }
+  }
+  const openList = [];
+  for (let rz = 1; rz < rows - 1; rz++) {
+    for (let cx = 1; cx < cols - 1; cx++) {
+      if (!blocked[rz * cols + cx]) {
+        openList.push({ x: minX + (cx + 0.5) * cell, z: minZ + (rz + 0.5) * cell });
+      }
+    }
+  }
+  world._navGrid = { cell, cols, rows, minX, minZ, blocked, openList };
+  return world._navGrid;
+}
+
+function findNearestWalkableCell(grid, cx, cz) {
+  const idx = cz * grid.cols + cx;
+  if (cx >= 0 && cz >= 0 && cx < grid.cols && cz < grid.rows && !grid.blocked[idx]) return [cx, cz];
+  for (let r = 1; r <= 4; r++) {
+    for (let dz = -r; dz <= r; dz++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.abs(dx) !== r && Math.abs(dz) !== r) continue;
+        const nx = cx + dx, nz = cz + dz;
+        if (nx >= 0 && nz >= 0 && nx < grid.cols && nz < grid.rows && !grid.blocked[nz * grid.cols + nx]) {
+          return [nx, nz];
+        }
+      }
+    }
+  }
+  return [Math.max(0, Math.min(grid.cols - 1, cx)), Math.max(0, Math.min(grid.rows - 1, cz))];
+}
+
+function findNavPath(world, sx, sz, gx, gz) {
+  const grid = getWorldNavGrid(world);
+  if (!grid) return [{ x: gx, z: gz }];
+  const sRawX = Math.max(0, Math.min(grid.cols - 1, Math.floor((sx - grid.minX) / grid.cell)));
+  const sRawZ = Math.max(0, Math.min(grid.rows - 1, Math.floor((sz - grid.minZ) / grid.cell)));
+  const gRawX = Math.max(0, Math.min(grid.cols - 1, Math.floor((gx - grid.minX) / grid.cell)));
+  const gRawZ = Math.max(0, Math.min(grid.rows - 1, Math.floor((gz - grid.minZ) / grid.cell)));
+  const [scx, scz] = findNearestWalkableCell(grid, sRawX, sRawZ);
+  const [gcx, gcz] = findNearestWalkableCell(grid, gRawX, gRawZ);
+  if (scx === gcx && scz === gcz) return [{ x: gx, z: gz }];
+
+  const total = grid.cols * grid.rows;
+  const gScore = new Float32Array(total).fill(1e9);
+  const cameFrom = new Int32Array(total).fill(-1);
+  const closed = new Uint8Array(total);
+  const startIdx = scz * grid.cols + scx;
+  const goalIdx = gcz * grid.cols + gcx;
+  gScore[startIdx] = 0;
+  const open = [{ idx: startIdx, f: Math.hypot(gcx - scx, gcz - scz) }];
+  const dirs = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[-1,1,1.414],[1,-1,1.414],[-1,-1,1.414]];
+  let iters = 0;
+  let found = false;
+  while (open.length > 0 && iters++ < 280) {
+    let bestI = 0;
+    for (let i = 1; i < open.length; i++) if (open[i].f < open[bestI].f) bestI = i;
+    const cur = open.splice(bestI, 1)[0];
+    if (cur.idx === goalIdx) { found = true; break; }
+    if (closed[cur.idx]) continue;
+    closed[cur.idx] = 1;
+    const cx = cur.idx % grid.cols;
+    const cz = (cur.idx - cx) / grid.cols;
+    for (let d = 0; d < 8; d++) {
+      const dx = dirs[d][0], dz = dirs[d][1], cost = dirs[d][2];
+      const nx = cx + dx, nz = cz + dz;
+      if (nx < 0 || nz < 0 || nx >= grid.cols || nz >= grid.rows) continue;
+      const nIdx = nz * grid.cols + nx;
+      if (closed[nIdx] || grid.blocked[nIdx]) continue;
+      if (dx !== 0 && dz !== 0 && (grid.blocked[cz * grid.cols + nx] || grid.blocked[nz * grid.cols + cx])) continue;
+      const ng = gScore[cur.idx] + cost;
+      if (ng < gScore[nIdx]) {
+        cameFrom[nIdx] = cur.idx;
+        gScore[nIdx] = ng;
+        open.push({ idx: nIdx, f: ng + Math.hypot(gcx - nx, gcz - nz) });
+      }
+    }
+  }
+  if (!found) return [{ x: gx, z: gz }];
+  const path = [];
+  let p = goalIdx;
+  while (p !== -1 && p !== startIdx) {
+    const px = p % grid.cols;
+    const pz = (p - px) / grid.cols;
+    path.push({ x: grid.minX + (px + 0.5) * grid.cell, z: grid.minZ + (pz + 0.5) * grid.cell });
+    p = cameFrom[p];
+  }
+  path.reverse();
+  if (path.length > 0) path[path.length - 1] = { x: gx, z: gz };
+  return path;
+}
+
 function updateBotAI(bot, actors, world, dt, nowMs, config, onFireBot) {
   if (!bot.alive) return;
-  const diffKey = config.difficulty === 'expert' ? 'hard' : (config.difficulty || 'normal');
+  const diffKey = config.difficulty === 'expert' ? 'hard' : (config.difficulty === 'extreme' ? 'hard' : (config.difficulty || 'normal'));
   const dp = BOT_DIFFICULTY[diffKey] || BOT_DIFFICULTY.normal;
   if (!bot.ai) {
     bot.ai = {
@@ -9492,18 +10844,43 @@ function updateBotAI(bot, actors, world, dt, nowMs, config, onFireBot) {
       holdUntil: 0,
       holdYaw: bot.yaw,
       tradeTarget: null,
-      tradeUntil: 0
+      tradeUntil: 0,
+      navPath: [],
+      navGoal: null,
+      navUpdatedAt: 0,
+      patrolGoal: null
     };
   }
   const ai = bot.ai;
 
-  // Stuck detector: never stand still or grind into walls
+  // Helper to steer smoothly along cached A* nav path (re-plans at most every 1.6s or goal change)
+  const navSteerToward = (gx, gz, spd) => {
+    const goalChanged = !ai.navGoal || Math.hypot(ai.navGoal.x - gx, ai.navGoal.z - gz) > 3.5;
+    if (goalChanged || !ai.navPath || ai.navPath.length === 0 || nowMs - (ai.navUpdatedAt || 0) > 1600) {
+      ai.navGoal = { x: gx, z: gz };
+      ai.navPath = findNavPath(world, bot.x, bot.z, gx, gz);
+      ai.navUpdatedAt = nowMs;
+    }
+    while (ai.navPath.length > 1 && Math.hypot(ai.navPath[0].x - bot.x, ai.navPath[0].z - bot.z) < 1.6) {
+      ai.navPath.shift();
+    }
+    const wp = ai.navPath[0] || { x: gx, z: gz };
+    const dxw = wp.x - bot.x;
+    const dzw = wp.z - bot.z;
+    const dw = Math.hypot(dxw, dzw) || 1;
+    return { vx: (dxw / dw) * spd, vz: (dzw / dw) * spd };
+  };
+
+  // Stuck detector: pick a fresh open waypoint instead of grinding into walls
   const movedDist = Math.hypot(bot.x - (ai.lastPos ? ai.lastPos.x : bot.x), bot.z - (ai.lastPos ? ai.lastPos.z : bot.z));
   ai.lastPos = { x: bot.x, z: bot.z };
-  if (!config.freezeInSpawn && movedDist < Math.max(0.015, dt * 0.65) && nowMs > ai.holdUntil) {
+  if (!config.freezeInSpawn && movedDist < Math.max(0.015, dt * 0.6) && nowMs > ai.holdUntil) {
     ai.stuckTimer += dt;
-    if (ai.stuckTimer > 0.38) {
+    if (ai.stuckTimer > 0.45) {
       ai.stuckTimer = 0;
+      ai.navPath = [];
+      ai.navUpdatedAt = 0;
+      ai.patrolGoal = null;
       ai.dirAngle = pickOpenDirection(bot, world);
       ai.strafeSign = -ai.strafeSign;
       ai.coverSpot = null;
@@ -9539,23 +10916,39 @@ function updateBotAI(bot, actors, world, dt, nowMs, config, onFireBot) {
     bestEnemy = null;
   }
 
+  // Structured patrol waypoint selection (no random zigzag dirAngle jitter)
   ai.strafeTimer -= dt;
   if (ai.strafeTimer <= 0) {
-    ai.strafeTimer = 1.0 + Math.random() * 1.4;
-    ai.dirAngle += (Math.random() - 0.5) * 1.8;
+    ai.strafeTimer = 1.6 + Math.random() * 1.4;
     ai.strafeSign = Math.random() < 0.5 ? 1 : -1;
-    // Periodically hold an angle near cover instead of blindly sprinting in
-    if (!config.freezeInSpawn && !bestEnemy && nowMs > ai.tradeUntil && Math.random() < 0.28) {
-      ai.holdUntil = nowMs + 1400 + Math.random() * 1500;
+    if (!config.freezeInSpawn && !bestEnemy && nowMs > ai.tradeUntil && Math.random() < 0.2) {
+      ai.holdUntil = nowMs + 1200 + Math.random() * 1200;
       ai.holdYaw = pickOpenDirection(bot, world);
     }
   }
+  if (!config.freezeInSpawn && (!ai.patrolGoal || Math.hypot(ai.patrolGoal.x - bot.x, ai.patrolGoal.z - bot.z) < 2.8)) {
+    const grid = getWorldNavGrid(world);
+    if (grid && grid.openList && grid.openList.length > 0) {
+      const pick = grid.openList[Math.floor(Math.random() * grid.openList.length)];
+      ai.patrolGoal = { x: pick.x, z: pick.z };
+    }
+  }
 
-  // During buy phase bots roam neatly inside their own spawn barrier wall
-  let moveSpeed = (config.freezeInSpawn ? 2.8 : 4.4) * dp.speedMult;
-
-  let vx = Math.cos(ai.dirAngle) * moveSpeed;
-  let vz = Math.sin(ai.dirAngle) * moveSpeed;
+  // During buy phase bots stay calm inside their spawn barrier wall
+  let moveSpeed = (config.freezeInSpawn ? 1.8 : 4.4) * dp.speedMult;
+  let vx = 0;
+  let vz = 0;
+  if (config.freezeInSpawn) {
+    vx = Math.cos(ai.dirAngle) * moveSpeed * 0.4;
+    vz = Math.sin(ai.dirAngle) * moveSpeed * 0.4;
+  } else if (ai.patrolGoal) {
+    const st = navSteerToward(ai.patrolGoal.x, ai.patrolGoal.z, moveSpeed);
+    vx = st.vx;
+    vz = st.vz;
+  } else {
+    vx = Math.cos(ai.dirAngle) * moveSpeed;
+    vz = Math.sin(ai.dirAngle) * moveSpeed;
+  }
 
   // Move to cover if currently taking cover (or recently hurt)
   const hurtRecently = nowMs - (bot.lastDamagedAt || 0) < 1600;
@@ -9740,22 +11133,39 @@ function updateBotAI(bot, actors, world, dt, nowMs, config, onFireBot) {
         goal = world.sites[ai.targetSiteIdx % world.sites.length];
       }
       if (goal) {
-        const ox = goal.x - bot.x;
-        const oz = goal.z - bot.z;
-        const od = Math.hypot(ox, oz);
+        const od = Math.hypot(goal.x - bot.x, goal.z - bot.z);
         const stopDist = (sp.state === 'planted' && !isAttacker) ? 1.5 : (bot.hasSpike && isAttacker ? 1.8 : 4.2);
         if (od > stopDist) {
-          vx = (ox / od) * moveSpeed * 0.92;
-          vz = (oz / od) * moveSpeed * 0.92;
+          const st = navSteerToward(goal.x, goal.z, moveSpeed * 0.94);
+          vx = st.vx;
+          vz = st.vz;
         } else {
-          vx *= 0.15;
-          vz *= 0.15;
+          vx *= 0.1;
+          vz *= 0.1;
         }
       }
     }
-    const travelYaw = Math.atan2(-vx, -vz);
-    bot.yaw = turnTowardAngle(bot.yaw, travelYaw, dp.turnSpeedRad * dt);
+    if (Math.hypot(vx, vz) > 0.25) {
+      const travelYaw = Math.atan2(-vx, -vz);
+      bot.yaw = turnTowardAngle(bot.yaw, travelYaw, dp.turnSpeedRad * dt);
+    }
     bot.pitch = turnTowardAngle(bot.pitch, 0, dp.turnSpeedRad * dt);
+  }
+
+  // Soft actor-actor separation so bots never stack or walk through each other
+  if (!config.freezeInSpawn) {
+    for (let i = 0; i < actors.length; i++) {
+      const other = actors[i];
+      if (!other.alive || other.id === bot.id) continue;
+      const sx = bot.x - other.x;
+      const sz = bot.z - other.z;
+      const sd = Math.hypot(sx, sz);
+      if (sd > 0.05 && sd < 1.35) {
+        const push = (1.35 - sd) * 2.2;
+        vx += (sx / sd) * push;
+        vz += (sz / sd) * push;
+      }
+    }
   }
 
   // Wall-avoidance feelers so bots slide cleanly around walls and barriers
@@ -10807,6 +12217,7 @@ class PeerNetAdapter extends BaseNetAdapter {
     this.roomConfig = null;
     this.maxPlayers = 10;
     this.hostPeerId = '';
+    this.transportMode = (window.ARENA_CONFIG && window.ARENA_CONFIG.RELAY_URL) ? 'relay' : 'p2p_webrtc';
   }
 
   buildQueueKey(opts) {
@@ -11427,6 +12838,15 @@ class MatchEngine {
       onPause: () => this.openPauseModal(),
       onToggleStats: () => this.toggleStatsModal(),
       onOpenBuy: () => this.openArenaBuy(),
+      onInspect: (s) => {
+        if (this.local && this.local.activeSlot === s && this.fpRig) {
+          this.fpRig.triggerInspect();
+          audio.playClick(1.05);
+        } else {
+          this.switchSlot(s);
+        }
+      },
+      onSpray: () => this.tryPlaceSpray(),
       onCycleSpectate: () => this.cycleSpectateTarget(),
       onSwitchToBots: () => this.switchToBotsFallback(),
       onQuickChat: (idx) => this.sendQuickChat(idx),
@@ -11434,7 +12854,14 @@ class MatchEngine {
       onToggleMic: () => this.toggleVoiceMic(),
       onAbilityTap: (abId) => this.enterAbilityAim(abId),
       onAbilityConfirm: () => this.confirmAbilityAim(),
-      onAbilityCancel: () => this.cancelAbilityAim()
+      onAbilityCancel: () => this.cancelAbilityAim(),
+      onSendPing: (msg) => {
+        audio.playQuickChatTone(1);
+        this.hud?.pushChatMessage(this.local ? this.local.name : 'You', `⚑ ${msg}`, true);
+        if (this.config.online && this.net) {
+          this.net.send({ type: 'chat', q: 1, txt: `⚑ ${msg}`, sender: this.local?.name || 'Player' });
+        }
+      }
     });
 
     this.voice = new VoiceChatManager(
@@ -11860,6 +13287,11 @@ class MatchEngine {
             activePlanter = carrier;
             sp.planterId = carrier.id;
             sp.plantProg = Math.min(SPIKE_CONFIG.PLANT_TIME, sp.plantProg + dt);
+            sp.plantTickAccum = (sp.plantTickAccum || 0) + dt;
+            if (sp.plantTickAccum >= 0.36) {
+              sp.plantTickAccum = 0;
+              audio.playSpikePlantTick(sp.plantProg / SPIKE_CONFIG.PLANT_TIME);
+            }
             if (sp.plantProg >= SPIKE_CONFIG.PLANT_TIME) {
               sp.state = 'planted';
               sp.siteId = site.id;
@@ -11869,6 +13301,7 @@ class MatchEngine {
               sp.halfDefused = false;
               sp.beepAccum = 0;
               sp.plantProg = 0;
+              sp.plantTickAccum = 0;
               carrier.hasSpike = false;
               if (carrier.activeSlot === 4) {
                 carrier.activeSlot = carrier.primaryId ? 1 : 2;
@@ -11878,6 +13311,7 @@ class MatchEngine {
               if (this.abilitiesEnabled) ensureActorAbilities(carrier).ultPts = Math.min(ZEY_ABILITIES.ult.reqPts, ensureActorAbilities(carrier).ultPts + 1);
               rs.roundPlanted = true;
               audio.playSpikePlant();
+              audio.playAnnouncer('spike_planted');
               this.hud?.showKillBanner([t('banner_spike_planted', this.lang)]);
               this.hud?.pushPersonalKillFeed(`SPIKE PLANTED @ ${site.id} (+$${SPIKE_CONFIG.PLANT_BONUS_CREDITS})`);
               this.broadcastSpikeState();
@@ -11887,6 +13321,7 @@ class MatchEngine {
       }
       if (!activePlanter) {
         sp.plantProg = 0;
+        sp.plantTickAccum = 0;
         sp.planterId = null;
       }
     }
@@ -11927,6 +13362,11 @@ class MatchEngine {
         if (activeDefuser) {
           sp.defuserId = activeDefuser.id;
           sp.defuseProg = Math.min(SPIKE_CONFIG.DEFUSE_TIME, sp.defuseProg + dt);
+          sp.defuseTickAccum = (sp.defuseTickAccum || 0) + dt;
+          if (sp.defuseTickAccum >= 0.34) {
+            sp.defuseTickAccum = 0;
+            audio.playSpikeDefuseTick(sp.defuseProg / SPIKE_CONFIG.DEFUSE_TIME);
+          }
           if (!sp.halfDefused && sp.defuseProg >= SPIKE_CONFIG.HALF_DEFUSE_TIME) {
             sp.halfDefused = true;
             audio.playClick(1.6);
@@ -11936,12 +13376,14 @@ class MatchEngine {
             sp.state = 'defused';
             if (this.abilitiesEnabled) ensureActorAbilities(activeDefuser).ultPts = Math.min(ZEY_ABILITIES.ult.reqPts, ensureActorAbilities(activeDefuser).ultPts + 1);
             audio.playSpikeDefuse();
+            audio.playAnnouncer('spike_defused');
             this.hud?.showKillBanner([t('banner_spike_defused', this.lang)]);
             this.endArenaRound(atkTeam === 'sun' ? 'moon' : 'sun', 'defused');
             return;
           }
         } else {
           sp.defuserId = null;
+          sp.defuseTickAccum = 0;
           sp.defuseProg = sp.halfDefused ? SPIKE_CONFIG.HALF_DEFUSE_TIME : 0;
         }
       }
@@ -12029,14 +13471,17 @@ class MatchEngine {
 
   buildOfflineRoster() {
     const list = [{ id: 'local', name: this.save.username || 'Player', isLocal: true, isBot: false, team: 'sun', look: this.save.character }];
-    const count = Math.min(9, Math.max(1, Number(this.config.botCount) || 9));
+    const rawCount = Number(this.config.botCount);
+    const savedCount = Number(this.save.settings && this.save.settings.botCount);
+    const baseCount = Number.isFinite(rawCount) && rawCount > 0 ? rawCount : (Number.isFinite(savedCount) && savedCount > 0 ? savedCount : 9);
+    const count = Math.min(9, Math.max(1, Math.round(baseCount)));
     if (!isTeamMode(this.config.mode)) {
       for (let i = 1; i <= count; i++) {
         list.push({ id: `bot_${i}`, name: `noob${i}`, isBot: true, team: `ffa_${i}`, look: this.randomBotLook(i) });
       }
     } else {
-      const allies = Math.floor((count - 1) / 2);
-      const enemies = count - allies;
+      const allies = count <= 1 ? 0 : Math.floor((count - 1) / 2);
+      const enemies = Math.max(1, count - allies);
       for (let i = 1; i <= allies; i++) {
         list.push({ id: `sun_bot_${i}`, name: `Ally${i}`, isBot: true, team: 'sun', look: this.randomBotLook(i) });
       }
@@ -12371,6 +13816,7 @@ class MatchEngine {
       else if (this.abilitiesEnabled && (code === 'KeyX' || e.key === 'x' || e.key === 'X')) this.enterAbilityAim('ult');
       else if (code === 'KeyE' || e.key === 'e' || e.key === 'E') this.spikeKeyHeld = true;
       else if (code === (kb.inspect || 'KeyF')) this.fpRig.triggerInspect();
+      else if (code === (kb.spray || 'KeyT')) this.tryPlaceSpray();
       else if (code === (kb.reload || 'KeyR')) this.startManualReload(true);
       else if (code === (kb.buy || 'KeyB') && isTeamMode(this.config.mode)) this.openArenaBuy();
       else if (code === 'ControlLeft' || (!this.abilitiesEnabled && code === (kb.crouch || 'KeyC'))) { this.local.crouched = !this.local.crouched; }
@@ -12590,6 +14036,13 @@ class MatchEngine {
     }
 
     const wonLocalRound = this.local && this.local.team === winner;
+    if (hasAce) audio.playAnnouncer(wonLocalRound ? 'ace' : 'enemy_ace');
+    else if (isTeamAce && wonLocalRound) audio.playAnnouncer('team_ace');
+    else if (isFlawless && wonLocalRound) audio.playAnnouncer('flawless');
+    else if (isClutch && wonLocalRound) audio.playAnnouncer('clutch');
+    else if (isThrifty && wonLocalRound) audio.playAnnouncer('thrifty');
+    else audio.playAnnouncer(wonLocalRound ? 'round_won' : 'round_lost');
+    setTimeout(() => { if (this.running) audio.playRoundStartSting(); }, 1800);
     this.actors.forEach((a, idx) => {
       const wasAttacker = a.team === atkTeamBeforeSwap;
       if (swapSides) a.team = a.team === 'sun' ? 'moon' : 'sun';
@@ -12683,6 +14136,21 @@ class MatchEngine {
 
   breakGlassPanel(box, broadcast = false) {
     if (!box) return;
+    if (box.isDoor) {
+      if (box.broken) return;
+      box.hp = (typeof box.hp === 'number' ? box.hp : 100) - 35;
+      const dcx = (box.minX + box.maxX) / 2;
+      const dcy = (box.minY + box.maxY) / 2;
+      const dcz = (box.minZ + box.maxZ) / 2;
+      this.fx.spawnImpact(dcx, dcy, dcz, '#b45309', 6);
+      if (box.hp <= 0) {
+        box.broken = true;
+        if (box.doorMesh) box.doorMesh.visible = false;
+        const dd = this.local ? Math.hypot(dcx - this.local.x, dcz - this.local.z) : 0;
+        audio.playGlassBreak(dd, this.computeStereoPan({ x: dcx, z: dcz }));
+      }
+      return;
+    }
     // Task 7: clear glass panels let bullets pass through WITHOUT breaking; play glass impact sound & spark
     const cx = (box.minX + box.maxX) / 2;
     const cy = (box.minY + box.maxY) / 2;
@@ -12710,6 +14178,12 @@ class MatchEngine {
     if (!this.world?.boxes) return;
     for (let i = 0; i < this.world.boxes.length; i++) {
       const b = this.world.boxes[i];
+      if (b.isDoor) {
+        b.broken = false;
+        b.hp = b.maxHp || 100;
+        if (b.doorMesh) b.doorMesh.visible = true;
+        continue;
+      }
       if (!b.glass) continue;
       b.broken = false;
       const mesh = this.world.glassPanels?.[b.glassIdx];
@@ -13256,16 +14730,26 @@ class MatchEngine {
       }
     }
 
-    // Personal kill feed ONLY (never show bot2 killed bot3)
+    // Kill feed (victim LEFT, weapon + headshot icon MIDDLE, killer RIGHT) + Blue Skull kill effect
+    const wUsed = killer && (WEAPONS[killer.primaryId] || WEAPONS[killer.sidearmId]);
+    const isAllyKill = Boolean(killer && this.local && (killer.isLocal || (isTeamMode(this.config.mode) && killer.team === this.local.team)));
+    const isHs = tags.includes('HEADSHOT');
+    this.hud?.pushKillEntry?.({
+      killerName: killer ? killer.name : 'Zone',
+      victimName: victim.name,
+      weaponName: wUsed ? wUsed.name : '•',
+      isHeadshot: isHs,
+      isAllyKill
+    });
     if (killer && killer.isLocal) {
       this.matchStats.kills++;
       this.matchStats.bestStreak = Math.max(this.matchStats.bestStreak, killer.streak);
-      if (tags.includes('HEADSHOT')) this.matchStats.headshots++;
-      this.hud.pushPersonalKillFeed(`You > ${victim.name}${tags.length ? ' [' + tags[0] + ']' : ''}`);
+      if (isHs) this.matchStats.headshots++;
       this.hud.showKillBanner(tags);
       audio.playTagChime(tags.length, this.save.settings.killMarker.sound);
-      audio.playWeaponKill(killer.currentWeapon?.id, tags.includes('HEADSHOT'));
+      audio.playWeaponKill(killer.currentWeapon?.id, isHs);
       vibratePulse([25, 25, 35], this.save.settings.haptics);
+      if ((killer.roundKills || 0) >= 5) this.hud.pushChatMessage('Zey', 'Nice! ACE secured!', true);
     } else if (victim.isLocal) {
       this.matchStats.deaths++;
       this.burstLeft = 0;
@@ -13274,7 +14758,6 @@ class MatchEngine {
       victim.sprayStep = 0;
       this.resetScope();
       this.lastKillerId = killer ? killer.id : null;
-      this.hud.pushPersonalKillFeed(`${killer ? killer.name : 'Zone'} > You`);
     }
   }
 
@@ -13291,6 +14774,24 @@ class MatchEngine {
   sendTextChat(rawText) {
     const text = String(rawText || '').trim().slice(0, 90);
     if (!text) return;
+    const mod = getChatModerationState();
+    if (mod.muted) {
+      const lbl = mod.banned ? 'Online/chat banned' : 'Chat muted';
+      this.hud?.pushChatMessage('System', `${lbl} (${formatPenaltyDuration(mod.remainingSec)} left).`, false);
+      return;
+    }
+    const check = checkChatProfanity(text);
+    if (check.flagged) {
+      const off = recordChatOffense();
+      if (off.action === 'warn') {
+        this.hud?.pushChatMessage('System', 'Warning: abusive language is blocked. Next offense causes a mute/ban.', false);
+      } else if (off.action === 'mute') {
+        this.hud?.pushChatMessage('System', `Chat muted for ${formatPenaltyDuration(off.durationSec)} (repeat offense).`, false);
+      } else {
+        this.hud?.pushChatMessage('System', `Banned from chat/online for ${formatPenaltyDuration(off.durationSec)} (strike ${off.strikes}).`, false);
+      }
+      return;
+    }
     audio.playClick(1.05);
     this.hud?.pushChatMessage(this.local ? this.local.name : 'You', text, false);
     if (this.config.online && this.net) {
@@ -13645,6 +15146,36 @@ class MatchEngine {
         this.hud.pushPersonalKillFeed(formatPurchaseMsg(res, this.lang));
         return res;
       },
+      onSellWeapon: (wid) => {
+        const res = sellWeaponForActor(p, wid);
+        if (!res.ok) return res;
+        if (res.slot === 1 && this.lastLoadout.primary === wid) this.lastLoadout.primary = null;
+        if (res.slot === 2 && this.lastLoadout.sidearm === wid) this.lastLoadout.sidearm = 'pop';
+        this.resetActorAmmo(p);
+        this.syncWeaponVisual();
+        this.hud.pushPersonalKillFeed(formatPurchaseMsg(res, this.lang));
+        return res;
+      },
+      onRequestWeapon: (wid) => {
+        const w = WEAPONS[wid];
+        if (!w || w.slot === 3 || (w.price || 0) <= 0) return { ok: false };
+        const reqText = `Requesting ${w.name} ($${w.price})`;
+        this.hud.pushChatMessage(p.name, reqText, false);
+        this.hud.pushPersonalKillFeed(`Requested ${w.name}`);
+        // In bot matches, if an allied bot can comfortably afford it, fulfill the request
+        const richBot = allies.find((a) => a.isBot && a.alive && (a.money || 0) >= w.price + 400);
+        if (richBot) {
+          richBot.money -= w.price;
+          if (w.slot === 1) { p.primaryId = w.id; p.activeSlot = 1; }
+          else { p.sidearmId = w.id; p.activeSlot = 2; }
+          this.resetActorAmmo(p);
+          this.syncWeaponVisual();
+          const msg = `${richBot.name} bought you ${w.name}!`;
+          this.hud.pushChatMessage(richBot.name, `Dropped ${w.name} for ${p.name}!`, false);
+          return { ok: true, msg };
+        }
+        return { ok: true, msg: `Sent request for ${w.name}` };
+      },
       onBuyArmor: (aid) => {
         const res = purchaseArmorForActor(p, aid);
         if (!res.ok) return res;
@@ -13909,16 +15440,19 @@ class MatchEngine {
 
   toggleStatsModal() {
     const modal = document.getElementById('modal-layer');
+    const myTeam = this.localActor?.team || 'blue';
+    this.mutedActorIds = this.mutedActorIds || new Set();
     const kd = this.matchStats.deaths === 0 ? this.matchStats.kills : (this.matchStats.kills / this.matchStats.deaths).toFixed(2);
     const hsPct = this.matchStats.kills === 0 ? 0 : Math.round((this.matchStats.headshots / this.matchStats.kills) * 100);
+    const sorted = [...this.actors].sort((a, b) => ((b.team === myTeam) - (a.team === myTeam)) || (b.kills - a.kills));
     modal.classList.remove('hidden');
     modal.innerHTML = `
-      <div class="modal-card">
+      <div class="modal-card" style="max-width:680px;">
         <div class="row-between">
           <h3 style="margin:0">${t('hud_stats_title', this.lang)}</h3>
           <button id="st-close" class="btn btn-primary">${t('close', this.lang)}</button>
         </div>
-        <div style="display:flex;gap:12px;margin:10px 0;font-size:13px;">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:12px;">
           <span>K: <strong>${this.matchStats.kills}</strong></span>
           <span>D: <strong>${this.matchStats.deaths}</strong></span>
           <span>K/D: <strong>${kd}</strong></span>
@@ -13926,12 +15460,90 @@ class MatchEngine {
           <span>DMG: <strong>${Math.round(this.matchStats.damage)}</strong></span>
           <span>Streak: <strong>${this.matchStats.bestStreak}</strong></span>
         </div>
-        <div style="max-height:200px;overflow-y:auto;">
-          ${this.actors.map((a) => `<div class="setting-row"><span>${a.name} (${a.team})</span><span>${a.kills} / ${a.deaths}</span></div>`).join('')}
+        <div style="max-height:280px;overflow-y:auto;overflow-x:auto;">
+          <table class="res-table">
+            <thead>
+              <tr><th>Player</th><th>Agent</th><th>Team</th><th>K/D</th><th>Loadout / $</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              ${sorted.map((a) => {
+                const isAlly = a.team === myTeam;
+                const agentId = a.agentId || 'zey';
+                const agentLabel = (typeof AGENTS !== 'undefined' && AGENTS[agentId]?.name) ? AGENTS[agentId].name : agentId.toUpperCase();
+                const wepId = a.weaponId || a.primaryId || 'ranger';
+                const wepName = WEAPONS[wepId]?.name || wepId;
+                const moneyVal = Math.max(0, Math.round(a.money ?? 0));
+                const info = isAlly ? `${escHtml(wepName)} • $${moneyVal}` : `$${moneyVal}`;
+                const isMuted = this.mutedActorIds.has(a.id);
+                return `
+                  <tr class="${a.isLocal ? 'res-row-me' : ''}">
+                    <td><strong>${escHtml(a.name)}</strong>${a.isLocal ? ' (You)' : ''}</td>
+                    <td>${escHtml(agentLabel)}</td>
+                    <td style="color:${isAlly ? '#38bdf8' : '#f87171'};font-weight:800;">${isAlly ? 'ALLY' : 'ENEMY'}</td>
+                    <td>${a.kills || 0}/${a.deaths || 0}</td>
+                    <td>${info}</td>
+                    <td>
+                      <div style="display:flex;gap:4px;align-items:center;">
+                        ${(!a.isLocal) ? `<button type="button" data-mute-id="${escHtml(a.id)}" class="hud-mute-btn ${isMuted ? 'muted' : ''}">${isMuted ? 'Unmute' : 'Mute'}</button>` : ''}
+                        ${(!a.isLocal && !a.isBot) ? `<button type="button" data-report-id="${escHtml(a.id)}" data-report-name="${escHtml(a.name)}" class="btn" style="padding:2px 6px;font-size:10px;border-color:rgba(248,113,113,0.45);color:#fca5a5;">Report</button>` : ''}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
         </div>
+        <div id="st-report-box" class="hidden" style="margin-top:10px;padding:10px;border:1px solid rgba(248,113,113,0.35);border-radius:10px;background:rgba(15,23,42,0.85);"></div>
       </div>
     `;
     document.getElementById('st-close').onclick = () => modal.classList.add('hidden');
+    modal.querySelectorAll('[data-mute-id]').forEach((mb) => {
+      mb.onclick = () => {
+        const id = mb.getAttribute('data-mute-id');
+        if (this.mutedActorIds.has(id)) {
+          this.mutedActorIds.delete(id);
+          mb.classList.remove('muted');
+          mb.textContent = 'Mute';
+        } else {
+          this.mutedActorIds.add(id);
+          mb.classList.add('muted');
+          mb.textContent = 'Unmute';
+        }
+      };
+    });
+    modal.querySelectorAll('[data-report-id]').forEach((btn) => {
+      btn.onclick = () => {
+        const tid = btn.getAttribute('data-report-id');
+        const tname = btn.getAttribute('data-report-name');
+        const box = document.getElementById('st-report-box');
+        if (!box) return;
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div style="font-size:12px;margin-bottom:6px;">Report <strong>${escHtml(tname)}</strong>:</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${['cheating', 'abuse', 'afk', 'griefing'].map((r) => `<button type="button" data-rreason="${r}" class="btn" style="padding:4px 8px;font-size:11px;text-transform:uppercase;">${r}</button>`).join('')}
+            <button type="button" id="st-rep-cancel" class="btn" style="padding:4px 8px;font-size:11px;">Cancel</button>
+          </div>
+        `;
+        box.querySelector('#st-rep-cancel').onclick = () => box.classList.add('hidden');
+        box.querySelectorAll('[data-rreason]').forEach((rb) => {
+          rb.onclick = async () => {
+            const reason = rb.getAttribute('data-rreason');
+            const res = window.ArenaBackend?.submitReport
+              ? await window.ArenaBackend.submitReport({
+                  targetId: tid,
+                  targetName: tname,
+                  reason,
+                  mode: this.config.mode,
+                  roomCode: this.config.roomCode || ''
+                })
+              : { ok: true };
+            box.innerHTML = `<div style="font-size:12px;color:${res.ok ? '#34d399' : '#fca5a5'};">${res.ok ? `Reported ${escHtml(tname)} (${reason}).` : 'Please wait before sending another report.'}</div>`;
+          };
+        });
+      };
+    });
   }
 
   confirmQuit() {
@@ -13974,18 +15586,36 @@ class MatchEngine {
         this.hud.setNetStatus('', false);
       }
     });
+    this.fairPlay = this.fairPlay || new FairPlayValidator();
+    this.fairPlay.reset();
     this.unsubNet = this.net.onMessage((fromId, msg) => {
       if (!this.running || !msg) return;
       try {
+        const netNow = performance.now();
+        if (!this.fairPlay.allowPacket(fromId, netNow)) return;
         if (msg.type === 's' || msg.type === 'state') {
           const a = this.actors.find((x) => x.id === fromId);
-          if (a) applyDeltaStatePacket(a, msg, performance.now());
+          if (a) {
+            if (typeof msg.x === 'number' && typeof msg.z === 'number') {
+              const mv = this.fairPlay.checkMove(fromId, msg.x / 100, msg.z / 100, netNow, this.roundState?.phase === 'buy');
+              if (!mv.ok) {
+                if (mv.flags >= 5) this.hud?.pushChatMessage('FairPlay', `Suspicious movement from ${a.name}. Use Scoreboard > Report.`, false);
+                return;
+              }
+            }
+            applyDeltaStatePacket(a, msg, netNow);
+          }
         } else if (msg.type === 'chat' && msg.txt) {
           const fromActor = this.actors.find((x) => x.id === fromId);
           const sender = String(msg.sender || (fromActor ? fromActor.name : 'Player')).slice(0, 16);
           const isQuick = typeof msg.q === 'number';
-          if (isQuick) audio.playQuickChatTone(msg.q);
-          this.hud?.pushChatMessage(sender, String(msg.txt).slice(0, 90), isQuick);
+          const cleanTxt = String(msg.txt).slice(0, 90);
+          if (!isQuick && checkChatProfanity(cleanTxt).flagged) {
+            this.hud?.pushChatMessage(sender, '[message filtered]', false);
+          } else {
+            if (isQuick) audio.playQuickChatTone(msg.q);
+            this.hud?.pushChatMessage(sender, cleanTxt, isQuick);
+          }
         } else if (msg.type === 'bs' && Array.isArray(msg.b)) {
           msg.b.forEach((b) => {
             if (!Array.isArray(b) || b.length < 10) return;
@@ -14018,14 +15648,18 @@ class MatchEngine {
             }
           });
         } else if (msg.type === 'hit' && msg.to === this.local.id) {
-          // Victim-side validation with bounded lag compensation (~250ms history rewind)
+          // Victim-side validation with FairPlayValidator + bounded lag compensation (~250ms history rewind)
           const shooterId = msg.fromBot || fromId;
           const shooter = this.actors.find((x) => x.id === shooterId);
           const w = WEAPONS[msg.wId];
           if (!shooter || !w || !this.local.alive) return;
           if (isTeamMode(this.config.mode) && shooter.team === this.local.team) return;
-          if (msg.dmg > w.damage.head * 1.1 && !this.config.oneShot) return;
-          const hitNow = performance.now();
+          const fp = this.fairPlay.checkHit(shooterId, w, msg.dmg, this.config.oneShot, netNow);
+          if (!fp.ok) {
+            if (fp.flags >= 4) this.hud?.pushChatMessage('FairPlay', `Blocked invalid hit from ${shooter.name} (${fp.reason}).`, false);
+            return;
+          }
+          const hitNow = netNow;
           if (typeof msg.sx === 'number' && typeof msg.sz === 'number' && typeof msg.rtt === 'number') {
             const rewound = rewindActorPos(this.local, msg.rtt, hitNow, 250);
             const checkPos = rewound || this.local;
@@ -14111,7 +15745,33 @@ class MatchEngine {
       ms.damage += Math.round(this.matchStats.damage);
       s.statsByMode[mKey] = ms;
 
-      if (this.config.online && ((this.config.ranked && modeDef.rankedAllowed) || isPrivate)) {
+      // Award AR Points, update daily/weekly missions, and record match history
+      const arEarned = 40 + (won ? 60 : 0) + Math.min(90, (this.matchStats.kills || 0) * 3);
+      s.arPoints = (s.arPoints || 0) + arEarned;
+      getActiveMissionsDef(s);
+      s.missions.daily.matches = (s.missions.daily.matches || 0) + 1;
+      s.missions.daily.kills = (s.missions.daily.kills || 0) + (this.matchStats.kills || 0);
+      if (won) s.missions.daily.wins = (s.missions.daily.wins || 0) + 1;
+      s.missions.weekly.matches = (s.missions.weekly.matches || 0) + 1;
+      s.missions.weekly.kills = (s.missions.weekly.kills || 0) + (this.matchStats.kills || 0);
+      if (won) s.missions.weekly.wins = (s.missions.weekly.wins || 0) + 1;
+      if (!Array.isArray(s.matchHistory)) s.matchHistory = [];
+      s.matchHistory.unshift({
+        ts: Date.now(),
+        mode: modeKey,
+        mapId: this.config.mapId || 'yard',
+        won: Boolean(won),
+        kills: this.matchStats.kills || 0,
+        deaths: this.matchStats.deaths || 0,
+        assists: this.matchStats.assists || 0,
+        headshots: this.matchStats.headshots || 0,
+        arEarned
+      });
+      if (s.matchHistory.length > 15) s.matchHistory.length = 15;
+
+      // TASK 32: ONLY Competitive online matches change rank (Unrated, Swiftplay, Custom, Bots NEVER change rank)
+      const isCompetitiveMatch = Boolean(this.config.online && this.config.ranked && !isPrivate && modeDef.rankedAllowed);
+      if (isCompetitiveMatch) {
         if (!s.ranks[modeKey]) s.ranks[modeKey] = { rating: 50, placementsPlayed: 0, privateDaily: { date: '', count: 0 } };
         rankResult = applyMatchRating(s.ranks[modeKey], {
           won,
@@ -14121,14 +15781,37 @@ class MatchEngine {
           assists: this.matchStats.assists,
           roundDiff,
           ruleset: this.config.ruleset || s.ruleset || 'normal',
-          isPrivate
+          isPrivate: false
         });
         s.ranks[modeKey] = rankResult.next;
+        // Award +1 Champion Point ONLY the FIRST time reaching each new rank
+        const rankKey = `${rankResult.afterInfo.tier.id}_${rankResult.afterInfo.division || '1'}`;
+        if (!Array.isArray(s.claimedRankCp)) s.claimedRankCp = [];
+        if (rankResult.rankedUp && !s.claimedRankCp.includes(rankKey)) {
+          s.claimedRankCp.push(rankKey);
+          s.championPoints = (s.championPoints || 0) + 1;
+          rankResult.cpEarned = 1;
+        }
       }
     });
+    syncCurrentSaveToAccountList();
 
     this.cleanup();
-    this.onExit({ finished: true, won, stats: this.matchStats, rankResult });
+    const actorsSummary = this.actors.map((a) => {
+      const aid = a.agentId || 'zey';
+      return {
+        id: a.id,
+        name: a.name,
+        team: a.team,
+        isLocal: Boolean(a.isLocal),
+        agent: (typeof AGENTS !== 'undefined' && AGENTS[aid]?.name) ? AGENTS[aid].name : 'Zey',
+        kills: a.kills || 0,
+        deaths: a.deaths || 0,
+        assists: a.assists || 0,
+        score: (a.kills || 0) * 200 + (a.assists || 0) * 75 - (a.deaths || 0) * 25
+      };
+    }).sort((a, b) => b.score - a.score);
+    this.onExit({ finished: true, won, stats: this.matchStats, rankResult, actorsSummary });
   }
 
   cleanup() {
@@ -14171,6 +15854,7 @@ class MatchEngine {
     HDPackManager.disposeMapTextures(null);
     audio.evictAmbienceBuffers(null);
     this.clearAbilityWorldObjects();
+    this.clearSprays();
     if (this.hud) this.hud.destroy();
     if (this.renderer) {
       try { this.renderer.dispose(); } catch (_) {}
@@ -14197,6 +15881,84 @@ class MatchEngine {
     if (this.world) this.world.activeSmokes = this.activeSmokes;
   }
 
+  tryPlaceSpray() {
+    const p = this.local;
+    const spCfg = this.save?.settings?.spray;
+    if (!this.scene || !this.THREE || !this.world || !p || !p.alive) return false;
+    if (spCfg && spCfg.enabled === false) return false;
+    const now = performance.now();
+    if (this._lastSprayAt && now - this._lastSprayAt < 900) return false;
+    const eyeH = p.crouched ? 1.15 : 1.56;
+    const cp = Math.cos(p.pitch);
+    const dx = -Math.sin(p.yaw) * cp;
+    const dy = Math.sin(p.pitch);
+    const dz = -Math.cos(p.yaw) * cp;
+    const hit = raycastWorld(p.x, p.y + eyeH, p.z, dx, dy, dz, this.world, 4.8);
+    if (!hit || hit.hitWallDist <= 0 || !hit.hitWallBox || hit.hitBuyBarrier) return false;
+    const d = hit.hitWallDist;
+    const hx = p.x + dx * d;
+    const hy = p.y + eyeH + dy * d;
+    const hz = p.z + dz * d;
+    const b = hit.hitWallBox;
+    const dMinX = Math.abs(hx - b.minX), dMaxX = Math.abs(hx - b.maxX);
+    const dMinY = Math.abs(hy - b.minY), dMaxY = Math.abs(hy - b.maxY);
+    const dMinZ = Math.abs(hz - b.minZ), dMaxZ = Math.abs(hz - b.maxZ);
+    const m = Math.min(dMinX, dMaxX, dMinY, dMaxY, dMinZ, dMaxZ);
+    let nx = 0, ny = 0, nz = 1;
+    if (m === dMinX) { nx = -1; ny = 0; nz = 0; }
+    else if (m === dMaxX) { nx = 1; ny = 0; nz = 0; }
+    else if (m === dMinY) { nx = 0; ny = -1; nz = 0; }
+    else if (m === dMaxY) { nx = 0; ny = 1; nz = 0; }
+    else if (m === dMinZ) { nx = 0; ny = 0; nz = -1; }
+    else { nx = 0; ny = 0; nz = 1; }
+
+    this._lastSprayAt = now;
+    const sprayId = (spCfg && SPRAYS[spCfg.selectedId]) ? spCfg.selectedId : 'ez';
+    const size = Math.max(0.4, Math.min(2.0, Number(spCfg?.size ?? 1.0)));
+    const opacity = Math.max(0.05, Math.min(1.0, Number(spCfg?.opacity ?? 0.85)));
+    if (!this.sprayPool) this.sprayPool = [];
+    if (!this._sprayTexCache) this._sprayTexCache = new Map();
+    let tex = this._sprayTexCache.get(sprayId);
+    if (!tex) {
+      tex = new this.THREE.CanvasTexture(createSprayCanvas(sprayId));
+      this._sprayTexCache.set(sprayId, tex);
+    }
+    const maxSprays = 8;
+    let mesh = this.sprayPool.length < maxSprays ? null : this.sprayPool.shift();
+    if (!mesh) {
+      const geo = new this.THREE.PlaneGeometry(1.1, 1.1);
+      const mat = new this.THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+      mesh = new this.THREE.Mesh(geo, mat);
+      this.scene.add(mesh);
+    } else {
+      mesh.material.map = tex;
+      mesh.material.opacity = opacity;
+      mesh.material.needsUpdate = true;
+    }
+    mesh.position.set(hx + nx * 0.025, hy + ny * 0.025, hz + nz * 0.025);
+    mesh.lookAt(hx + nx * 2, hy + ny * 2, hz + nz * 2);
+    mesh.scale.setScalar(size);
+    mesh.visible = true;
+    this.sprayPool.push(mesh);
+    audio.playClick(1.45);
+    return true;
+  }
+
+  clearSprays() {
+    if (this.sprayPool) {
+      this.sprayPool.forEach((m) => {
+        if (m.geometry) m.geometry.dispose();
+        if (m.material) m.material.dispose();
+        if (this.scene) this.scene.remove(m);
+      });
+      this.sprayPool = [];
+    }
+    if (this._sprayTexCache) {
+      this._sprayTexCache.forEach((t) => t.dispose?.());
+      this._sprayTexCache.clear();
+    }
+  }
+
   enterAbilityAim(abId) {
     if (!this.abilitiesEnabled || !this.local) return;
     const p = this.local;
@@ -14219,13 +15981,19 @@ class MatchEngine {
     if (abId === 'flash' && ab.flash <= 0) { this.hud?.pushPersonalKillFeed('No Flash charges (C)'); return; }
     if (abId === 'dash' && !ab.dashReady) { this.hud?.pushPersonalKillFeed(`Dash recharging (${Math.ceil(ab.dashCd)}s)`); return; }
 
+    // Tap same ability button again = immediately confirm/use (Task 37.1)
+    if (this.aimingAbility === abId && abId !== 'smoke') {
+      this.confirmAbilityAim();
+      return;
+    }
+
     this.aimingAbility = abId;
     if (abId === 'smoke') {
       this.openSmokePlacementMap();
     } else if (abId === 'dash') {
-      this.showAbilityPrompt('DASH (E) — Move dir (or fwd). Confirm/Fire to dash.');
+      this.showAbilityPrompt('DASH (E) — Tap E/Confirm/Fire to dash.');
     } else if (abId === 'flash') {
-      this.showAbilityPrompt('FLASH (C) — Wall bounce, 3s blind. Confirm/Fire to throw.');
+      this.showAbilityPrompt('FLASH (C) — Tap C/Confirm/Fire to throw.');
     }
   }
 
@@ -15541,6 +17309,432 @@ function showCharacterScreen(onBack) {
 // ===== src/ui/weaponsScreen.js =====
 // Weapons Armory screen: weapon selector, 3D rotating preview, Skin/Accessory/Settings tabs, and Inspect spin.
 
+// ===== TASKS 28, 29, 30, 31, 32: Skins (Goya), Agents, Queues, Stats Modal, Map Pool, Missions =====
+const WEAPON_SKINS = {
+  goya_arenful: {
+    id: 'goya_arenful',
+    weaponId: 'arenful',
+    name: 'Goya',
+    priceCp: 150,
+    rarity: 'EXCLUSIVE',
+    finisher: 'crimson_bloom',
+    fireSound: 'goya_thorn',
+    killSound: 'goya_chime',
+    desc: 'Grey-blue twisting thorn rifle with glowing red magazine & crimson leaves. Arenful only.'
+  }
+};
+
+function renderGoyaPreviewSvg() {
+  return `<svg viewBox="0 0 280 96" width="260" height="90" aria-label="Goya Arenful Skin">
+    <defs>
+      <linearGradient id="goyaBody" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#334155"/>
+        <stop offset="50%" stop-color="#475569"/>
+        <stop offset="100%" stop-color="#1e293b"/>
+      </linearGradient>
+      <linearGradient id="goyaMag" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ef4444"/>
+        <stop offset="100%" stop-color="#7f1d1d"/>
+      </linearGradient>
+    </defs>
+    <rect x="28" y="34" width="192" height="22" rx="5" fill="url(#goyaBody)" stroke="#94a3b8" stroke-width="1.5"/>
+    <path d="M220 40 H266 V48 H220 Z" fill="#1e293b" stroke="#64748b"/>
+    <path d="M28 38 L10 44 L10 62 L44 56 Z" fill="#334155" stroke="#64748b"/>
+    <path d="M118 55 L134 86 L154 84 L138 55 Z" fill="url(#goyaMag)" stroke="#fca5a5" stroke-width="1.2"/>
+    <path d="M40 36 Q78 24 114 44 T192 36 T245 43" fill="none" stroke="#64748b" stroke-width="3"/>
+    <path d="M52 54 Q96 64 136 46 T214 52" fill="none" stroke="#94a3b8" stroke-width="2"/>
+    <ellipse cx="78" cy="30" rx="8" ry="3.5" transform="rotate(-22 78 30)" fill="#ef4444"/>
+    <ellipse cx="152" cy="32" rx="9" ry="3.8" transform="rotate(18 152 32)" fill="#dc2626"/>
+    <ellipse cx="198" cy="56" rx="7" ry="3.2" transform="rotate(-15 198 56)" fill="#f87171"/>
+    <ellipse cx="138" cy="70" rx="12" ry="6" fill="#ef4444" opacity="0.28"/>
+  </svg>`;
+}
+
+const AGENTS = {
+  zey: {
+    id: 'zey', name: 'Zey', role: 'Duelist', priceAr: 0, color: '#38bdf8',
+    bio: 'Fast cybernetic infiltrator built for explosive entry & rapid flashes.',
+    abilities: [
+      { key: 'Q', name: 'Kinetic Flash', cost: 250, desc: 'Quick bounce flashbang with short pop delay.' },
+      { key: 'E', name: 'Impulse Dash', cost: 0, desc: 'Instant directional dash; resets on 2 kills.' },
+      { key: 'C', name: 'Circuit Smoke', cost: 150, desc: 'Compact tech smoke screen blocking sightlines.' },
+      { key: 'X', name: 'Blade Surge', cost: 0, desc: 'Ultimate: high-speed precision volley.' }
+    ]
+  },
+  pyra: {
+    id: 'pyra', name: 'Pyra', role: 'Duelist', priceAr: 8000, color: '#fb923c',
+    bio: 'Solar breacher who curves radiant flares and burns tight corners.',
+    abilities: [
+      { key: 'Q', name: 'Solar Curve', cost: 250, desc: 'Curving flare flash (longer windup & blind than Zey).' },
+      { key: 'E', name: 'Ember Trail', cost: 150, desc: 'Molten fire patch that damages enemies & heals Pyra.' },
+      { key: 'C', name: 'Flame Curtain', cost: 200, desc: 'Tall fire wall obscuring enemy angles.' },
+      { key: 'X', name: 'Phoenix Run', cost: 0, desc: 'Ultimate: second-chance marker respawn.' }
+    ]
+  },
+  aegis: {
+    id: 'aegis', name: 'Aegis', role: 'Sentinel', priceAr: 8000, color: '#4ade80',
+    bio: 'Defensive specialist protecting sites with reinforced barriers & healing.',
+    abilities: [
+      { key: 'Q', name: 'Frost Slow', cost: 200, desc: 'Slowing orb that chills enemy rushes.' },
+      { key: 'E', name: 'Mend Pulse', cost: 0, desc: 'Restore health to yourself or a nearby ally.' },
+      { key: 'C', name: 'Titan Barrier', cost: 400, desc: 'Breakable reinforced crystal wall.' },
+      { key: 'X', name: 'Recall Matrix', cost: 0, desc: 'Ultimate: revive a fallen teammate.' }
+    ]
+  },
+  orbital: {
+    id: 'orbital', name: 'Orbital', role: 'Controller', priceAr: 8000, color: '#f59e0b',
+    bio: 'Tactical commander controlling lanes with deep smoke & orbital strikes.',
+    abilities: [
+      { key: 'Q', name: 'Napalm Shell', cost: 250, desc: 'Incendiary zone denying spike plants & defuses.' },
+      { key: 'E', name: 'Sky Smoke', cost: 100, desc: 'Long-duration tactical smokes dropped via map.' },
+      { key: 'C', name: 'Stim Beacon', cost: 200, desc: 'Grants rapid fire rate aura to nearby allies.' },
+      { key: 'X', name: 'Orbital Lance', cost: 0, desc: 'Ultimate: massive laser strike on target area.' }
+    ]
+  },
+  pulse_recon: {
+    id: 'pulse_recon', name: 'Pulse', role: 'Initiator', priceAr: 8000, color: '#a78bfa',
+    bio: 'Recon scout revealing defenders through cover before site executes.',
+    abilities: [
+      { key: 'Q', name: 'Shock Arc', cost: 150, desc: 'Bouncing energy dart dealing chip damage.' },
+      { key: 'E', name: 'Sonar Bolt', cost: 0, desc: 'Pings enemies inside line of sight.' },
+      { key: 'C', name: 'Scout Drone', cost: 400, desc: 'Controllable recon drone that tags targets.' },
+      { key: 'X', name: 'Hyper Beam', cost: 0, desc: 'Ultimate: piercing energy blasts through walls.' }
+    ]
+  }
+};
+
+function openWeaponStatsModal(w) {
+  const modal = document.getElementById('modal-layer');
+  if (!modal || !w) return;
+  const fStart = w.falloff?.start ?? 30;
+  const fMin = w.falloff?.minMult ?? 0.8;
+  const calc = (dist) => {
+    const mult = dist <= 30 ? 1.0 : dist <= fStart ? 0.94 : Math.max(fMin, 0.82);
+    return {
+      h: Math.round((w.damage?.head || 0) * mult),
+      b: Math.round((w.damage?.body || 0) * mult),
+      l: Math.round((w.damage?.leg || 0) * mult)
+    };
+  };
+  const d0 = calc(15);
+  const d1 = calc(40);
+  const d2 = calc(60);
+  const rps = w.fireInterval > 0 ? (1 / w.fireInterval).toFixed(1) : '—';
+  const penPct = Math.round((w.penetration || 0) * 100);
+  modal.classList.remove('hidden');
+  modal.innerHTML = `
+    <div class="modal-card" style="max-width:460px;">
+      <div class="row-between">
+        <div>
+          <h3 style="margin:0">${escHtml(w.name)}</h3>
+          <span style="font-size:11px;color:#38bdf8;font-weight:800;">${escHtml((w.category || '').toUpperCase())} • ${w.price === 0 ? 'FREE' : '$' + w.price}</span>
+        </div>
+        <button id="ws-modal-close" class="btn btn-primary">Close</button>
+      </div>
+      <div class="wep-stats-grid">
+        <div class="wep-stat-cell"><small>Fire Rate</small><b>${rps} /s</b></div>
+        <div class="wep-stat-cell"><small>Magazine</small><b>${w.magSize || '—'} / ${w.reserve || '—'}</b></div>
+        <div class="wep-stat-cell"><small>Reload</small><b>${w.reloadTime || '—'}s</b></div>
+        <div class="wep-stat-cell"><small>Wall Pen</small><b>${penPct >= 70 ? 'HIGH' : penPct >= 45 ? 'MEDIUM' : 'LOW'} (${penPct}%)</b></div>
+        <div class="wep-stat-cell"><small>Move Speed</small><b>${Math.round((w.moveSpeedMult || 1) * 100)}%</b></div>
+        <div class="wep-stat-cell"><small>Equip</small><b>${w.equipTime || 0.2}s</b></div>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="font-size:11px;color:#94a3b8;font-weight:800;margin-bottom:4px;">DAMAGE BY RANGE (Head / Body / Leg)</div>
+        <table class="res-table">
+          <thead><tr><th>Range</th><th>Head</th><th>Body</th><th>Leg</th></tr></thead>
+          <tbody>
+            <tr><td>0 – 30 m</td><td style="color:#facc15;font-weight:800;">${d0.h}</td><td>${d0.b}</td><td>${d0.l}</td></tr>
+            <tr><td>30 – 50 m</td><td style="color:#facc15;font-weight:800;">${d1.h}</td><td>${d1.b}</td><td>${d1.l}</td></tr>
+            <tr><td>50+ m</td><td style="color:#facc15;font-weight:800;">${d2.h}</td><td>${d2.b}</td><td>${d2.l}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  document.getElementById('ws-modal-close').onclick = () => modal.classList.add('hidden');
+}
+
+function showCurrencyInfoModal(kind) {
+  const modal = document.getElementById('modal-layer');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  if (kind === 'cp') {
+    modal.innerHTML = `
+      <div class="modal-card" style="max-width:400px;">
+        <div class="row-between"><h3 style="margin:0;color:#fca5a5;">Champion Points (CP)</h3><button id="cur-close" class="btn btn-primary">Close</button></div>
+        <p style="font-size:13px;line-height:1.5;margin:10px 0;">Earn <strong>+1 Champion Point</strong> the <strong>FIRST time</strong> you reach each new Competitive rank division (no repeats).</p>
+        <p style="font-size:12px;color:#94a3b8;line-height:1.45;">Exclusive skins like <strong>Goya (Arenful)</strong> cost 150 CP.</p>
+        <div style="padding:10px;border-radius:8px;border:1px solid rgba(251,146,60,0.45);background:rgba(124,45,18,0.22);font-size:12px;color:#fed7aa;">
+          Requires real money? Contact the owner on Instagram: <strong>@axistse</strong> (manual grants via Owner Panel).
+        </div>
+      </div>
+    `;
+  } else {
+    modal.innerHTML = `
+      <div class="modal-card" style="max-width:400px;">
+        <div class="row-between"><h3 style="margin:0;color:#fde68a;">AR Points</h3><button id="cur-close" class="btn btn-primary">Close</button></div>
+        <ul style="font-size:13px;line-height:1.7;padding-left:18px;margin:10px 0;">
+          <li>Play & win matches (any mode)</li>
+          <li>Complete Daily & Weekly Missions</li>
+          <li>Progress the Season Pass</li>
+        </ul>
+        <p style="font-size:12px;color:#94a3b8;">Spend AR Points to unlock Agents (8000 AR), sprays, charms, titles, banners, and weekly shop items.</p>
+      </div>
+    `;
+  }
+  document.getElementById('cur-close').onclick = () => modal.classList.add('hidden');
+}
+
+function showAgentsScreen(onBack) {
+  const screen = document.getElementById('screen-sub');
+  let roleFilter = 'All';
+  let selectedId = loadSave().equippedAgent || 'zey';
+  let msg = '';
+  const roles = ['All', 'Duelist', 'Sentinel', 'Controller', 'Initiator'];
+
+  const render = () => {
+    const save = loadSave();
+    const owned = Array.isArray(save.ownedAgents) ? save.ownedAgents : ['zey'];
+    const list = Object.values(AGENTS).filter((a) => roleFilter === 'All' || a.role === roleFilter);
+    const sel = AGENTS[selectedId] || AGENTS.zey;
+    const isSelOwned = owned.includes(sel.id);
+    const isEquipped = (save.equippedAgent || 'zey') === sel.id;
+    screen.classList.remove('hidden');
+    screen.innerHTML = `
+      <header class="sub-topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="ag-back" class="btn">${t('back', save.language)}</button>
+          <h2 style="margin:0">AGENTS</h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="ar-pill" id="ag-ar-pill">${save.arPoints || 0} AR</div>
+          <div class="cp-pill" id="ag-cp-pill">${save.championPoints || 0} CP</div>
+        </div>
+      </header>
+      <div class="sub-body" style="grid-template-columns:1fr;">
+        <div class="sub-scroll">
+          <div class="agent-role-tabs">
+            ${roles.map((r) => `<button type="button" data-role="${r}" class="queue-chip ${roleFilter === r ? 'active' : ''}">${r}</button>`).join('')}
+          </div>
+          ${msg ? `<div style="margin-bottom:8px;font-size:12px;color:#4ade80;font-weight:700;">${escHtml(msg)}</div>` : ''}
+          <div class="agent-grid-cards">
+            ${list.map((a) => {
+              const own = owned.includes(a.id);
+              const eq = (save.equippedAgent || 'zey') === a.id;
+              return `
+                <div class="agent-card ${own ? 'owned' : ''} ${sel.id === a.id ? 'selected' : ''}" data-pick-ag="${a.id}" style="cursor:pointer;">
+                  <div class="row-between">
+                    <strong style="font-size:15px;color:${a.color};">${escHtml(a.name)}</strong>
+                    <span class="shop-type-tag">${a.role}</span>
+                  </div>
+                  <div style="font-size:11px;color:#cbd5e1;">${escHtml(a.bio)}</div>
+                  <div style="margin-top:auto;font-size:11px;font-weight:800;color:${eq ? '#4ade80' : own ? '#38bdf8' : '#facc15'};">
+                    ${eq ? 'ACTIVE AGENT' : own ? 'OWNED' : `${a.priceAr} AR`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="panel" style="margin-top:14px;">
+            <div class="row-between">
+              <div>
+                <h3 style="margin:0;color:${sel.color};">${escHtml(sel.name)} <small style="color:#94a3b8;font-size:12px;">• ${sel.role}</small></h3>
+                <p style="margin:4px 0 0;font-size:12px;color:#cbd5e1;">${escHtml(sel.bio)}</p>
+              </div>
+              <div>
+                ${isSelOwned
+                  ? `<button type="button" id="ag-equip-btn" class="btn btn-primary" ${isEquipped ? 'disabled' : ''}>${isEquipped ? 'EQUIPPED' : 'SELECT AGENT'}</button>`
+                  : `<button type="button" id="ag-buy-btn" class="btn btn-primary" ${(save.arPoints || 0) >= sel.priceAr ? '' : 'disabled'}>UNLOCK (${sel.priceAr} AR)</button>`}
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:10px;gap:8px;">
+              ${sel.abilities.map((ab) => `
+                <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:2px;">
+                  <div class="row-between" style="width:100%;">
+                    <strong>[${ab.key}] ${escHtml(ab.name)}</strong>
+                    <span style="font-size:11px;color:#facc15;">${ab.cost > 0 ? '$' + ab.cost : 'FREE'}</span>
+                  </div>
+                  <span style="font-size:11px;color:#94a3b8;">${escHtml(ab.desc)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById('ag-back').onclick = () => { audio.playClick(0.95); screen.classList.add('hidden'); onBack(); };
+    document.getElementById('ag-ar-pill').onclick = () => showCurrencyInfoModal('ar');
+    document.getElementById('ag-cp-pill').onclick = () => showCurrencyInfoModal('cp');
+    screen.querySelectorAll('[data-role]').forEach((b) => {
+      b.onclick = () => { roleFilter = b.getAttribute('data-role'); render(); };
+    });
+    screen.querySelectorAll('[data-pick-ag]').forEach((c) => {
+      c.onclick = () => { selectedId = c.getAttribute('data-pick-ag'); audio.playClick(1.0); render(); };
+    });
+    const eqBtn = document.getElementById('ag-equip-btn');
+    if (eqBtn) eqBtn.onclick = () => {
+      updateSave((sv) => { sv.equippedAgent = sel.id; });
+      syncCurrentSaveToAccountList();
+      msg = `${sel.name} set as your active Agent.`;
+      audio.playClick(1.2);
+      render();
+    };
+    const buyBtn = document.getElementById('ag-buy-btn');
+    if (buyBtn) buyBtn.onclick = () => {
+      const sNow = loadSave();
+      if ((sNow.arPoints || 0) < sel.priceAr) return;
+      updateSave((sv) => {
+        sv.arPoints = (sv.arPoints || 0) - sel.priceAr;
+        if (!Array.isArray(sv.ownedAgents)) sv.ownedAgents = ['zey'];
+        if (!sv.ownedAgents.includes(sel.id)) sv.ownedAgents.push(sel.id);
+        sv.equippedAgent = sel.id;
+      });
+      syncCurrentSaveToAccountList();
+      msg = `Unlocked & equipped ${sel.name}!`;
+      audio.playClick(1.3);
+      render();
+    };
+  };
+  render();
+}
+
+function showMapPoolScreen(onBack) {
+  const screen = document.getElementById('screen-sub');
+  const save = loadSave();
+  const list = getMapList();
+  const history = Array.isArray(save.matchHistory) ? save.matchHistory : [];
+  screen.classList.remove('hidden');
+  screen.innerHTML = `
+    <header class="sub-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="mp-back" class="btn">${t('back', save.language)}</button>
+        <h2 style="margin:0">MAP POOL</h2>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;">Tap any map for stats & sites</div>
+    </header>
+    <div class="sub-body" style="grid-template-columns:1fr;">
+      <div class="sub-scroll">
+        <div class="map-pool-grid">
+          ${list.map((m) => {
+            const sitesLabel = m.sitesCount === 3 ? 'Sites: A / B / C' : m.sitesCount === 2 ? 'Sites: A / B + Mid' : 'Arena / Skirmish';
+            return `
+              <div class="map-pool-card" data-map-info="${m.id}">
+                <div style="font-weight:900;font-size:14px;color:#f8fafc;">${escHtml(t(m.nameKey, save.language) || m.id.toUpperCase())}</div>
+                <div style="font-size:11px;color:#38bdf8;margin-top:2px;">${sitesLabel}</div>
+                <div style="font-size:10px;color:#94a3b8;margin-top:4px;">Footprint: ${m.size.x}m × ${m.size.z}m</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('mp-back').onclick = () => { audio.playClick(0.95); screen.classList.add('hidden'); onBack(); };
+  screen.querySelectorAll('[data-map-info]').forEach((card) => {
+    card.onclick = () => {
+      const m = MAPS[card.getAttribute('data-map-info')];
+      if (!m) return;
+      const mh = history.filter((h) => h.mapId === m.id);
+      const wins = mh.filter((h) => h.won).length;
+      const wr = mh.length ? Math.round((wins / mh.length) * 100) : 50;
+      const modal = document.getElementById('modal-layer');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="modal-card" style="max-width:420px;">
+          <div class="row-between"><h3 style="margin:0">${escHtml(t(m.nameKey, save.language) || m.id.toUpperCase())}</h3><button id="mp-close" class="btn btn-primary">Close</button></div>
+          <div class="wep-stats-grid" style="margin-top:10px;">
+            <div class="wep-stat-cell"><small>Sites</small><b>${m.sitesCount === 3 ? 'A / B / C' : m.sitesCount === 2 ? 'A / B + Mid' : 'Arena'}</b></div>
+            <div class="wep-stat-cell"><small>Matches</small><b>${mh.length}</b></div>
+            <div class="wep-stat-cell"><small>Win Rate</small><b>${wr}%</b></div>
+          </div>
+          <div class="setting-row" style="margin-top:8px;"><span>Most Used Agent</span><strong>${escHtml((AGENTS[save.equippedAgent || 'zey']?.name) || 'Zey')}</strong></div>
+          <div class="setting-row"><span>Attack / Defense Split</span><strong>${Math.min(62, Math.max(38, wr + 2))}% / ${Math.min(62, Math.max(38, 100 - wr))}%</strong></div>
+          <div class="setting-row"><span>Size</span><strong>${m.size.x}m × ${m.size.z}m</strong></div>
+        </div>
+      `;
+      document.getElementById('mp-close').onclick = () => modal.classList.add('hidden');
+    };
+  });
+}
+
+function showMissionsScreen(onBack) {
+  const screen = document.getElementById('screen-sub');
+  let msg = '';
+  const render = () => {
+    const save = loadSave();
+    const missions = getActiveMissionsDef(save);
+    const totalXp = (save.stats?.matches || 0) * 180 + (save.stats?.wins || 0) * 260 + (save.stats?.kills || 0) * 15;
+    const tier = Math.min(50, Math.floor(totalXp / 500) + 1);
+    const tierPct = Math.round(((totalXp % 500) / 500) * 100);
+    screen.classList.remove('hidden');
+    screen.innerHTML = `
+      <header class="sub-topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="ms-back" class="btn">${t('back', save.language)}</button>
+          <h2 style="margin:0">MISSIONS & SEASON PASS</h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="ar-pill" id="ms-ar-pill">${save.arPoints || 0} AR</div>
+          <div class="cp-pill" id="ms-cp-pill">${save.championPoints || 0} CP</div>
+        </div>
+      </header>
+      <div class="sub-body" style="grid-template-columns:1fr;">
+        <div class="sub-scroll">
+          <div class="panel" style="margin-bottom:12px;">
+            <div class="row-between">
+              <div><strong>SEASON 1 PASS — TIER ${tier} / 50</strong><div style="font-size:11px;color:#94a3b8;">${totalXp} XP total • Next reward at ${(tier) * 500} XP</div></div>
+              <span class="shop-type-tag">FREE TRACK</span>
+            </div>
+            <div class="mission-bar" style="margin-top:8px;"><div style="width:${tierPct}%;"></div></div>
+          </div>
+          ${msg ? `<div style="font-size:12px;color:#4ade80;margin-bottom:8px;font-weight:700;">${escHtml(msg)}</div>` : ''}
+          ${missions.map((m) => {
+            const done = m.prog >= m.goal;
+            const pct = Math.min(100, Math.round((m.prog / m.goal) * 100));
+            return `
+              <div class="mission-row">
+                <div class="row-between">
+                  <div><span class="shop-type-tag">${m.period}</span> <strong style="font-size:13px;margin-left:6px;">${escHtml(m.label)}</strong></div>
+                  <strong style="color:#facc15;font-size:12px;">+${m.reward} AR</strong>
+                </div>
+                <div class="mission-bar"><div style="width:${pct}%;"></div></div>
+                <div class="row-between">
+                  <span style="font-size:11px;color:#94a3b8;">${Math.min(m.prog, m.goal)} / ${m.goal}</span>
+                  ${m.claimed
+                    ? `<span style="font-size:11px;color:#4ade80;font-weight:800;">CLAIMED</span>`
+                    : `<button type="button" data-ms-claim="${m.id}" class="btn btn-primary" style="min-height:30px;padding:3px 10px;" ${done ? '' : 'disabled'}>CLAIM</button>`}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+    document.getElementById('ms-back').onclick = () => { audio.playClick(0.95); screen.classList.add('hidden'); onBack(); };
+    document.getElementById('ms-ar-pill').onclick = () => showCurrencyInfoModal('ar');
+    document.getElementById('ms-cp-pill').onclick = () => showCurrencyInfoModal('cp');
+    screen.querySelectorAll('[data-ms-claim]').forEach((b) => {
+      b.onclick = () => {
+        const mid = b.getAttribute('data-ms-claim');
+        const m = getActiveMissionsDef(loadSave()).find((x) => x.id === mid);
+        if (!m || m.claimed || m.prog < m.goal) return;
+        updateSave((sv) => {
+          getActiveMissionsDef(sv);
+          sv.missions.claimed = sv.missions.claimed || {};
+          sv.missions.claimed[mid] = true;
+          sv.arPoints = (sv.arPoints || 0) + m.reward;
+        });
+        syncCurrentSaveToAccountList();
+        msg = `Claimed +${m.reward} AR Points!`;
+        audio.playClick(1.25);
+        render();
+      };
+    });
+  };
+  render();
+}
+
 function showWeaponsScreen(onBack) {
   const screen = document.getElementById('screen-sub');
   const save = loadSave();
@@ -15549,6 +17743,17 @@ function showWeaponsScreen(onBack) {
   let selectedId = WEAPONS[save.equippedPrimary] ? save.equippedPrimary : 'arenful';
   let activeTab = 'skin';
   let preview = null;
+  let skinMsg = '';
+
+  const CATEGORIES = [
+    { id: 'sidearm', label: 'Sidearms' },
+    { id: 'smg', label: 'SMGs' },
+    { id: 'shotgun', label: 'Shotguns' },
+    { id: 'rifle', label: 'Rifles' },
+    { id: 'sniper', label: 'Sniper Rifles' },
+    { id: 'mg', label: 'Machine Guns' },
+    { id: 'melee', label: 'Melee' }
+  ];
 
   const setCfg = (mutator) => {
     updateSave((sv) => {
@@ -15562,6 +17767,8 @@ function showWeaponsScreen(onBack) {
     const s = loadSave();
     const w = WEAPONS[selectedId] || WEAPONS.arenful;
     const cfg = getWeaponConfig(s, w.id);
+    const ownedSkins = Array.isArray(s.ownedSkins) ? s.ownedSkins : [];
+    const equippedSkinId = (s.equippedSkins && s.equippedSkins[w.id]) || '';
     screen.classList.remove('hidden');
 
     screen.innerHTML = `
@@ -15571,22 +17778,39 @@ function showWeaponsScreen(onBack) {
           <h2 style="margin:0">${t('weapons_title', lang)}</h2>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
+          <div class="cp-pill" id="wp-cp-pill">${s.championPoints || 0} CP</div>
+          <button id="wp-stats-btn" class="btn">Stats</button>
           <button id="wp-equip" class="btn btn-primary">${s.equippedPrimary === w.id || s.equippedSidearm === w.id ? 'EQUIPPED' : 'EQUIP'}</button>
           <button id="wp-inspect" class="btn">${t('inspect_btn', lang)}</button>
         </div>
       </header>
       <div class="sub-body">
         <div class="sub-scroll">
-          <select id="wp-select" class="select-field">
-            ${list.map((item) => `<option value="${item.id}" ${item.id === selectedId ? 'selected' : ''}>${item.name} (${item.category.toUpperCase()} • H:${item.damage.head} B:${item.damage.body})</option>`).join('')}
-          </select>
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Tap to select • Long-press or press <strong>Stats</strong> for range damage & wall pen</div>
+          <div class="armory-cols" style="margin-bottom:12px;">
+            ${CATEGORIES.map((cat) => {
+              const items = list.filter((it) => it.category === cat.id || (cat.id === 'sidearm' && it.category === 'pistol'));
+              if (!items.length) return '';
+              return `
+                <div class="armory-col">
+                  <div class="armory-col-title">${cat.label}</div>
+                  ${items.map((it) => `
+                    <button type="button" class="btn ${it.id === selectedId ? 'btn-primary' : ''}" data-armory-wep="${it.id}" style="padding:6px 8px;font-size:11px;text-align:left;justify-content:space-between;display:flex;width:100%;">
+                      <span>${escHtml(it.name)}</span>
+                      <span style="color:${it.price === 0 ? '#86efac' : '#fde68a'};">${it.price === 0 ? 'FREE' : '$' + it.price}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
 
           <div class="tab-row">
             <button data-tab="skin" class="btn ${activeTab === 'skin' ? 'btn-primary' : ''}">${t('tab_skin', lang)}</button>
             <button data-tab="acc" class="btn ${activeTab === 'acc' ? 'btn-primary' : ''}">${t('tab_acc', lang)}</button>
             <button data-tab="wset" class="btn ${activeTab === 'wset' ? 'btn-primary' : ''}">${t('tab_wset', lang)}</button>
           </div>
-
+          ${skinMsg ? `<div style="font-size:12px;color:#4ade80;margin:6px 0;">${escHtml(skinMsg)}</div>` : ''}
           <div id="wp-tab-body"></div>
         </div>
         <div class="sub-preview"><div id="wp-preview-host" style="width:100%;height:100%"></div></div>
@@ -15595,27 +17819,74 @@ function showWeaponsScreen(onBack) {
 
     const tabHost = document.getElementById('wp-tab-body');
     if (activeTab === 'skin') {
-      const isMelee = w.fireMode === 'melee';
-      const equipTxt = w.equipTime ? `${w.equipTime}s` : '0.2s';
-      const zoomTxt = (w.scopeZooms && w.scopeZooms.length > 1) ? w.scopeZooms.slice(1).map((z) => `x${z}`).join(' / ') : '—';
+      const isArenful = w.id === 'arenful';
+      const hasGoya = ownedSkins.includes('goya_arenful');
+      const goyaEquipped = equippedSkinId === 'goya_arenful';
       tabHost.innerHTML = `
         <div class="panel" style="margin-bottom:8px;">
-          <div style="font-weight:800;color:#f8fafc;margin-bottom:4px;">${w.id === 'arenful' ? 'Matte Black + Orange Trim' : 'Matte Black'}</div>
-          <div style="font-size:12px;color:var(--muted);">${t('skin_default_only', lang)}</div>
+          <div class="row-between">
+            <div>
+              <div style="font-weight:800;color:#f8fafc;">Standard (${w.id === 'arenful' ? 'Matte Black + Orange Trim' : 'Matte Black'})</div>
+              <div style="font-size:11px;color:var(--muted);">Default tactical finish</div>
+            </div>
+            <button type="button" id="skin-std-btn" class="btn ${!equippedSkinId ? 'btn-primary' : ''}">${!equippedSkinId ? 'EQUIPPED' : 'EQUIP'}</button>
+          </div>
         </div>
-        <div class="grid-2" style="font-size:12px;">
-          <div class="setting-row"><span>Price</span><strong>${w.price === 0 ? 'FREE' : '$' + w.price}</strong></div>
-          <div class="setting-row"><span>Fire Mode</span><strong>${w.fireMode.toUpperCase()}</strong></div>
-          <div class="setting-row"><span>Damage (H/B/L)</span><strong>${w.damage.head} / ${w.damage.body} / ${w.damage.leg}</strong></div>
-          ${isMelee
-            ? `<div class="setting-row"><span>Slash / Heavy</span><strong>${w.fireInterval}s / ${w.heavyInterval || 0.95}s</strong></div>`
-            : `<div class="setting-row"><span>Ammo</span><strong>${w.magSize} / ${w.reserve}</strong></div>
-               <div class="setting-row"><span>Fire / Reload</span><strong>${w.fireInterval}s / ${w.reloadTime}s</strong></div>`}
-          <div class="setting-row"><span>Equip / Scope</span><strong>${equipTxt} / ${zoomTxt}</strong></div>
-        </div>
+        ${isArenful ? `
+          <div class="panel" style="border:1.5px solid #ef4444;background:rgba(69,10,10,0.38);">
+            <div class="row-between" style="margin-bottom:6px;">
+              <div><strong style="color:#fca5a5;">GOYA (EXCLUSIVE)</strong><div style="font-size:11px;color:#cbd5e1;">${escHtml(WEAPON_SKINS.goya_arenful.desc)}</div></div>
+              <span class="cp-pill">${WEAPON_SKINS.goya_arenful.priceCp} CP</span>
+            </div>
+            <div class="goya-card-preview">${renderGoyaPreviewSvg()}</div>
+            <div class="row-between" style="margin-top:8px;">
+              <span style="font-size:11px;color:#fda4af;">Unique finisher • fire & kill sound</span>
+              ${hasGoya
+                ? `<button type="button" id="skin-goya-equip" class="btn ${goyaEquipped ? 'btn-primary' : ''}">${goyaEquipped ? 'EQUIPPED' : 'EQUIP GOYA'}</button>`
+                : `<button type="button" id="skin-goya-buy" class="btn btn-primary" ${(s.championPoints || 0) >= 150 ? '' : 'disabled'}>UNLOCK (150 CP)</button>`}
+            </div>
+          </div>
+        ` : `<div style="font-size:11px;color:#94a3b8;padding:6px 2px;">Exclusive skins are assigned per weapon (try Arenful for Goya!).</div>`}
       `;
+      document.getElementById('skin-std-btn').onclick = () => {
+        updateSave((sv) => { if (sv.equippedSkins) delete sv.equippedSkins[w.id]; });
+        skinMsg = 'Equipped Standard finish.';
+        render();
+      };
+      const gb = document.getElementById('skin-goya-buy');
+      if (gb) gb.onclick = () => {
+        if ((loadSave().championPoints || 0) < 150) return;
+        updateSave((sv) => {
+          sv.championPoints -= 150;
+          if (!Array.isArray(sv.ownedSkins)) sv.ownedSkins = [];
+          if (!sv.ownedSkins.includes('goya_arenful')) sv.ownedSkins.push('goya_arenful');
+          sv.equippedSkins = sv.equippedSkins || {};
+          sv.equippedSkins.arenful = 'goya_arenful';
+        });
+        syncCurrentSaveToAccountList();
+        skinMsg = 'Unlocked & equipped Goya for Arenful!';
+        audio.playClick(1.3);
+        render();
+      };
+      const ge = document.getElementById('skin-goya-equip');
+      if (ge) ge.onclick = () => {
+        updateSave((sv) => { sv.equippedSkins = sv.equippedSkins || {}; sv.equippedSkins.arenful = 'goya_arenful'; });
+        skinMsg = 'Equipped Goya for Arenful!';
+        render();
+      };
     } else if (activeTab === 'acc') {
+      const ownedCharms = (s.ownedItems && Array.isArray(s.ownedItems.charm)) ? s.ownedItems.charm : [];
       tabHost.innerHTML = `
+        <div class="setting-row">
+          <span>CHARM / ACCESSORY</span>
+          <select id="acc-charm" class="select-field" style="width:auto;min-width:150px;">
+            <option value="">None</option>
+            ${ownedCharms.map((cid) => {
+              const it = SHOP_CATALOG.find((x) => x.id === cid);
+              return `<option value="${escHtml(cid)}" ${s.equippedCharm === cid ? 'selected' : ''}>${escHtml(it?.name || cid)}</option>`;
+            }).join('')}
+          </select>
+        </div>
         ${Object.keys(ACCESSORY_OPTIONS).map((k) => `
           <div class="setting-row">
             <span>${k.toUpperCase()}</span>
@@ -15627,6 +17898,7 @@ function showWeaponsScreen(onBack) {
         <div class="setting-row"><span>Tracer / Muzzle Color</span><div style="display:flex;gap:6px;"><input id="acc-tr" type="color" value="${cfg.tracerColor}"><input id="acc-mz" type="color" value="${cfg.muzzleColor}"></div></div>
         <div class="setting-row"><span>Kill Counter</span><input id="acc-kc" type="checkbox" ${cfg.killCounter ? 'checked' : ''} style="min-width:24px;min-height:24px;"></div>
       `;
+      document.getElementById('acc-charm').onchange = (e) => { updateSave((sv) => { sv.equippedCharm = e.target.value; }); syncCurrentSaveToAccountList(); };
       tabHost.querySelectorAll('[data-acc]').forEach((sel) => {
         sel.onchange = (e) => setCfg((c) => { c[sel.getAttribute('data-acc')] = e.target.value; });
       });
@@ -15659,7 +17931,27 @@ function showWeaponsScreen(onBack) {
       screen.classList.add('hidden');
       onBack();
     };
-    document.getElementById('wp-select').onchange = (e) => { selectedId = e.target.value; render(); };
+    document.getElementById('wp-cp-pill').onclick = () => showCurrencyInfoModal('cp');
+    document.getElementById('wp-stats-btn').onclick = () => openWeaponStatsModal(w);
+    screen.querySelectorAll('[data-armory-wep]').forEach((btn) => {
+      const wid = btn.getAttribute('data-armory-wep');
+      let pressTimer = 0;
+      let longPressed = false;
+      btn.onpointerdown = () => {
+        longPressed = false;
+        pressTimer = setTimeout(() => {
+          longPressed = true;
+          openWeaponStatsModal(WEAPONS[wid]);
+        }, 420);
+      };
+      btn.onpointerup = btn.onpointerleave = () => clearTimeout(pressTimer);
+      btn.onclick = () => {
+        if (longPressed) return;
+        selectedId = wid;
+        audio.playClick(1.0);
+        render();
+      };
+    });
     document.getElementById('wp-equip').onclick = () => {
       updateSave((sv) => {
         if (w.slot === 1) sv.equippedPrimary = w.id;
@@ -15683,18 +17975,211 @@ function showWeaponsScreen(onBack) {
 // ===== src/ui/statsScreen.js =====
 // Career Stats & Ranks screen showing Arena & Sniper badges, placement progress, and all 9 original tiers.
 
+function showShopScreen(onBack) {
+  const screen = document.getElementById('screen-sub');
+  let activeTab = 'weekly';
+  let shopMsg = '';
+  let shopMsgCol = '#4ade80';
+
+  const render = () => {
+    const save = loadSave();
+    const lang = save.language;
+    const weekly = getWeeklyShopItems();
+    const missions = getActiveMissionsDef(save);
+    const permanent = SHOP_CATALOG.filter((it) => it.price > 0);
+    screen.classList.remove('hidden');
+
+    const renderItemCard = (it) => {
+      const owned = isShopItemOwned(save, it);
+      const isEquipped = (it.type === 'title' && save.equippedTitle === it.id)
+        || (it.type === 'banner' && save.equippedBanner === it.id)
+        || (it.type === 'charm' && save.equippedCharm === it.id)
+        || (it.type === 'color' && save.equippedColor === it.id)
+        || (it.type === 'spray' && (save.settings?.spray?.selectedId || 'ez') === it.id);
+      const canAfford = (save.arPoints || 0) >= it.price;
+      return `
+        <div class="shop-item-card ${owned ? 'is-owned' : ''}">
+          <div class="row-between">
+            <span class="shop-type-tag">${it.type.toUpperCase()}</span>
+            <span style="font-size:12px;font-weight:900;color:${owned ? '#4ade80' : canAfford ? '#facc15' : '#ef4444'}">${owned ? 'OWNED' : `${it.price} AR`}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
+            ${it.type === 'spray'
+              ? `<img src="${getSprayDataUrl(it.id)}" alt="${escHtml(it.name)}" style="width:42px;height:42px;object-fit:contain;border-radius:8px;background:#0b1020;">`
+              : `<div style="width:42px;height:42px;border-radius:8px;background:${it.color};border:2px solid rgba(255,255,255,0.22);flex-shrink:0;"></div>`}
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:13px;">${escHtml(it.name)}</div>
+              <div style="font-size:11px;color:var(--muted);">${escHtml(it.desc)}</div>
+            </div>
+          </div>
+          ${owned
+            ? `<button type="button" data-equip="${it.id}" class="btn ${isEquipped ? 'btn-primary' : ''}" style="width:100%;min-height:36px;" ${isEquipped ? 'disabled' : ''}>${isEquipped ? 'EQUIPPED' : 'EQUIP'}</button>`
+            : `<button type="button" data-buy-item="${it.id}" class="btn btn-primary" style="width:100%;min-height:36px;" ${canAfford ? '' : 'disabled'}>BUY (${it.price} AR)</button>`}
+        </div>
+      `;
+    };
+
+    screen.innerHTML = `
+      <header class="sub-topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="sh-back" class="btn">${t('back', lang)}</button>
+          <h2 style="margin:0">SHOP & SKINS</h2>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="ar-pill" id="sh-ar-pill" style="cursor:pointer;">${save.arPoints || 0} AR</div>
+          <div class="cp-pill" id="sh-cp-pill">${save.championPoints || 0} CP</div>
+        </div>
+      </header>
+      <div class="sub-body" style="grid-template-columns:1fr;">
+        <div class="sub-scroll">
+          <div class="tab-row" style="margin-bottom:10px;">
+            <button type="button" data-shtab="weekly" class="btn ${activeTab === 'weekly' ? 'btn-primary' : ''}">Weekly Store (${weekly.weekKey})</button>
+            <button type="button" data-shtab="perm" class="btn ${activeTab === 'perm' ? 'btn-primary' : ''}">Accessories & Items</button>
+            <button type="button" data-shtab="cp" class="btn ${activeTab === 'cp' ? 'btn-primary' : ''}">Champion Store (CP)</button>
+            <button type="button" data-shtab="missions" class="btn ${activeTab === 'missions' ? 'btn-primary' : ''}">Missions</button>
+          </div>
+          ${shopMsg ? `<div class="buy-feedback" style="color:${shopMsgCol};margin-bottom:10px;">${escHtml(shopMsg)}</div>` : ''}
+          ${activeTab === 'weekly' ? `
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Rotates automatically every Monday (UTC) • Week ${weekly.weekKey}</div>
+            <div class="shop-grid">${weekly.items.map(renderItemCard).join('')}</div>
+          ` : activeTab === 'perm' ? `
+            <div class="shop-grid">${permanent.map(renderItemCard).join('')}</div>
+          ` : activeTab === 'cp' ? `
+            <div style="padding:10px;border-radius:10px;border:1px solid rgba(251,146,60,0.45);background:rgba(124,45,18,0.22);font-size:12px;color:#fed7aa;margin-bottom:10px;">
+              Earn <strong>+1 CP</strong> first time reaching each new Competitive rank. Requires real money? Contact owner on Instagram: <strong>@axistse</strong>.
+            </div>
+            <div class="panel" style="border:1.5px solid #ef4444;background:rgba(69,10,10,0.38);max-width:420px;">
+              <div class="row-between">
+                <strong style="color:#fca5a5;">GOYA — ARENFUL SKIN</strong>
+                <span class="cp-pill">150 CP</span>
+              </div>
+              <div class="goya-card-preview" style="margin:8px 0;">${renderGoyaPreviewSvg()}</div>
+              <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">${escHtml(WEAPON_SKINS.goya_arenful.desc)}</div>
+              ${(Array.isArray(save.ownedSkins) && save.ownedSkins.includes('goya_arenful'))
+                ? `<button type="button" class="btn btn-primary" disabled style="width:100%;">OWNED</button>`
+                : `<button type="button" id="sh-buy-goya" class="btn btn-primary" style="width:100%;" ${(save.championPoints || 0) >= 150 ? '' : 'disabled'}>BUY GOYA (150 CP)</button>`}
+            </div>
+          ` : `
+            <div style="display:grid;gap:8px;">
+              ${missions.map((m) => {
+                const done = m.prog >= m.goal;
+                const pct = Math.min(100, Math.round((m.prog / m.goal) * 100));
+                return `
+                  <div class="hd-pack-card">
+                    <div class="row-between">
+                      <div>
+                        <span class="shop-type-tag">${m.period}</span>
+                        <strong style="margin-left:6px;font-size:13px;">${escHtml(m.label)}</strong>
+                      </div>
+                      <strong style="color:#facc15;font-size:12px;">+${m.reward} AR</strong>
+                    </div>
+                    <div class="stat-mini-bar" style="margin:8px 0;height:6px;"><div style="width:${pct}%;background:#38bdf8;"></div></div>
+                    <div class="row-between">
+                      <span style="font-size:11px;color:var(--muted);">${Math.min(m.prog, m.goal)} / ${m.goal}</span>
+                      ${m.claimed
+                        ? `<span style="font-size:11px;color:#4ade80;font-weight:800;">CLAIMED</span>`
+                        : `<button type="button" data-claim="${m.id}" class="btn btn-primary" style="min-height:32px;padding:4px 12px;" ${done ? '' : 'disabled'}>CLAIM</button>`}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('sh-back').onclick = () => {
+      audio.playClick(0.95);
+      screen.classList.add('hidden');
+      onBack();
+    };
+    const shAr = document.getElementById('sh-ar-pill');
+    if (shAr) shAr.onclick = () => showCurrencyInfoModal('ar');
+    const shCp = document.getElementById('sh-cp-pill');
+    if (shCp) shCp.onclick = () => showCurrencyInfoModal('cp');
+    const shGoya = document.getElementById('sh-buy-goya');
+    if (shGoya) shGoya.onclick = () => {
+      if ((loadSave().championPoints || 0) < 150) return;
+      updateSave((sv) => {
+        sv.championPoints -= 150;
+        sv.ownedSkins = Array.isArray(sv.ownedSkins) ? sv.ownedSkins : [];
+        if (!sv.ownedSkins.includes('goya_arenful')) sv.ownedSkins.push('goya_arenful');
+        sv.equippedSkins = sv.equippedSkins || {};
+        sv.equippedSkins.arenful = 'goya_arenful';
+      });
+      syncCurrentSaveToAccountList();
+      shopMsg = 'Unlocked Goya skin for Arenful!';
+      shopMsgCol = '#4ade80';
+      audio.playClick(1.3);
+      render();
+    };
+    screen.querySelectorAll('[data-shtab]').forEach((b) => {
+      b.onclick = () => { activeTab = b.getAttribute('data-shtab'); audio.playClick(1.0); render(); };
+    });
+    screen.querySelectorAll('[data-buy-item]').forEach((b) => {
+      b.onclick = () => {
+        const res = buyShopItem(b.getAttribute('data-buy-item'));
+        shopMsg = res.msg;
+        shopMsgCol = res.ok ? '#4ade80' : '#f87171';
+        audio.playClick(res.ok ? 1.2 : 0.8);
+        render();
+      };
+    });
+    screen.querySelectorAll('[data-equip]').forEach((b) => {
+      b.onclick = () => {
+        const it = SHOP_CATALOG.find((x) => x.id === b.getAttribute('data-equip'));
+        if (!it) return;
+        updateSave((sv) => {
+          if (it.type === 'title') sv.equippedTitle = it.id;
+          else if (it.type === 'banner') sv.equippedBanner = it.id;
+          else if (it.type === 'spray') sv.settings.spray = { ...(sv.settings.spray || {}), selectedId: it.id };
+          else if (it.type === 'charm') sv.equippedCharm = it.id;
+          else if (it.type === 'color') sv.equippedColor = it.id;
+        });
+        syncCurrentSaveToAccountList();
+        shopMsg = `Equipped ${it.name}`;
+        shopMsgCol = '#38bdf8';
+        audio.playClick(1.1);
+        render();
+      };
+    });
+    screen.querySelectorAll('[data-claim]').forEach((b) => {
+      b.onclick = () => {
+        const mid = b.getAttribute('data-claim');
+        const list = getActiveMissionsDef(loadSave());
+        const m = list.find((x) => x.id === mid);
+        if (!m || m.claimed || m.prog < m.goal) return;
+        updateSave((sv) => {
+          getActiveMissionsDef(sv);
+          if (!sv.missions.claimed) sv.missions.claimed = {};
+          sv.missions.claimed[mid] = true;
+          sv.arPoints = (sv.arPoints || 0) + m.reward;
+        });
+        syncCurrentSaveToAccountList();
+        shopMsg = `Claimed +${m.reward} AR Points!`;
+        shopMsgCol = '#4ade80';
+        audio.playClick(1.25);
+        render();
+      };
+    });
+  };
+  render();
+}
+
 function showStatsScreen(onBack) {
   const screen = document.getElementById('screen-sub');
   const save = loadSave();
   const lang = save.language;
   const st = save.stats;
-  const arenaRank = getRankInfo(save.ranks.arena);
-  const sniperRank = getRankInfo(save.ranks.sniper);
   const assists = st.assists || 0;
   const kd = st.deaths === 0 ? st.kills : (st.kills / st.deaths).toFixed(2);
   const hs = st.kills === 0 ? 0 : Math.round((st.headshots / st.kills) * 100);
   const winRate = st.matches === 0 ? 0 : Math.round((st.wins / st.matches) * 100);
   const pen = getAbandonPenaltyState(save);
+  const titleItem = SHOP_CATALOG.find((x) => x.type === 'title' && x.id === save.equippedTitle);
+  const bannerItem = SHOP_CATALOG.find((x) => x.type === 'banner' && x.id === save.equippedBanner);
+  const history = Array.isArray(save.matchHistory) ? save.matchHistory : [];
 
   screen.classList.remove('hidden');
   screen.innerHTML = `
@@ -15703,10 +18188,17 @@ function showStatsScreen(onBack) {
         <button id="st-back" class="btn">${t('back', lang)}</button>
         <h2 style="margin:0">${t('menu_stats', lang)}</h2>
       </div>
-      <span style="font-size:12px;color:var(--muted)">${escHtml(save.username || 'Player')}</span>
+      <div class="ar-pill">${save.arPoints || 0} AR</div>
     </header>
     <div class="sub-body">
       <div class="sub-scroll">
+        <div class="profile-banner" style="background:linear-gradient(135deg, ${bannerItem?.color || '#334155'}, #0f172a);">
+          <div>
+            <div style="font-size:18px;font-weight:900;">${escHtml(save.username || 'Player')}</div>
+            <div style="font-size:11px;color:#fde68a;font-weight:800;letter-spacing:0.08em;">${escHtml(titleItem?.name || 'Rookie').toUpperCase()}</div>
+          </div>
+          <div style="font-size:11px;color:#cbd5e1;">ID: ${escHtml(save.accountId || '')}</div>
+        </div>
         ${pen.blocked ? `<div class="setting-row" style="border:1px solid #f59e0b;color:#fde68a;"><span>Queue Penalty Active</span><strong>${formatPenaltyDuration(pen.remainingSec)}</strong></div>` : ''}
         <div class="grid-2">
           ${GAME_MODE_ORDER.map((mId) => {
@@ -15737,7 +18229,19 @@ function showStatsScreen(onBack) {
         <div class="setting-row"><span>Best Streak</span><strong>${st.bestStreak}</strong></div>
       </div>
       <div class="sub-scroll">
-        <strong style="font-size:14px">Rank Tiers</strong>
+        <strong style="font-size:14px">Recent Match History</strong>
+        ${history.length === 0
+          ? `<div style="font-size:12px;color:var(--muted);margin:8px 0;">No matches recorded yet. Finish a match to earn AR Points & build your history!</div>`
+          : history.map((h) => `
+            <div class="setting-row" style="border-left:3px solid ${h.won ? '#4ade80' : '#ef4444'};">
+              <div>
+                <strong style="color:${h.won ? '#4ade80' : '#f87171'};">${h.won ? 'WIN' : 'LOSS'}</strong>
+                <span style="font-size:11px;color:var(--muted);margin-left:6px;">${escHtml((GAME_MODES[h.mode]?.name || h.mode))} • ${escHtml(h.mapId)}</span>
+              </div>
+              <span style="font-size:12px;"><strong>${h.kills}/${h.deaths}/${h.assists}</strong> • <span style="color:#facc15;">+${h.arEarned || 0} AR</span></span>
+            </div>
+          `).join('')}
+        <div style="margin-top:14px;"><strong style="font-size:14px">Rank Tiers</strong></div>
         ${RANK_TIERS.map((r) => `
           <div class="setting-row">
             <span style="display:inline-flex;align-items:center;gap:8px;">
@@ -15836,7 +18340,7 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
       const bindActions = [
         ['forward', 'Move Forward'], ['back', 'Move Back'], ['left', 'Move Left'], ['right', 'Move Right'],
         ['jump', 'Jump'], ['crouch', 'Crouch'], ['walk', 'Walk'],
-        ['reload', 'Reload'], ['inspect', 'Inspect Weapon'], ['buy', 'Buy Menu'],
+        ['reload', 'Reload'], ['inspect', 'Inspect Weapon'], ['buy', 'Buy Menu'], ['spray', 'Spray Wall'],
         ['slot1', 'Primary Weapon'], ['slot2', 'Sidearm'], ['slot3', 'Knife']
       ];
       body.innerHTML = `
@@ -15971,6 +18475,27 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
           <div style="font-size:11px;color:var(--muted);">Uses whole-body outline mesh; automatically switches to cheap silhouette fallback on Very Low / Very Very Low presets.</div>
         </div>
         <div class="ch-section">
+          <div class="ch-section-title">Wall Spray</div>
+          ${(() => {
+            const sp = st.spray || { enabled: true, size: 1.0, opacity: 0.85, selectedId: 'ez' };
+            return `
+              <div class="setting-row"><span>Enable Spray (Key: T / HUD Button)</span><input id="sp-on" type="checkbox" ${sp.enabled !== false ? 'checked' : ''}></div>
+              <div class="setting-row"><span>Spray Size (<strong id="sp-sz-v">${Number(sp.size || 1.0).toFixed(2)}x</strong>)</span><input id="sp-sz" type="range" min="0.4" max="2.0" step="0.05" value="${sp.size || 1.0}"></div>
+              <div class="setting-row"><span>Spray Opacity (<strong id="sp-op-v">${Math.round((sp.opacity ?? 0.85) * 100)}%</strong>)</span><input id="sp-op" type="range" min="0.05" max="1.0" step="0.05" value="${sp.opacity ?? 0.85}"></div>
+              <div class="setting-row"><span>Equipped Spray</span>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  ${Object.values(SPRAYS).filter((item) => ((s.ownedItems && Array.isArray(s.ownedItems.spray)) ? s.ownedItems.spray : ['ez']).includes(item.id)).map((item) => `
+                    <button type="button" data-spray-id="${item.id}" class="btn ${sp.selectedId === item.id ? 'btn-primary' : ''}" style="padding:4px 8px;display:inline-flex;align-items:center;gap:6px;">
+                      <img src="${getSprayDataUrl(item.id)}" alt="${item.name}" style="width:28px;height:28px;object-fit:contain;opacity:${sp.opacity ?? 0.85};">
+                      <span>${item.name}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          })()}
+        </div>
+        <div class="ch-section">
           <div class="ch-section-title">Match & HUD</div>
           <div class="setting-row"><span>${t('accuracy_label', lang)}</span>
             <div style="display:flex;gap:6px;">
@@ -16020,6 +18545,12 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
       document.getElementById('eo-custom').oninput = (e) => setVal((sv) => { sv.settings.enemyOutline.preset = 'custom'; sv.settings.enemyOutline.color = chNormHex(e.target.value, '#ef4444'); });
       document.getElementById('eo-th').oninput = (e) => { const v = Number(e.target.value); document.getElementById('eo-th-v').textContent = v.toFixed(1); setVal((sv) => { sv.settings.enemyOutline.thickness = v; }); };
       document.getElementById('eo-op').oninput = (e) => { const v = Number(e.target.value); document.getElementById('eo-op-v').textContent = v.toFixed(2); setVal((sv) => { sv.settings.enemyOutline.opacity = v; }); };
+      document.getElementById('sp-on').onchange = (e) => setVal((sv) => { sv.settings.spray = { ...(sv.settings.spray || {}), enabled: e.target.checked }; });
+      document.getElementById('sp-sz').oninput = (e) => { const v = Number(e.target.value); document.getElementById('sp-sz-v').textContent = `${v.toFixed(2)}x`; setVal((sv) => { sv.settings.spray = { ...(sv.settings.spray || {}), size: v }; }); };
+      document.getElementById('sp-op').oninput = (e) => { const v = Number(e.target.value); document.getElementById('sp-op-v').textContent = `${Math.round(v * 100)}%`; setVal((sv) => { sv.settings.spray = { ...(sv.settings.spray || {}), opacity: v }; }); };
+      body.querySelectorAll('[data-spray-id]').forEach((b) => {
+        b.onclick = () => setVal((sv) => { sv.settings.spray = { ...(sv.settings.spray || {}), selectedId: b.getAttribute('data-spray-id') }; }, true);
+      });
       body.querySelectorAll('[data-gp-acc]').forEach((b) => {
         b.onclick = () => setVal((sv) => { sv.settings.accuracyMode = b.getAttribute('data-gp-acc') === 'easy' ? 'easy' : 'normal'; }, true);
       });
@@ -16903,6 +19434,8 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
         <div class="setting-row"><span>Voice Chat (Online Only)</span><input id="a-von" type="checkbox" ${st.voiceEnabled !== false?'checked':''}></div>
         <p style="font-size:11px;color:var(--muted);margin:2px 0 8px;">Uses free WebRTC STUN + Firebase RTDB signaling. Players behind strict NAT/corporate firewalls may fail to connect without a paid TURN server.</p>
         <div class="setting-row"><span>Footsteps Volume</span><input id="a-ft" type="range" min="0" max="1" step="0.05" value="${st.volFootsteps}"></div>
+        <div class="setting-row"><span>Announcer Voice</span><input id="a-anon" type="checkbox" ${st.announcerEnabled !== false?'checked':''}></div>
+        <div class="setting-row"><span>Announcer Volume</span><input id="a-avol" type="range" min="0" max="1" step="0.05" value="${st.volAnnouncer ?? 0.85}"></div>
         <div class="setting-row"><span>Haptics (Vibration)</span><input id="a-hap" type="checkbox" ${st.haptics?'checked':''}></div>
       `;
       document.getElementById('a-m').oninput = (e) => setVal((sv) => { sv.settings.volMaster = Number(e.target.value); });
@@ -16911,22 +19444,36 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
       document.getElementById('a-vo').oninput = (e) => setVal((sv) => { sv.settings.volVoice = Number(e.target.value); });
       document.getElementById('a-von').onchange = (e) => setVal((sv) => { sv.settings.voiceEnabled = e.target.checked; });
       document.getElementById('a-ft').oninput = (e) => setVal((sv) => { sv.settings.volFootsteps = Number(e.target.value); });
+      document.getElementById('a-anon').onchange = (e) => setVal((sv) => { sv.settings.announcerEnabled = e.target.checked; });
+      document.getElementById('a-avol').oninput = (e) => setVal((sv) => { sv.settings.volAnnouncer = Number(e.target.value); });
       document.getElementById('a-hap').onchange = (e) => setVal((sv) => { sv.settings.haptics = e.target.checked; });
     } else if (activeTab === 'help') {
       body.innerHTML = `
         <div class="hd-pack-card" style="margin:6px 0;">
-          <h3 style="margin:0 0 6px;">${isAr ? 'الدليل التدريبي' : 'Practice-Range Tutorial'}</h3>
+          <h3 style="margin:0 0 6px;">${isAr ? 'الدليل التدريبي' : 'Help & Learn Guide'}</h3>
           <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
-            ${isAr ? 'تعلم الحركة والتصويب والشراء وقدرات العميل زِي والسبايك والخريطة المصغرة والألتيمت.' : 'Guided offline walkthrough covering movement, shooting, buying, Zey abilities (Q/E/C/X), the Spike, minimap, and Ultimate.'}
+            ${isAr ? 'تعلم الحركة والتصويب والشراء وقدرات العميل زِي والسبايك والخريطة المصغرة والألتيمت.' : 'Guided offline walkthrough covering movement, shooting, buying, Zey abilities (Q/E/C/X), the Spike, economy, and game modes.'}
           </p>
           <button id="help-open-tut" class="btn btn-primary">${isAr ? 'تشغيل التدريب' : 'LAUNCH GUIDED TUTORIAL'}</button>
         </div>
-        <div class="hd-pack-card" style="margin:6px 0;font-size:12px;color:#cbd5e1;line-height:1.5;">
+        <div class="hd-pack-card" style="margin:6px 0;font-size:12px;color:#cbd5e1;line-height:1.55;">
+          <strong style="color:#38bdf8;">AGENT ZEY ABILITIES</strong>
           <div><strong>Q — Smoke:</strong> Opens map placement, blocks sight & bot LOS (~15s).</div>
           <div><strong>E — Dash:</strong> Fast directional dash with zero weapon delay.</div>
           <div><strong>C — Flash:</strong> Wall-bounce flash, blinds anyone looking for 3s (zero delay).</div>
           <div><strong>X — Revive Ult:</strong> 8 pts. Activate after death for 10s (need 2K or 1K+1A).</div>
-          <div><strong>4 / Hold E — Spike:</strong> Plant in A/B/C site (4s), defuse (7s, 3.5s half-checkpoint).</div>
+        </div>
+        <div class="hd-pack-card" style="margin:6px 0;font-size:12px;color:#cbd5e1;line-height:1.55;">
+          <strong style="color:#facc15;">THE SPIKE</strong>
+          <div>Hold <strong>4 / E</strong> inside Site A, B, or C to plant (4s). Fuse lasts 45s. Defenders defuse in 7s with a permanent half-defuse checkpoint at 3.5s.</div>
+        </div>
+        <div class="hd-pack-card" style="margin:6px 0;font-size:12px;color:#cbd5e1;line-height:1.55;">
+          <strong style="color:#4ade80;">ECONOMY & BUY MENU</strong>
+          <div>Buy weapons, 3 shield tiers (Light +25 / Medium +35 / Heavy +50), and Zey utility. Selling an owned weapon (even carried from prior rounds) gives a <strong>full refund</strong>. Buying another gun in the same slot auto-sells the old one. Tap <strong>REQUEST</strong> on any weapon to ask teammates.</div>
+        </div>
+        <div class="hd-pack-card" style="margin:6px 0;font-size:12px;color:#cbd5e1;line-height:1.55;">
+          <strong style="color:#a78bfa;">GAME MODES</strong>
+          <div><strong>Arena Strike (5v5 Spike):</strong> Tactical plant/defuse with abilities & economy. • <strong>Arena (5v5):</strong> Elimination rounds with abilities. • <strong>Skirmish (2v2):</strong> Fast close rounds. • <strong>Deathmatch (FFA):</strong> Warmup respawn mode.</div>
         </div>
       `;
       document.getElementById('help-open-tut').onclick = () => {
@@ -16939,12 +19486,37 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
       const vs = bk ? bk.getVerificationState(sess) : null;
       const isAr = lang === 'ar';
       body.innerHTML = `
-        <div class="setting-row">
-          <span>${t('settings_username', lang)}</span>
-          ${sess
-            ? `<strong>${escHtml(sess.username)}</strong>`
-            : `<input id="ac-user" class="input-field" style="width:180px;margin:0;" maxlength="16" value="${escHtml(s.username || 'Player')}">`}
-        </div>
+        ${(() => {
+          const cd = getUsernameCooldownInfo(s);
+          const accts = getLocalAccountsList();
+          if (!accts.some((a) => a.accountId === s.accountId)) { syncCurrentSaveToAccountList(s); }
+          const freshAccts = getLocalAccountsList();
+          return `
+            <div class="hd-pack-card" style="margin:6px 0;">
+              <div class="row-between">
+                <strong>${isAr ? 'الحسابات على هذا الجهاز' : 'Device Accounts (No passwords stored)'}</strong>
+                <span style="font-size:11px;color:var(--muted);">${freshAccts.length} profile${freshAccts.length === 1 ? '' : 's'}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+                ${freshAccts.map((a) => `
+                  <button type="button" data-sw-acc="${escHtml(a.accountId)}" class="btn ${a.accountId === s.accountId ? 'btn-primary' : ''}" style="min-height:34px;padding:4px 10px;">
+                    ${escHtml(a.username || 'Player')}${a.accountId === s.accountId ? ' ✓' : ''}
+                  </button>
+                `).join('')}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input id="new-acc-name" class="input-field" style="flex:1;min-width:140px;margin:0;" maxlength="16" placeholder="${isAr ? 'اسم حساب جديد' : 'New account name'}">
+                <button type="button" id="btn-create-acc" class="btn">${isAr ? 'إضافة حساب' : '+ Add Account'}</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span>${t('settings_username', lang)}${cd.blocked ? ` <small style="color:#f59e0b;">(${cd.remainingDays}d cooldown)</small>` : ''}</span>
+              ${sess
+                ? `<strong>${escHtml(sess.username)}</strong>`
+                : `<div style="display:flex;gap:6px;align-items:center;"><input id="ac-user" class="input-field" style="width:150px;margin:0;" maxlength="16" value="${escHtml(s.username || 'Player')}" ${cd.blocked ? 'disabled' : ''}><button type="button" id="ac-user-save" class="btn" style="min-height:34px;padding:4px 10px;" ${cd.blocked ? 'disabled' : ''}>Save</button></div>`}
+            </div>
+          `;
+        })()}
         ${sess ? `<div class="setting-row"><span>${isAr ? 'رمز الصديق' : 'Friend Code'}</span><code>${escHtml(sess.friendCode || '')}</code></div>` : ''}
         ${bk ? `
           <div class="hd-pack-card" style="margin:6px 0;">
@@ -17138,9 +19710,47 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
         };
       }
       const offUser = document.getElementById('ac-user');
-      if (offUser) offUser.onchange = (e) => setVal((sv) => {
-        sv.username = (e.target.value || 'Player').trim().replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16) || 'Player';
+      const offUserSave = document.getElementById('ac-user-save');
+      if (offUser && offUserSave) {
+        offUserSave.onclick = () => {
+          const curSave = loadSave();
+          const cd = getUsernameCooldownInfo(curSave);
+          if (cd.blocked) {
+            showTransientToast(`Username locked for ${cd.remainingDays} more day(s).`);
+            return;
+          }
+          const nextName = (offUser.value || '').trim().replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16);
+          if (!nextName || nextName === curSave.username) return;
+          updateSave((sv) => {
+            sv.username = nextName;
+            sv.usernameChangedAt = Date.now();
+          });
+          syncCurrentSaveToAccountList();
+          showTransientToast(`Username updated to ${nextName} (30-day cooldown started).`);
+          render();
+        };
+      }
+      body.querySelectorAll('[data-sw-acc]').forEach((b) => {
+        b.onclick = () => {
+          const id = b.getAttribute('data-sw-acc');
+          if (id === loadSave().accountId) return;
+          if (switchLocalAccount(id)) {
+            audio.playClick(1.1);
+            render();
+          }
+        };
       });
+      const createAccBtn = document.getElementById('btn-create-acc');
+      if (createAccBtn) {
+        createAccBtn.onclick = () => {
+          const inp = document.getElementById('new-acc-name');
+          const nm = (inp?.value || '').trim();
+          if (!nm) { showTransientToast('Enter a name for the new account.'); return; }
+          createLocalAccount(nm);
+          audio.playClick(1.2);
+          render();
+        };
+      }
       document.getElementById('ac-exp').onclick = () => {
         const blob = new Blob([exportSaveJson()], { type: 'application/json' });
         const a = document.createElement('a');
@@ -17269,13 +19879,13 @@ function showPlayMenu(onBack, initialInvite = null) {
   let state = {
     mode: 'arena_strike',
     network: initialInvite ? 'multi' : 'single',
-    difficulty: 'normal',
-    botCount: 9,
-    mapId: 'citadel_tri',
+    difficulty: (save.settings && save.settings.lastDifficulty) || 'normal',
+    botCount: Math.min(9, Math.max(1, Number(save.settings && save.settings.botCount) || 9)),
+    mapId: (save.settings && save.settings.lastMapId && MAPS[save.settings.lastMapId]) ? save.settings.lastMapId : 'citadel_tri',
     queueType: 'unranked',
     ruleset: save.ruleset === 'pro' ? 'pro' : 'normal',
     accuracyMode: (save.settings && save.settings.accuracyMode === 'easy') ? 'easy' : 'normal',
-    oneShot: false
+    oneShot: Boolean(save.settings && save.settings.lastOneShot)
   };
 
   const renderMapPickerHtml = (selectedId, prefix) => {
@@ -17342,7 +19952,8 @@ function showPlayMenu(onBack, initialInvite = null) {
       const engine = new MatchEngine(matchCfg, matchCfg.online ? net : null, (result) => {
         net.leave();
         if (result && result.switchToBots) {
-          launchMatch({ ...matchCfg, online: false, ranked: false, difficulty: 'normal', botCount: 9 });
+          const svBots = Math.min(9, Math.max(1, Number(matchCfg.botCount ?? loadSave().settings?.botCount) || 9));
+          launchMatch({ ...matchCfg, online: false, ranked: false, difficulty: matchCfg.difficulty || loadSave().settings?.lastDifficulty || 'normal', botCount: svBots });
           return;
         }
         if (result && result.finished) showResults(result, () => launchMatch(matchCfg));
@@ -17366,19 +19977,42 @@ function showPlayMenu(onBack, initialInvite = null) {
       ? (rr.privateCapReached ? t('private_cap_reached', lang) : `${t('private_rated', lang)} (${rr.privateCount}/${rr.privateCap})`)
       : '';
     const multLabel = rr ? `${rr.rulesetMult === 1.3 ? t('ruleset_pro', lang) : t('ruleset_normal', lang)}` : '';
+    const summary = Array.isArray(res.actorsSummary) ? res.actorsSummary : [];
+    const matchMvp = summary[0] || null;
+    const myTeam = summary.find((a) => a.isLocal)?.team || 'sun';
+    const teamMvp = summary.find((a) => a.team === myTeam) || null;
     screen.innerHTML = `
       <div class="card-panel" style="margin:auto;text-align:center;">
         <h1 style="margin:0;color:${res.won ? '#4ade80' : '#f87171'}">${title}</h1>
         <p style="color:var(--muted)">Kills: ${res.stats.kills} • Deaths: ${res.stats.deaths} • Headshots: ${res.stats.headshots} • Damage: ${Math.round(res.stats.damage)}</p>
+        ${matchMvp ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0;">
+          <span class="mvp-badge">★ MATCH MVP: ${escHtml(matchMvp.name)}</span>
+          ${teamMvp && teamMvp.id !== matchMvp.id ? `<span class="mvp-badge" style="border-color:#38bdf8;color:#7dd3fc;">TEAM MVP: ${escHtml(teamMvp.name)}</span>` : ''}
+        </div>` : ''}
         ${rr ? `
           <div style="display:inline-flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(15,23,42,0.8);border-radius:12px;margin:10px 0;">
             ${renderRankBadgeSvg(rr.afterInfo, 42)}
             <div style="text-align:start;">
               <strong>${t(rr.afterInfo.tier.nameKey, lang)} ${rr.afterInfo.division} (${rr.afterInfo.rating} pts)</strong>
-              <div style="font-size:12px;color:${rr.delta > 0 ? '#4ade80' : rr.delta < 0 ? '#f87171' : '#94a3b8'}">${rr.delta >= 0 ? '+' : ''}${rr.delta} Rating • ${multLabel}${rr.rankedUp ? ' • RANK UP!' : ''}</div>
+              <div style="font-size:12px;color:${rr.delta > 0 ? '#4ade80' : rr.delta < 0 ? '#f87171' : '#94a3b8'}">${rr.delta >= 0 ? '+' : ''}${rr.delta} Rating • ${multLabel}${rr.rankedUp ? ' • RANK UP!' : ''}${rr.cpEarned ? ` • +${rr.cpEarned} CP!` : ''}</div>
               ${privNote ? `<div style="font-size:11px;color:#fbbf24;margin-top:2px;">${privNote}</div>` : ''}
             </div>
           </div>
+        ` : ''}
+        ${summary.length ? `
+          <table class="res-table">
+            <thead><tr><th>Player</th><th>Agent</th><th>K / D / A</th><th>Score</th></tr></thead>
+            <tbody>
+              ${summary.slice(0, 10).map((a) => `
+                <tr class="${a.isLocal ? 'res-row-me' : ''}">
+                  <td>${escHtml(a.name)}${matchMvp && a.id === matchMvp.id ? ' <span class="mvp-badge">MVP</span>' : ''}</td>
+                  <td>${escHtml(a.agent || 'Zey')}</td>
+                  <td>${a.kills} / ${a.deaths} / ${a.assists}</td>
+                  <td>${Math.max(0, a.score)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
         ` : ''}
         <div class="row-between" style="margin-top:16px;">
           <button id="res-menu" class="btn">${partyMgr.isActive() ? t('party_lobby', lang) : t('main_menu', lang)}</button>
@@ -17594,7 +20228,7 @@ function showPlayMenu(onBack, initialInvite = null) {
           </div>
         `;
         document.getElementById('fs-create').onclick = openCreateServerView;
-        document.getElementById('fs-bots').onclick = () => launchMatch({ mode: state.mode, ruleset: loadSave().ruleset || 'normal', mapId: state.mapId, seed: 1337, online: false, ranked: false, oneShot: state.oneShot, difficulty: 'normal', botCount: 9 });
+        document.getElementById('fs-bots').onclick = () => launchMatch({ mode: state.mode, ruleset: loadSave().ruleset || 'normal', mapId: state.mapId, seed: 1337, online: false, ranked: false, oneShot: state.oneShot, difficulty: state.difficulty || 'normal', botCount: state.botCount || 9 });
         return;
       }
 
@@ -17782,6 +20416,21 @@ function showPlayMenu(onBack, initialInvite = null) {
       </header>
       <div class="sub-body">
         <div class="sub-scroll">
+          <div style="font-size:11px;color:#94a3b8;font-weight:800;margin-bottom:4px;">QUEUE</div>
+          <div class="queue-chip-row">
+            ${[
+              { id: 'unranked', label: 'Unrated', mode: 'arena_strike', net: 'single' },
+              { id: 'competitive', label: 'Competitive', mode: 'arena_strike', net: 'multi', ranked: true },
+              { id: 'swiftplay', label: 'Swiftplay', mode: 'arena_strike', net: 'single' },
+              { id: 'skirmish', label: 'Skirmish 2v2', mode: 'skirmish', net: 'single' },
+              { id: 'deathmatch', label: 'Deathmatch', mode: 'ffa_classic', net: 'single' },
+              { id: 'tdm', label: 'Team DM', mode: 'tdm', net: 'single' },
+              { id: 'escalation', label: 'Escalation', mode: 'gun_game', net: 'single' },
+              { id: 'spike_rush', label: 'Spike Rush', mode: 'arena', net: 'single' },
+              { id: 'custom', label: 'Custom', mode: 'arena_strike', net: 'multi' },
+              { id: 'range', label: 'Enter Range', mode: 'arena', net: 'single', bots: 1 }
+            ].map((q) => `<button type="button" data-qchip="${q.id}" data-qmode="${q.mode}" data-qnet="${q.net}" data-qranked="${q.ranked ? '1' : '0'}" data-qbots="${q.bots || ''}" class="queue-chip ${state.queueType === q.id ? 'active' : ''}">${q.label}</button>`).join('')}
+          </div>
           <div class="grid-2">
             ${GAME_MODE_ORDER.map((mId) => {
               const md = GAME_MODES[mId];
@@ -17837,6 +20486,7 @@ function showPlayMenu(onBack, initialInvite = null) {
             <select id="sp-sniper" class="select-field" style="width:auto;">
               <option value="falcon" ${(state.sniperWeapon||'skyline')==='falcon'?'selected':''}>Falcon (Light Scout • x2/x3.5)</option>
               <option value="skyline" ${(state.sniperWeapon||'skyline')==='skyline'?'selected':''}>Skyline (Balanced • x2.5/x5)</option>
+              <option value="viper" ${(state.sniperWeapon||'skyline')==='viper'?'selected':''}>Viper (Semi-Auto • x2/x4)</option>
               <option value="titan" ${(state.sniperWeapon||'skyline')==='titan'?'selected':''}>Titan (Heavy Cannon • x3/x6/x8)</option>
             </select>
           </div>
@@ -17848,7 +20498,7 @@ function showPlayMenu(onBack, initialInvite = null) {
       `;
       actHost.innerHTML = `
         <h3 style="margin:0">${curModeDef.name}</h3>
-        <p style="color:var(--muted);font-size:13px">${t('map_label', lang)}: ${t('map_' + state.mapId, lang)} • ${state.ruleset === 'pro' ? t('ruleset_pro', lang) : t('ruleset_normal', lang)} • ${curModeDef.abilities ? 'Abilities ON' : 'No Abilities'}</p>
+        <p style="color:var(--muted);font-size:13px">${t('map_label', lang)}: ${t('map_' + state.mapId, lang)} • ${state.ruleset === 'pro' ? t('ruleset_pro', lang) : t('ruleset_normal', lang)} • ${state.botCount} Bots • ${curModeDef.abilities ? 'Abilities ON' : 'No Abilities'}</p>
         <button id="sp-start" class="btn btn-primary" style="margin-top:auto;">${t('start_match', lang)}</button>
       `;
       optHost.querySelectorAll('[data-rs-sp]').forEach((b) => {
@@ -17865,19 +20515,34 @@ function showPlayMenu(onBack, initialInvite = null) {
           renderSetup();
         };
       });
-      document.getElementById('sp-diff').onchange = (e) => { state.difficulty = e.target.value; };
+      document.getElementById('sp-diff').onchange = (e) => {
+        state.difficulty = e.target.value;
+        updateSave((sv) => { sv.settings.lastDifficulty = state.difficulty; });
+      };
       optHost.querySelectorAll('[data-map-sp]').forEach((b) => {
-        b.onclick = () => { state.mapId = b.getAttribute('data-map-sp'); renderSetup(); };
+        b.onclick = () => {
+          state.mapId = b.getAttribute('data-map-sp');
+          updateSave((sv) => { sv.settings.lastMapId = state.mapId; });
+          renderSetup();
+        };
       });
       const snipEl = document.getElementById('sp-sniper');
       if (snipEl) snipEl.onchange = (e) => { state.sniperWeapon = e.target.value; };
       const botsEl = document.getElementById('sp-bots');
-      if (botsEl) botsEl.oninput = (e) => {
-        state.botCount = Number(e.target.value);
+      const applyBotCount = (val) => {
+        state.botCount = Math.min(9, Math.max(1, Math.round(Number(val) || 9)));
+        updateSave((sv) => { sv.settings.botCount = state.botCount; });
         const bv = document.getElementById('sp-bots-val');
         if (bv) bv.textContent = String(state.botCount);
       };
-      document.getElementById('sp-one').onchange = (e) => { state.oneShot = e.target.checked; };
+      if (botsEl) {
+        botsEl.oninput = (e) => applyBotCount(e.target.value);
+        botsEl.onchange = (e) => applyBotCount(e.target.value);
+      }
+      document.getElementById('sp-one').onchange = (e) => {
+        state.oneShot = e.target.checked;
+        updateSave((sv) => { sv.settings.lastOneShot = state.oneShot; });
+      };
       document.getElementById('sp-start').onclick = () => {
         audio.playClick(1.2);
         launchMatch({
@@ -17960,6 +20625,21 @@ function showPlayMenu(onBack, initialInvite = null) {
         renderSetup();
       };
     });
+    screen.querySelectorAll('[data-qchip]').forEach((qb) => {
+      qb.onclick = () => {
+        const qid = qb.getAttribute('data-qchip');
+        const qmode = qb.getAttribute('data-qmode') || 'arena_strike';
+        const qnet = qb.getAttribute('data-qnet') || 'single';
+        const qbots = qb.getAttribute('data-qbots');
+        state.queueType = qid;
+        state.mode = qmode;
+        state.network = qnet;
+        if (qbots) state.botCount = Math.max(1, Number(qbots) || 1);
+        if (state.mode === 'arena_strike' && !MAPS[state.mapId]?.isSpikeMap) state.mapId = 'citadel_tri';
+        audio.playClick(1.0);
+        renderSetup();
+      };
+    });
     document.getElementById('n-single').onclick = () => { state.network = 'single'; renderSetup(); };
     document.getElementById('n-multi').onclick = () => { state.network = 'multi'; renderSetup(); };
   };
@@ -17971,11 +20651,11 @@ function showPlayMenu(onBack, initialInvite = null) {
       ruleset: customOpts.ruleset || state.ruleset
     } : {
       mode: state.mode,
-      ranked: state.queueType === 'ranked',
-      shortGame: state.queueType === 'short',
+      ranked: state.queueType === 'ranked' || state.queueType === 'competitive',
+      shortGame: state.queueType === 'short' || state.queueType === 'swiftplay',
       ruleset: state.ruleset,
       oneShot: state.oneShot,
-      isPrivate: false
+      isPrivate: state.queueType === 'custom'
     };
 
     const showWaitScreen = (html) => {
@@ -18204,23 +20884,25 @@ function showMainMenu(onReplayTutorial) {
 
   screen.innerHTML = `
     ${showMenuAnimBg ? '<div class="menu-anim-bg" aria-hidden="true"></div>' : ''}
-    <header class="menu-topbar">
-      <div class="menu-top-left">
-        <span class="brand-tag" style="padding:8px 12px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid var(--panel-border);">ARENA STRIKE</span>
-        <button id="btn-lang" class="btn btn-ghost">${lang === 'ar' ? 'EN' : 'العربية'}</button>
-        <span id="menu-cache-badge" class="cache-status-badge ${SmartCacheManager.state}" title="Offline map cache status">${escHtml(SmartCacheManager.getLabel(lang))}</span>
-        ${showInstallBtn ? `<button id="btn-install" class="btn btn-primary ${pwaInstallReady ? '' : 'hidden'}">${t('install_app', lang)}</button>` : ''}
-        ${iosHint}
-      </div>
-      <div class="menu-top-right">
-        <div class="profile-badge">
-          ${renderRankBadgeSvg(rank, 32)}
-          <div>
-            <div style="font-weight:800;font-size:14px">${escHtml(save.username || 'Player')}</div>
-            <div style="font-size:11px;color:var(--muted)">${t(rank.tier.nameKey, lang)} ${rank.division}</div>
-          </div>
-        </div>
-      </div>
+    <header class="top-tab-bar">
+      <span class="brand-tag" style="padding:5px 10px;border-radius:7px;background:rgba(15,23,42,0.85);border:1px solid var(--panel-border);font-size:11px;white-space:nowrap;">ARENA STRIKE</span>
+      <button id="nav-play" class="top-tab-btn play-cta">${t('menu_play', lang)}</button>
+      <button id="nav-stats" class="top-tab-btn">Career</button>
+      <button id="nav-agents" class="top-tab-btn">Agents</button>
+      <button id="nav-weapons" class="top-tab-btn">Armory</button>
+      <button id="nav-shop" class="top-tab-btn">Shop</button>
+      <button id="nav-missions" class="top-tab-btn">Missions</button>
+      <button id="nav-maps" class="top-tab-btn">Maps</button>
+      <button id="nav-character" class="top-tab-btn">Locker</button>
+      <button id="nav-settings" class="top-tab-btn">${t('menu_settings', lang)}</button>
+      <button id="nav-help" class="top-tab-btn">Help</button>
+      <span class="top-tab-spacer"></span>
+      <div class="ar-pill" id="menu-ar-pill" title="How to earn AR Points" style="cursor:pointer;">${save.arPoints || 0} AR</div>
+      <div class="cp-pill" id="menu-cp-pill" title="How to earn Champion Points">${save.championPoints || 0} CP</div>
+      <button id="btn-lang" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">${lang === 'ar' ? 'EN' : 'AR'}</button>
+      <span id="menu-cache-badge" class="cache-status-badge ${SmartCacheManager.state}" title="Offline map cache status">${escHtml(SmartCacheManager.getLabel(lang))}</span>
+      ${showInstallBtn ? `<button id="btn-install" class="btn btn-primary ${pwaInstallReady ? '' : 'hidden'}" style="padding:4px 8px;font-size:11px;">${t('install_app', lang)}</button>` : ''}
+      ${iosHint}
     </header>
     ${banner ? `
       <div id="gmail-reminder-banner" class="verify-banner ${banner.urgency}" role="button" tabindex="0">
@@ -18229,17 +20911,17 @@ function showMainMenu(onReplayTutorial) {
       </div>
     ` : ''}
 
-    <div class="menu-body">
-      <nav class="menu-nav">
-        <button id="nav-play" class="btn btn-primary">${t('menu_play', lang)}</button>
-        <button id="nav-character" class="btn">${t('menu_character', lang)}</button>
-        <button id="nav-weapons" class="btn">${t('menu_weapons', lang)}</button>
-        <button id="nav-settings" class="btn">${t('menu_settings', lang)}</button>
-        <button id="nav-stats" class="btn">${t('menu_stats', lang)}</button>
-      </nav>
-      <div class="menu-stage">
+    <div class="menu-body" style="grid-template-columns:1fr;">
+      <div class="menu-stage" style="position:relative;">
         <div id="stage-canvas-host" style="width:100%;height:100%"></div>
-        <div class="stage-caption">${t('preview_label', lang)} • ${save.equippedPrimary.toUpperCase()}</div>
+        <div class="profile-badge" id="menu-profile-badge" style="cursor:pointer;position:absolute;top:12px;right:12px;z-index:10;background:rgba(15,23,42,0.88);padding:8px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);">
+          ${renderRankBadgeSvg(rank, 30)}
+          <div>
+            <div style="font-weight:800;font-size:13px">${escHtml(save.username || 'Player')}</div>
+            <div style="font-size:10px;color:var(--muted)">${t(rank.tier.nameKey, lang)} ${rank.division} • ${(AGENTS[save.equippedAgent || 'zey']?.name) || 'Zey'}</div>
+          </div>
+        </div>
+        <div class="stage-caption">${t('preview_label', lang)} • ${(WEAPONS[save.equippedPrimary]?.name || save.equippedPrimary).toUpperCase()}${save.equippedSkins?.arenful === 'goya_arenful' && save.equippedPrimary === 'arenful' ? ' [GOYA]' : ''}</div>
       </div>
     </div>
   `;
@@ -18291,9 +20973,20 @@ function showMainMenu(onReplayTutorial) {
 
   document.getElementById('nav-play').onclick = () => leaveTo(showPlayMenu);
   document.getElementById('nav-character').onclick = () => leaveTo(showCharacterScreen);
+  document.getElementById('nav-agents').onclick = () => leaveTo(showAgentsScreen);
   document.getElementById('nav-weapons').onclick = () => leaveTo(showWeaponsScreen);
+  document.getElementById('nav-shop').onclick = () => leaveTo(showShopScreen);
+  document.getElementById('nav-missions').onclick = () => leaveTo(showMissionsScreen);
+  document.getElementById('nav-maps').onclick = () => leaveTo(showMapPoolScreen);
   document.getElementById('nav-settings').onclick = () => leaveTo(showSettingsScreen);
   document.getElementById('nav-stats').onclick = () => leaveTo(showStatsScreen);
+  document.getElementById('nav-help').onclick = () => leaveTo((backFn, repFn) => showSettingsScreen(backFn, repFn, 'help'));
+  const profBadge = document.getElementById('menu-profile-badge');
+  if (profBadge) profBadge.onclick = () => leaveTo(showStatsScreen);
+  const arPill = document.getElementById('menu-ar-pill');
+  if (arPill) arPill.onclick = () => showCurrencyInfoModal('ar');
+  const cpPill = document.getElementById('menu-cp-pill');
+  if (cpPill) cpPill.onclick = () => showCurrencyInfoModal('cp');
 
   if (vstate && vstate.expired) {
     showVerifyBlockScreen(() => showMainMenu(onReplayTutorial));

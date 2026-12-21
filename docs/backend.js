@@ -1011,6 +1011,146 @@
     }
   }
 
+  // Task 18: Sharded region+time-bucket lobbies (Spark-plan friendly, small paths, no heavy listeners)
+  function getRegionBucketKey(region = 'auto', nowMs = Date.now()) {
+    const cleanReg = String(region || 'auto').toLowerCase().replace(/[^a-z]/g, '') || 'auto';
+    const bucket = Math.floor(nowMs / (30 * 60 * 1000)); // 30-min rolling bucket
+    return `${cleanReg}_${bucket}`;
+  }
+
+  async function registerShardedRoom(roomOpts = {}) {
+    if (!isOnline()) return { ok: false, offline: true };
+    const code = sanitizeVoiceKey(roomOpts.code || '').toUpperCase().slice(0, 8);
+    if (!code) return { ok: false, error: 'invalid_code' };
+    try {
+      const inst = await ensureFirebase();
+      const { dbMod, db } = inst;
+      const bucket = getRegionBucketKey(roomOpts.region || 'auto');
+      const ref = dbMod.ref(db, `lobbies/${bucket}/${code}`);
+      const payload = {
+        c: code,
+        n: String(roomOpts.name || 'Room').slice(0, 22),
+        m: String(roomOpts.mode || 'arena_strike').slice(0, 20),
+        r: roomOpts.ranked ? 1 : 0,
+        map: String(roomOpts.mapId || 'yard').slice(0, 16),
+        p: Math.min(10, Math.max(1, Number(roomOpts.playerCount) || 1)),
+        mp: Math.min(10, Math.max(2, Number(roomOpts.maxPlayers) || 10)),
+        h: String(roomOpts.hostPeerId || '').slice(0, 64),
+        reg: String(roomOpts.region || 'auto').slice(0, 8),
+        ping: Math.max(0, Math.round(Number(roomOpts.hostPing) || 0)),
+        ts: Date.now()
+      };
+      await dbMod.set(ref, payload);
+      if (typeof dbMod.onDisconnect === 'function') {
+        dbMod.onDisconnect(ref).remove().catch(() => {});
+      }
+      return { ok: true, bucket, code };
+    } catch (err) {
+      return { ok: false, error: mapFirebaseError(err) };
+    }
+  }
+
+  async function cleanupShardedRoom(region, code) {
+    if (!isOnline() || !fb || !code) return { ok: false };
+    try {
+      const { dbMod, db } = fb;
+      const safeCode = sanitizeVoiceKey(code).toUpperCase().slice(0, 8);
+      await Promise.allSettled([
+        dbMod.remove(dbMod.ref(db, `lobbies/${getRegionBucketKey(region, Date.now())}/${safeCode}`)),
+        dbMod.remove(dbMod.ref(db, `lobbies/${getRegionBucketKey(region, Date.now() - 30 * 60 * 1000)}/${safeCode}`))
+      ]);
+      return { ok: true };
+    } catch (_) {
+      return { ok: false };
+    }
+  }
+
+  async function listShardedRooms(region = 'auto') {
+    if (!isOnline()) return [];
+    try {
+      const inst = await ensureFirebase();
+      const { dbMod, db } = inst;
+      const now = Date.now();
+      const buckets = [getRegionBucketKey(region, now), getRegionBucketKey(region, now - 30 * 60 * 1000)];
+      const results = [];
+      for (const b of buckets) {
+        const snap = await dbMod.get(dbMod.ref(db, `lobbies/${b}`));
+        if (!snap.exists()) continue;
+        const val = snap.val() || {};
+        Object.values(val).forEach((entry) => {
+          if (!entry || !entry.c) return;
+          if (now - (Number(entry.ts) || 0) > 10 * 60 * 1000) return; // stale cutoff 10 min
+          results.push({
+            code: entry.c,
+            name: entry.n || 'Room',
+            mode: entry.m || 'arena_strike',
+            ranked: Boolean(entry.r),
+            mapId: entry.map || 'yard',
+            playerCount: Number(entry.p) || 1,
+            maxPlayers: Number(entry.mp) || 10,
+            hostPeerId: entry.h || '',
+            region: entry.reg || region,
+            hostPing: Number(entry.ping) || 0
+          });
+        });
+      }
+      return results.slice(0, 25);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  // Task 18: Rate-limited player report submission & moderation sync
+  let lastReportTs = 0;
+  async function submitReport(report = {}) {
+    const now = Date.now();
+    if (now - lastReportTs < 8000) return { ok: false, error: 'rate_limited' };
+    lastReportTs = now;
+    const cur = readStore().session;
+    const entry = {
+      reporterUid: (cur && cur.uid) || 'anon',
+      reporterName: String((cur && cur.username) || report.reporterName || 'Player').slice(0, 20),
+      targetName: String(report.targetName || 'Unknown').slice(0, 24),
+      targetId: String(report.targetId || '').slice(0, 64),
+      reason: String(report.reason || 'other').slice(0, 24),
+      details: String(report.details || '').slice(0, 140),
+      mode: String(report.mode || '').slice(0, 24),
+      roomCode: String(report.roomCode || '').slice(0, 12),
+      ts: now
+    };
+    if (!isOnline()) return { ok: true, queuedOffline: true, entry };
+    try {
+      const inst = await ensureFirebase();
+      const { dbMod, db } = inst;
+      const dayKey = new Date(now).toISOString().slice(0, 10);
+      const rRef = dbMod.push(dbMod.ref(db, `reports/${dayKey}`));
+      await dbMod.set(rRef, entry);
+      return { ok: true, id: rRef.key };
+    } catch (err) {
+      return { ok: false, error: mapFirebaseError(err) };
+    }
+  }
+
+  async function recordModerationPenalty(penalty = {}) {
+    const cur = readStore().session;
+    if (!cur || !cur.uid || !isOnline()) return { ok: false, offline: !isOnline() };
+    try {
+      const inst = await ensureFirebase();
+      const { dbMod, db } = inst;
+      await dbMod.update(dbMod.ref(db, `users/${cur.uid}/moderation`), {
+        kind: String(penalty.kind || 'chat').slice(0, 16),
+        level: Number(penalty.level) || 1,
+        durationSec: Number(penalty.durationSec) || 0,
+        untilMs: Number(penalty.untilMs) || 0,
+        reason: String(penalty.reason || '').slice(0, 64),
+        updatedAt: Date.now()
+      });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: mapFirebaseError(err) };
+    }
+  }
+
   const api = {
     config: FIREBASE_CONFIG,
     firebaseVersion: FIREBASE_VERSION,
@@ -1042,7 +1182,13 @@
     setRoomTransport,
     voiceSignalJoin,
     voiceSignalSend,
-    voiceSignalLeave
+    voiceSignalLeave,
+    getRegionBucketKey,
+    registerShardedRoom,
+    cleanupShardedRoom,
+    listShardedRooms,
+    submitReport,
+    recordModerationPenalty
   };
 
   globalScope.ArenaBackend = api;
