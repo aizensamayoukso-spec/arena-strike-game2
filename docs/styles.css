@@ -1401,3 +1401,26 @@ html, body {
   border-color: #f87171;
   color: #fca5a5;
 }
+
+
+/* ===== v1.28.1: tactical-shooter style red call-to-action buttons (PLAY, FIND MATCH, START) ===== */
+.top-tab-btn.play-cta,
+#mp-solo, #sp-start, #w-start-now {
+  background: linear-gradient(180deg, #ff5a68 0%, #e11d48 55%, #be123c 100%);
+  border: 2px solid #ffd1d6;
+  color: #ffffff;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  box-shadow: 0 0 14px rgba(255, 70, 85, 0.55);
+}
+#mp-solo, #sp-start, #w-start-now { padding: 13px 26px; font-size: 15px; }
+.top-tab-btn.play-cta { padding: 8px 20px; font-size: 13px; }
+.top-tab-btn.active:not(.play-cta) {
+  background: rgba(255, 70, 85, 0.18);
+  border-color: #ff4655;
+  color: #ffffff;
+}
+#mp-solo:active, #sp-start:active, #w-start-now:active, .top-tab-btn.play-cta:active { filter: brightness(1.15); transform: translateY(1px); }

@@ -7577,11 +7577,14 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
     f.minX *= MAP_SCALE; f.maxX *= MAP_SCALE;
     f.minZ *= MAP_SCALE; f.maxZ *= MAP_SCALE;
   });
-  const scalePts = (arr) => arr && arr.forEach((pt) => { pt.x *= MAP_SCALE; pt.z *= MAP_SCALE; });
+  // Spawn point objects are shared between spawnsSun/spawnsMoon/spawnsFfa/safeFallback; scale each object exactly once.
+  const scaledPts = new Set();
+  const scaleOne = (pt) => { if (!pt || scaledPts.has(pt)) return; scaledPts.add(pt); pt.x *= MAP_SCALE; pt.z *= MAP_SCALE; };
+  const scalePts = (arr) => arr && arr.forEach(scaleOne);
   scalePts(world.spawnsSun);
   scalePts(world.spawnsMoon);
   scalePts(world.spawnsFfa);
-  if (world.safeFallback) { world.safeFallback.x *= MAP_SCALE; world.safeFallback.z *= MAP_SCALE; }
+  scaleOne(world.safeFallback);
   if (Array.isArray(world.spikeSites)) {
     world.spikeSites.forEach((st) => {
       st.x *= MAP_SCALE;
@@ -16966,6 +16969,8 @@ function runFirstRunFlow(onDone, forceTutorialOnly = false) {
     }
 
     if (step === 'tutorial') {
+      // Never show the intro tutorial again after it has been displayed once (even if the app is closed mid-way)
+      if (!loadSave().firstRunDone) updateSave((sv) => { sv.firstRunDone = true; }, { skipSync: true });
       const titles = [t('tut_1_t', lang), t('tut_2_t', lang), t('tut_3_t', lang)];
       const descs = [t('tut_1_d', lang), t('tut_2_d', lang), t('tut_3_d', lang)];
       const isLast = tutPage === 2;

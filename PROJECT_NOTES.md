@@ -1,7 +1,7 @@
 # ARENA STRIKE — PROJECT NOTES
 
 ## VERSION
-1.28.0
+1.28.1
 
 ## TASKS
 - TASK 1–15, 19–21: DONE (v1.0.0 – v1.20.1)
@@ -58,3 +58,9 @@
 
 ## KNOWN BUGS
 - None found by static checks (`node --check`, `ASSETS` verification, version sync, size audit). On-device mobile playtest on Infinix Smart 8 Go (PowerVR GE8320) is recommended to tune final touch target spacing and FPS cap.
+
+
+## BUGFIX v1.28.1
+- game.js buildWorld: spawn point objects are shared by spawnsSun/spawnsMoon/spawnsFfa/safeFallback, so MAP_SCALE was applied 2x -> spawns outside bounds, player clamped to wall, weapon clipped. Fixed with a Set (scale each point once).
+- game.js runFirstRunFlow: firstRunDone is set as soon as the intro tutorial is shown (no repeat).
+- styles.css: red CTA style for PLAY tab, Find Match, Start Match.
