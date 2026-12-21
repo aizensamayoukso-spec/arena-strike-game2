@@ -1,6 +1,6 @@
 # ARENA STRIKE: TASKS (do them in THIS order, one after another; status lives in PROJECT_NOTES.md)
 
-Order: 16, 17, 18, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, FINAL.
+Order: 16, 17, 18, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, FINAL.
 DESIGN RULE for tasks 26-36: the game should RESEMBLE a modern tactical mobile shooter (Valorant Mobile style: layout, flow, feel, naming style like Unrated / Competitive / Swiftplay / Premier-like) but use ORIGINAL names, art, icons, sounds and map layouts made by us (procedural canvas/SVG/WebAudio or CC0). Do not copy Riot assets, logos, names of agents/maps/skins, or sounds. Generic mode names are fine.
 Tasks 1 to 15 and 19 to 21 are already implemented (see PROJECT_NOTES.md). Follow the RULES from the start message for every task. Finished tasks are removed from this file between sessions, so every task listed here is still to do unless PROJECT_NOTES.md marks it DONE.
 
@@ -138,6 +138,14 @@ Be honest: build the best REALISTIC version and say at the end what cannot be gu
 4. SPIKE SOUND: planting the spike must play a sound while planting (looping beeps/hum during the plant, a distinct 'planted' sound at the end, and the usual beeping that speeds up as the timer runs out). Defuse must also have its own sound.
 5. START-OF-ROUND AREA: at the start I cannot do anything in the spawn area and cannot see the blue barrier. Make the barrier clearly visible (blue translucent wall), larger (reaching up to a defined limit line near the spawn exit), and use a DOUBLE line (two parallel barrier lines) not a single one. During the barrier time I can still buy, use the buy menu, equip abilities, switch weapons and shoot at walls.
 6. Add more tactical-shooter-style features overall (round flow, buy phase, scoreboard, callouts) while keeping everything original.
+
+## TASK 38: CONNECT THE GAME TO SUPABASE (server already written: server/supabase.sql, config in docs/config.js)
+- Add docs/supabase.js (lazy-loaded only when online; load @supabase/supabase-js from a pinned CDN version, offline play must keep working).
+- Accounts: username+password. Use a hidden email `<username_lower>@arena.local` for supabase.auth.signUp/signInWithPassword (email confirmation is OFF), then rpc create_profile(username, deviceId). Device id = random id saved in localStorage.
+- On login/app start: rpc touch_profile(deviceId); if banned -> sign out and show reason + until. Before sign-up/login: rpc check_ban(deviceId).
+- Replace local-only points/shop/ranks with server calls: my_profile (AR, CP, owned, role, unlock_all), submit_match(ar) after each match, claim_rank_cp(rank) on first reach, buy_item(itemId) (ids in table items: skin:goya_arenful, agent:pyra, agent:aegis, agent:orbital, agent:pulse - make them match the game ids). role admin/owner => unlock_all.
+- OWNER PANEL screen (visible only if my_profile.is_owner): search user (admin_find_user), add/remove AR/CP (admin_add_points), grant item (admin_grant_item), ban with reason + hours (blank = permanent) + checkboxes ban device / ban IP (admin_ban), unban (admin_unban), bans list, reports list. Mobile friendly, red/dark style.
+- Report button in match -> report_player. Keep Firebase only for rooms/voice signaling, or remove if no longer needed.
 
 ## FINAL TASK: FULL QA AND POLISH (no new big features)
 - Play-test every system: start screen, loading and caching, login (offline and online), tutorial, every Settings tab and every control actually applying, all graphics presets from Very Very Low to Ultra and the resolution options, FPS caps, agent select, Zey and his abilities, all modes, the spike (plant, defuse, explode, drop, pickup), awards, economy and buy menu (buy, sell, request, shields, no double charge), weapons and scopes (scope view clear), spray, crosshair import/export, minimap, chat/quick chat/voice, sounds and announcer, glass, doors, walls and collision, bots (movement, count setting, difficulty), shop and AR Points, accounts, rooms with friends, offline mode, service worker update.

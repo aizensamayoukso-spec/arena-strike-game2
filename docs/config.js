@@ -5,6 +5,9 @@
   'use strict';
   globalScope.ARENA_CONFIG = {
     RELAY_URL: '',
+    // Supabase (public values only: URL + publishable key are SAFE to be in the client; NEVER put the secret key here)
+    SUPABASE_URL: 'https://xqpmtpmfiuqnghltwxen.supabase.co',
+    SUPABASE_KEY: 'sb_publishable_mTDqGqzc5nv8JVc4IpLL5Q_OHYCCQ6W',
     STUN_SERVERS: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' }
