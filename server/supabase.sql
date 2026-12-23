@@ -386,3 +386,6 @@ grant execute on function public.admin_set_role(text, text)      to authenticate
 -- And for your friend (all skins/agents, no panel):
 --   update public.profiles set role = 'admin' where username_lower = 'FRIEND_USERNAME_IN_LOWERCASE';
 -- =====================================================================
+
+-- make Supabase see the new functions immediately
+notify pgrst, 'reload schema';
