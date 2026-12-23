@@ -1,7 +1,7 @@
 # PROJECT_NOTES.md — Arena Strike
 
 ## VERSION
-`1.31.0` (identical in `docs/sw.js`, `docs/pwa.js`, and `docs/version.json`)
+`1.32.0` (identical in `docs/sw.js`, `docs/pwa.js`, and `docs/version.json`)
 
 ## TASKS
 - Task 39 (Bugs first): DONE
@@ -59,10 +59,15 @@
 - Real-device verification on Infinix Smart 8 Go (PowerVR GE8320, 2 GB RAM) has not been executed in this container; JS syntax, `sw.js` asset existence (40/40), and Vite build/lint are verified.
 
 
-## v1.31.0 - TASK 38: Supabase connection
+## v1.32.0 - TASK 38: Supabase connection
 - ADDED docs/supabase.js (adapter, active only when ARENA_CONFIG.SUPABASE_URL/KEY set; takes over ArenaBackend.signUp/signIn/signOut/getSession/getVerificationState/onAuthChange/resumeSessionIfOnline/submitReport), docs/vendor/supabase.js (supabase-js 2.119.2 UMD, local copy, lazy loaded only online).
 - CHANGED docs/game.js: ArenaSBApply (server -> local save mirror), agent + Goya purchases call server buy_item when signed in, match end calls submit_match + claim_rank_cp, real OWNER PANEL (search, +/- AR/CP, grant item, ban with reason/hours/device/IP, unban, bans, reports), 'arena-banned' notice, auth error texts.
 - CHANGED server/supabase.sql: item id agent:pulse_recon, created_at in my_profile (RE-RUN this file in Supabase SQL Editor).
 - Accounts use a hidden email <username>@arena-strike.com (config SUPABASE_EMAIL_DOMAIN). Supabase 'Confirm email' must be OFF.
 - Tested with a mock Supabase server (Playwright route interception) that mirrors the SQL rules; NOT tested against the real Supabase project.
 - Firebase code stays for friends/rooms/voice (these need their own auth and are not connected to Supabase accounts yet).
+
+
+## v1.32.0 (batch 1 of the user's detailed spec)
+DONE: sign-in/sign-up required (offline-guest button removed); sign-up hang hardening (auth lock bypass + 20s timeouts in docs/supabase.js); cosmetic sprays removed everywhere (settings, keybind, shop, code); ONE SHOT hidden/forced off; play screen chips = Unrated, Competitive, Swiftplay, Bots (Offline), Custom Game, Enter Range (old mode cards hidden); recoil climb x0.62; Goya skin: more white filaments + more red crystal shards + pulsing red glow in preview.
+NOT DONE (next batches, see user spec): new lobby layout (top bar, quests/missions, party slots with player cards, friends drawer with NAME#CODE + notes, news column), Custom Game screen, spike hold-to-plant in blue zone + defenders/attackers rules + side swap every 6 rounds, thrown smoke sphere (Zey), flash delay/blue 1.5s, agent kits reworked, ability tray (small icons), HP/shield numbers check, kill feed layout, finisher flower animation for Goya kills, knife melee model, badges/charms collection, spectate in Career, map rework, perf on weak phones.

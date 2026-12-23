@@ -1,5 +1,5 @@
 {
-  "version": "1.31.0",
+  "version": "1.32.0",
   "minVersion": "1.0.0",
-  "notes": "Arena Strike 1.31.0 - Fixed Spike site scaling bug (world.sites vs spikeSites) and hidden plant rings in Unrated/Competitive/Swiftplay, enlarged Spike maps to 2.0x (4x footprint), added huge 3-site Sunspire & 2v2 Steps maps with walkable ramps, upgraded twisted-branch Goya 3D rifle, crimson double-ring kill gem emblem & beveled ACE banner, and staggered 5-card obsidian-gold lobby deck."
+  "notes": "Arena Strike 1.32.0 - sign-in required (no offline guest), sign-up timeouts + lock fix, sprays removed, ONE SHOT removed, modes: Unrated/Competitive/Swiftplay/Bots/Custom, softer recoil climb, richer Goya skin"
 }

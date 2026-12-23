@@ -72,7 +72,9 @@
     if (!clientPromise) {
       clientPromise = loadLib().then(function (lib) {
         client = lib.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'arena-sb-auth' }
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'arena-sb-auth',
+            // no cross-tab lock: the browser Navigator Lock can hang sign-up on some phones/webviews
+            lock: async function (_name, _timeout, fn) { return await fn(); } }
         });
         return client;
       });
@@ -81,13 +83,20 @@
   }
   async function rpc(name, args) {
     var c = await getClient();
-    var r = await c.rpc(name, args || {});
+    var r = await withTimeout(c.rpc(name, args || {}), 20000);
     if (r.error) throw r.error;
     return r.data;
   }
 
+  function withTimeout(promise, ms) {
+    var t;
+    var timeout = new Promise(function (_, rej) { t = setTimeout(function () { rej(new Error('timeout')); }, ms); });
+    return Promise.race([promise, timeout]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); throw e; });
+  }
+
   function mapErr(e) {
     var m = String((e && (e.message || e.error_description || e.error)) || e || '').toLowerCase();
+    if (m === 'timeout') return 'timeout';
     if (!isOnline() || m.indexOf('failed to fetch') >= 0 || m.indexOf('networkerror') >= 0 || m.indexOf('lib_load_failed') >= 0) return 'offline';
     if (m.indexOf('invalid login') >= 0 || m.indexOf('invalid_credentials') >= 0) return 'invalid_credentials';
     if (m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0 || m.indexOf('username taken') >= 0 || m.indexOf('user_already_exists') >= 0) return 'username_taken';
@@ -141,11 +150,11 @@
     if (password.length < 6) return { ok: false, error: 'weak_password' };
     if (!isOnline()) return { ok: false, error: 'offline' };
     try {
-      var c = await getClient();
+      var c = await withTimeout(getClient(), 20000);
       var ban = await rpc('check_ban', { p_device: deviceId() });
       if (ban && ban.banned) return { ok: false, error: 'banned', reason: ban.reason || '', until: ban.until || null };
       var email = v.usernameLower + '@' + EMAIL_DOMAIN;
-      var r = await c.auth.signUp({ email: email, password: password });
+      var r = await withTimeout(c.auth.signUp({ email: email, password: password }), 20000);
       if (r.error) return { ok: false, error: mapErr(r.error) };
       if (!r.data || !r.data.session) return { ok: false, error: 'email_confirm_on' };
       var p = await rpc('create_profile', { p_username: v.username, p_device: deviceId() });
@@ -169,7 +178,7 @@
       var c = await getClient();
       var ban0 = await rpc('check_ban', { p_device: deviceId() });
       if (ban0 && ban0.banned) return { ok: false, error: 'banned', reason: ban0.reason || '', until: ban0.until || null };
-      var r = await c.auth.signInWithPassword({ email: v.usernameLower + '@' + EMAIL_DOMAIN, password: password });
+      var r = await withTimeout(c.auth.signInWithPassword({ email: v.usernameLower + '@' + EMAIL_DOMAIN, password: password }), 20000);
       if (r.error) return { ok: false, error: mapErr(r.error) };
       var t = await rpc('touch_profile', { p_device: deviceId() });
       if (t && t.banned) {

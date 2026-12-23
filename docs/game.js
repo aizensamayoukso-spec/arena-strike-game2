@@ -2369,7 +2369,6 @@ function createDefaultSave() {
       fov: 75,
       viewmodel: { side: 'right', x: 0, y: 0, z: 0, fov: 68, showHands: true },
       enemyOutline: { enabled: true, preset: 'red', color: '#ef4444', thickness: 1.0, opacity: 0.9 },
-      spray: { enabled: true, size: 1.0, opacity: 0.85, selectedId: 'ez' },
       botCount: 9,
       lastDifficulty: 'normal',
       lastMapId: 'citadel_tri',
@@ -2377,7 +2376,7 @@ function createDefaultSave() {
       keybinds: {
         forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
         jump: 'Space', crouch: 'KeyC', walk: 'ShiftLeft',
-        reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB', spray: 'KeyT',
+        reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB',
         slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3'
       },
       mousebinds: { fire: 0, scope: 2 },
@@ -2466,7 +2465,7 @@ function createDefaultSave() {
     },
     arPoints: 0,
     usernameChangedAt: 0,
-    ownedItems: { charm: [], color: [], spray: ['ez'], title: ['rookie'], banner: ['slate'] },
+    ownedItems: { charm: [], color: [], title: ['rookie'], banner: ['slate'] },
     equippedTitle: 'rookie',
     equippedBanner: 'slate',
     equippedCharm: null,
@@ -2914,8 +2913,6 @@ function migrateSaveObj(obj) {
   if (!obj.ownedItems || typeof obj.ownedItems !== 'object') obj.ownedItems = {};
   if (!Array.isArray(obj.ownedItems.charm)) obj.ownedItems.charm = [];
   if (!Array.isArray(obj.ownedItems.color)) obj.ownedItems.color = [];
-  if (!Array.isArray(obj.ownedItems.spray)) obj.ownedItems.spray = ['ez'];
-  else if (!obj.ownedItems.spray.includes('ez')) obj.ownedItems.spray.unshift('ez');
   if (!Array.isArray(obj.ownedItems.title)) obj.ownedItems.title = ['rookie'];
   else if (!obj.ownedItems.title.includes('rookie')) obj.ownedItems.title.unshift('rookie');
   if (!Array.isArray(obj.ownedItems.banner)) obj.ownedItems.banner = ['slate'];
@@ -2983,21 +2980,14 @@ function migrateSaveObj(obj) {
       thickness: chClamp(eo.thickness, 0.5, 2.5, 1.0),
       opacity: chClamp(eo.opacity, 0.2, 1.0, 0.9)
     };
-    const sp = obj.settings.spray || {};
-    obj.settings.spray = {
-      enabled: sp.enabled !== false,
-      size: chClamp(sp.size, 0.4, 2.0, 1.0),
-      opacity: chClamp(sp.opacity, 0.05, 1.0, 0.85),
-      selectedId: typeof sp.selectedId === 'string' && sp.selectedId ? sp.selectedId : 'ez'
-    };
     obj.settings.botCount = Math.min(9, Math.max(1, Math.round(chClamp(obj.settings.botCount, 1, 9, 9))));
     if (!['easy', 'normal', 'hard', 'expert', 'extreme'].includes(obj.settings.lastDifficulty)) obj.settings.lastDifficulty = 'normal';
     if (typeof obj.settings.lastMapId !== 'string' || !obj.settings.lastMapId) obj.settings.lastMapId = 'citadel_tri';
-    obj.settings.lastOneShot = Boolean(obj.settings.lastOneShot);
+    obj.settings.lastOneShot = false;
     const dk = {
       forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
       jump: 'Space', crouch: 'KeyC', walk: 'ShiftLeft',
-      reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB', spray: 'KeyT',
+      reload: 'KeyR', inspect: 'KeyF', buy: 'KeyB',
       slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3'
     };
     obj.settings.keybinds = { ...dk, ...(obj.settings.keybinds && typeof obj.settings.keybinds === 'object' ? obj.settings.keybinds : {}) };
@@ -5985,6 +5975,17 @@ function buildWeaponMesh(THREE, weapon, skinCfg = null, quality = 'high') {
     // Twisted thorn collar rings
     [0.04, 0.20, 0.38, 0.56].forEach((zPos, i) => {
       add(new THREE.TorusGeometry(0.040 - i * 0.003, 0.007, 5, 10), i % 2 === 0 ? matBranchHi : matBranch, 0, 0.016, zPos, 0.32 * (i % 2 === 0 ? 1 : -1), 0.24, 0);
+    });
+    // Extra fine white filaments spiralling around the body + more crimson crystal shards
+    const threadCount = isLow ? 8 : 18;
+    for (let k = 0; k < threadCount; k++) {
+      const tz = -0.20 + (k / threadCount) * 1.0;
+      const ang = k * 2.4;
+      const rr = 0.034 + (k % 3) * 0.006;
+      add(new THREE.BoxGeometry(0.006, 0.006, 0.11), matBranchHi, Math.cos(ang) * rr, 0.016 + Math.sin(ang) * rr, tz, Math.sin(ang) * 0.5, Math.cos(ang) * 0.4, ang);
+    }
+    [[0.0, -0.045, 0.06], [0.03, -0.03, 0.30], [-0.03, 0.05, 0.50], [0.0, 0.06, 0.78]].forEach(([cx, cy, cz], i) => {
+      add(new THREE.OctahedronGeometry(0.014 + 0.004 * (i % 3), 0), matCrystalBright, cx, cy, cz, 0.3 * i, 0.5, 0);
     });
     // Delicate crimson leaf accents clinging along branches
     [
@@ -9999,14 +10000,6 @@ function openLayoutEditor(onClose) {
 // ===== src/game/buyMenu.js =====
 // Arena Strike Buy Menu: weapon categories, prices, stat bars, armor, Buy Last Loadout, and Drop Primary.
 
-// Data-driven spray catalog (starts with 'EZ'; Shop adds unlockable sprays)
-const SPRAYS = {
-  ez:     { id: 'ez',     name: 'EZ',     price: 0,   accent: '#facc15', secondary: '#38bdf8', defaultOwned: true },
-  gg:     { id: 'gg',     name: 'GG',     price: 250, accent: '#4ade80', secondary: '#f8fafc', defaultOwned: false },
-  boom:   { id: 'boom',   name: 'BOOM',   price: 350, accent: '#fb923c', secondary: '#ef4444', defaultOwned: false },
-  clutch: { id: 'clutch', name: 'CLUTCH', price: 500, accent: '#a78bfa', secondary: '#38bdf8', defaultOwned: false }
-};
-
 // ===== Task 17: Accounts (multi-account switcher, 30-day username cooldown), Shop & AR Points =====
 const ACCOUNTS_LIST_KEY = 'arena_strike_accounts_v1';
 const USERNAME_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
@@ -10170,69 +10163,16 @@ function buyShopItem(itemId) {
   if ((s.arPoints || 0) < item.price) return { ok: false, msg: 'Not enough AR Points' };
   updateSave((sv) => {
     sv.arPoints = Math.max(0, (sv.arPoints || 0) - item.price);
-    if (!sv.ownedItems) sv.ownedItems = { charm: [], color: [], spray: ['ez'], title: ['rookie'], banner: ['slate'] };
+    if (!sv.ownedItems) sv.ownedItems = { charm: [], color: [], title: ['rookie'], banner: ['slate'] };
     if (!Array.isArray(sv.ownedItems[item.type])) sv.ownedItems[item.type] = [];
     if (!sv.ownedItems[item.type].includes(item.id)) sv.ownedItems[item.type].push(item.id);
     if (item.type === 'title') sv.equippedTitle = item.id;
     else if (item.type === 'banner') sv.equippedBanner = item.id;
-    else if (item.type === 'spray') { sv.settings.spray = { ...(sv.settings.spray || {}), selectedId: item.id }; }
     else if (item.type === 'charm') sv.equippedCharm = item.id;
     else if (item.type === 'color') sv.equippedColor = item.id;
   });
   syncCurrentSaveToAccountList();
   return { ok: true, msg: `Unlocked & equipped ${item.name}!` };
-}
-
-const _sprayDataUrlCache = new Map();
-function createSprayCanvas(sprayId = 'ez') {
-  const sp = SPRAYS[sprayId] || SPRAYS.ez;
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 256, 256);
-  // Stylized diamond-stenciled "EZ" spray tag
-  ctx.save();
-  ctx.translate(128, 128);
-  ctx.rotate(-0.08);
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-  ctx.strokeStyle = sp.accent || '#facc15';
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.roundRect(-102, -68, 204, 136, 20);
-  ctx.fill();
-  ctx.stroke();
-  // Corner spray splatter dots
-  ctx.fillStyle = sp.secondary || '#38bdf8';
-  [[-96, -78, 8], [98, -72, 10], [-104, 74, 7], [92, 76, 9], [116, 12, 5], [-116, -8, 6]].forEach(([x, y, r]) => {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.font = '900 108px Impact, "Arial Black", system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = '#0b1020';
-  ctx.strokeText(sp.name || 'EZ', 0, 6);
-  ctx.fillStyle = sp.accent || '#facc15';
-  ctx.fillText(sp.name || 'EZ', 0, 6);
-  // Crisp cyan underline slash
-  ctx.fillStyle = sp.secondary || '#38bdf8';
-  ctx.fillRect(-66, 48, 132, 8);
-  ctx.restore();
-  return c;
-}
-
-function getSprayDataUrl(sprayId = 'ez') {
-  if (_sprayDataUrlCache.has(sprayId)) return _sprayDataUrlCache.get(sprayId);
-  try {
-    const url = createSprayCanvas(sprayId).toDataURL('image/png');
-    _sprayDataUrlCache.set(sprayId, url);
-    return url;
-  } catch (_) {
-    return '';
-  }
 }
 
 function getActorArmorId(actor) {
@@ -13216,7 +13156,6 @@ class MatchEngine {
           this.switchSlot(s);
         }
       },
-      onSpray: () => this.tryPlaceSpray(),
       onCycleSpectate: () => this.cycleSpectateTarget(),
       onSwitchToBots: () => this.switchToBotsFallback(),
       onQuickChat: (idx) => this.sendQuickChat(idx),
@@ -14187,7 +14126,6 @@ class MatchEngine {
       else if (this.abilitiesEnabled && (code === 'KeyX' || e.key === 'x' || e.key === 'X')) this.enterAbilityAim('ult');
       else if (code === 'KeyE' || e.key === 'e' || e.key === 'E') this.spikeKeyHeld = true;
       else if (code === (kb.inspect || 'KeyF')) this.fpRig.triggerInspect();
-      else if (code === (kb.spray || 'KeyT')) this.tryPlaceSpray();
       else if (code === (kb.reload || 'KeyR')) this.startManualReload(true);
       else if (code === (kb.buy || 'KeyB') && isTeamMode(this.config.mode)) this.openArenaBuy();
       else if (code === 'ControlLeft' || (!this.abilitiesEnabled && code === (kb.crouch || 'KeyC'))) { this.local.crouched = !this.local.crouched; }
@@ -14976,7 +14914,7 @@ class MatchEngine {
       const isEasyAcc = (this.config.accuracyMode || this.save.settings.accuracyMode || 'normal') === 'easy';
       // Crisp tap-shots stay near-zero climb; recoil ramps up only during sustained sprays
       const sprayRamp = step < 2 ? 0.18 : step < 4 ? 0.45 : Math.min(1.45, 0.72 + (step - 4) * 0.085);
-      const recoilScale = (isEasyAcc ? 0.5 : 1.0) * sprayRamp;
+      const recoilScale = (isEasyAcc ? 0.5 : 1.0) * sprayRamp * 0.62; // softer climb, snaps back instantly when firing stops
       const kickPitch = (kickPitchDeg * recoilScale * Math.PI) / 180;
       const kickYaw = (kickYawDeg * recoilScale * Math.PI) / 180;
       const nextPitch = Math.min(1.45, p.pitch + kickPitch);
@@ -16234,7 +16172,6 @@ class MatchEngine {
     HDPackManager.disposeMapTextures(null);
     audio.evictAmbienceBuffers(null);
     this.clearAbilityWorldObjects();
-    this.clearSprays();
     if (this.hud) this.hud.destroy();
     if (this.renderer) {
       try { this.renderer.dispose(); } catch (_) {}
@@ -16259,84 +16196,6 @@ class MatchEngine {
     this.activeSmokes = [];
     this.activeFlashes = [];
     if (this.world) this.world.activeSmokes = this.activeSmokes;
-  }
-
-  tryPlaceSpray() {
-    const p = this.local;
-    const spCfg = this.save?.settings?.spray;
-    if (!this.scene || !this.THREE || !this.world || !p || !p.alive) return false;
-    if (spCfg && spCfg.enabled === false) return false;
-    const now = performance.now();
-    if (this._lastSprayAt && now - this._lastSprayAt < 900) return false;
-    const eyeH = p.crouched ? 1.15 : 1.56;
-    const cp = Math.cos(p.pitch);
-    const dx = -Math.sin(p.yaw) * cp;
-    const dy = Math.sin(p.pitch);
-    const dz = -Math.cos(p.yaw) * cp;
-    const hit = raycastWorld(p.x, p.y + eyeH, p.z, dx, dy, dz, this.world, 4.8);
-    if (!hit || hit.hitWallDist <= 0 || !hit.hitWallBox || hit.hitBuyBarrier) return false;
-    const d = hit.hitWallDist;
-    const hx = p.x + dx * d;
-    const hy = p.y + eyeH + dy * d;
-    const hz = p.z + dz * d;
-    const b = hit.hitWallBox;
-    const dMinX = Math.abs(hx - b.minX), dMaxX = Math.abs(hx - b.maxX);
-    const dMinY = Math.abs(hy - b.minY), dMaxY = Math.abs(hy - b.maxY);
-    const dMinZ = Math.abs(hz - b.minZ), dMaxZ = Math.abs(hz - b.maxZ);
-    const m = Math.min(dMinX, dMaxX, dMinY, dMaxY, dMinZ, dMaxZ);
-    let nx = 0, ny = 0, nz = 1;
-    if (m === dMinX) { nx = -1; ny = 0; nz = 0; }
-    else if (m === dMaxX) { nx = 1; ny = 0; nz = 0; }
-    else if (m === dMinY) { nx = 0; ny = -1; nz = 0; }
-    else if (m === dMaxY) { nx = 0; ny = 1; nz = 0; }
-    else if (m === dMinZ) { nx = 0; ny = 0; nz = -1; }
-    else { nx = 0; ny = 0; nz = 1; }
-
-    this._lastSprayAt = now;
-    const sprayId = (spCfg && SPRAYS[spCfg.selectedId]) ? spCfg.selectedId : 'ez';
-    const size = Math.max(0.4, Math.min(2.0, Number(spCfg?.size ?? 1.0)));
-    const opacity = Math.max(0.05, Math.min(1.0, Number(spCfg?.opacity ?? 0.85)));
-    if (!this.sprayPool) this.sprayPool = [];
-    if (!this._sprayTexCache) this._sprayTexCache = new Map();
-    let tex = this._sprayTexCache.get(sprayId);
-    if (!tex) {
-      tex = new this.THREE.CanvasTexture(createSprayCanvas(sprayId));
-      this._sprayTexCache.set(sprayId, tex);
-    }
-    const maxSprays = 8;
-    let mesh = this.sprayPool.length < maxSprays ? null : this.sprayPool.shift();
-    if (!mesh) {
-      const geo = new this.THREE.PlaneGeometry(1.1, 1.1);
-      const mat = new this.THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-      mesh = new this.THREE.Mesh(geo, mat);
-      this.scene.add(mesh);
-    } else {
-      mesh.material.map = tex;
-      mesh.material.opacity = opacity;
-      mesh.material.needsUpdate = true;
-    }
-    mesh.position.set(hx + nx * 0.025, hy + ny * 0.025, hz + nz * 0.025);
-    mesh.lookAt(hx + nx * 2, hy + ny * 2, hz + nz * 2);
-    mesh.scale.setScalar(size);
-    mesh.visible = true;
-    this.sprayPool.push(mesh);
-    audio.playClick(1.45);
-    return true;
-  }
-
-  clearSprays() {
-    if (this.sprayPool) {
-      this.sprayPool.forEach((m) => {
-        if (m.geometry) m.geometry.dispose();
-        if (m.material) m.material.dispose();
-        if (this.scene) this.scene.remove(m);
-      });
-      this.sprayPool = [];
-    }
-    if (this._sprayTexCache) {
-      this._sprayTexCache.forEach((t) => t.dispose?.());
-      this._sprayTexCache.clear();
-    }
   }
 
   enterAbilityAim(abId) {
@@ -17323,7 +17182,6 @@ function runFirstRunFlow(onDone, forceTutorialOnly = false) {
             ${authMode === 'reset'
               ? `<button id="fr-back-in" class="btn btn-ghost" style="min-height:40px;font-size:12px;">${isAr ? 'رجوع لتسجيل الدخول' : 'Back to Sign In'}</button>`
               : `<button id="fr-forgot" class="btn btn-ghost" style="min-height:40px;font-size:12px;">${isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?'}</button>`}
-            <button id="fr-offline" class="btn btn-ghost" style="min-height:40px;font-size:12px;">${isAr ? 'العب بدون حساب (أوفلاين)' : 'Play offline without account'}</button>
           </div>
           ${statusMsg ? `<div id="fr-msg" style="margin-top:10px;font-size:12px;color:${statusColor};line-height:1.4;">${escHtml(statusMsg)}</div>` : ''}
         </div>
@@ -17336,15 +17194,6 @@ function runFirstRunFlow(onDone, forceTutorialOnly = false) {
       const bi = document.getElementById('fr-back-in');
       if (bi) bi.onclick = () => { authMode = 'signin'; statusMsg = ''; render(); };
 
-      document.getElementById('fr-offline').onclick = () => {
-        audio.playClick(0.95);
-        updateSave((s) => {
-          s.offlineGuest = true;
-          if (!s.username) s.username = 'Player';
-        });
-        step = 'tutorial';
-        render();
-      };
 
       document.getElementById('fr-submit').onclick = async () => {
         if (!bk || busy) return;
@@ -17827,6 +17676,15 @@ function renderGoyaPreviewSvg() {
     <path d="M68 35 Q94 56 120 35" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M126 66 Q142 60 154 70" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M133 80 Q148 74 160 84" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+    <path d="M18 50 Q50 34 84 52 T150 38 T214 56 T280 40" fill="none" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+    <path d="M30 38 Q70 60 108 36 T186 54 T256 38" fill="none" stroke="#f1f5f9" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+    <path d="M52 58 Q90 44 128 62 T204 44 T270 52" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+    <path d="M96 33 Q120 50 148 33 T206 40" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M122 60 Q134 72 150 62" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M138 76 Q150 66 164 78" fill="none" stroke="#f1f5f9" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M238 38 Q252 30 266 40 M232 52 Q248 58 264 50" fill="none" stroke="#f8fafc" stroke-width="1.3" stroke-linecap="round"/>
+    <ellipse cx="150" cy="52" rx="120" ry="12" fill="#ff1744" opacity="0.18"><animate attributeName="opacity" values="0.10;0.34;0.10" dur="2.4s" repeatCount="indefinite"/></ellipse>
+    <ellipse cx="146" cy="76" rx="18" ry="16" fill="#ff1744" opacity="0.22"><animate attributeName="opacity" values="0.12;0.42;0.12" dur="2.4s" repeatCount="indefinite"/></ellipse>
     <!-- Radiant red gem tip & reflex crystal -->
     <polygon points="274,40 286,45 274,50 268,45" fill="#ff3b5c" filter="url(#goyaGlow)"/>
     <polygon points="118,28 124,20 130,28 124,34" fill="#ff3b5c" stroke="#f8fafc" stroke-width="1"/>
@@ -18511,9 +18369,7 @@ function showShopScreen(onBack) {
             <span style="font-size:12px;font-weight:900;color:${owned ? '#4ade80' : canAfford ? '#facc15' : '#ef4444'}">${owned ? 'OWNED' : `${it.price} AR`}</span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
-            ${it.type === 'spray'
-              ? `<img src="${getSprayDataUrl(it.id)}" alt="${escHtml(it.name)}" style="width:42px;height:42px;object-fit:contain;border-radius:8px;background:#0b1020;">`
-              : `<div style="width:42px;height:42px;border-radius:8px;background:${it.color};border:2px solid rgba(255,255,255,0.22);flex-shrink:0;"></div>`}
+            <div style="width:42px;height:42px;border-radius:8px;background:${it.color};border:2px solid rgba(255,255,255,0.22);flex-shrink:0;"></div>
             <div style="min-width:0;">
               <div style="font-weight:800;font-size:13px;">${escHtml(it.name)}</div>
               <div style="font-size:11px;color:var(--muted);">${escHtml(it.desc)}</div>
@@ -18861,7 +18717,7 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
       const bindActions = [
         ['forward', 'Move Forward'], ['back', 'Move Back'], ['left', 'Move Left'], ['right', 'Move Right'],
         ['jump', 'Jump'], ['crouch', 'Crouch'], ['walk', 'Walk'],
-        ['reload', 'Reload'], ['inspect', 'Inspect Weapon'], ['buy', 'Buy Menu'], ['spray', 'Spray Wall'],
+        ['reload', 'Reload'], ['inspect', 'Inspect Weapon'], ['buy', 'Buy Menu'],
         ['slot1', 'Primary Weapon'], ['slot2', 'Sidearm'], ['slot3', 'Knife']
       ];
       body.innerHTML = `
@@ -18996,25 +18852,6 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
           <div style="font-size:11px;color:var(--muted);">Uses whole-body outline mesh; automatically switches to cheap silhouette fallback on Very Low / Very Very Low presets.</div>
         </div>
         <div class="ch-section">
-          <div class="ch-section-title">Wall Spray</div>
-          ${(() => {
-            const sp = st.spray || { enabled: true, size: 1.0, opacity: 0.85, selectedId: 'ez' };
-            return `
-              <div class="setting-row"><span>Enable Spray (Key: T / HUD Button)</span><input id="sp-on" type="checkbox" ${sp.enabled !== false ? 'checked' : ''}></div>
-              <div class="setting-row"><span>Spray Size (<strong id="sp-sz-v">${Number(sp.size || 1.0).toFixed(2)}x</strong>)</span><input id="sp-sz" type="range" min="0.4" max="2.0" step="0.05" value="${sp.size || 1.0}"></div>
-              <div class="setting-row"><span>Spray Opacity (<strong id="sp-op-v">${Math.round((sp.opacity ?? 0.85) * 100)}%</strong>)</span><input id="sp-op" type="range" min="0.05" max="1.0" step="0.05" value="${sp.opacity ?? 0.85}"></div>
-              <div class="setting-row"><span>Equipped Spray</span>
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  ${Object.values(SPRAYS).filter((item) => ((s.ownedItems && Array.isArray(s.ownedItems.spray)) ? s.ownedItems.spray : ['ez']).includes(item.id)).map((item) => `
-                    <button type="button" data-spray-id="${item.id}" class="btn ${sp.selectedId === item.id ? 'btn-primary' : ''}" style="padding:4px 8px;display:inline-flex;align-items:center;gap:6px;">
-                      <img src="${getSprayDataUrl(item.id)}" alt="${item.name}" style="width:28px;height:28px;object-fit:contain;opacity:${sp.opacity ?? 0.85};">
-                      <span>${item.name}</span>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            `;
-          })()}
         </div>
         <div class="ch-section">
           <div class="ch-section-title">Match & HUD</div>
@@ -19066,12 +18903,6 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
       document.getElementById('eo-custom').oninput = (e) => setVal((sv) => { sv.settings.enemyOutline.preset = 'custom'; sv.settings.enemyOutline.color = chNormHex(e.target.value, '#ef4444'); });
       document.getElementById('eo-th').oninput = (e) => { const v = Number(e.target.value); document.getElementById('eo-th-v').textContent = v.toFixed(1); setVal((sv) => { sv.settings.enemyOutline.thickness = v; }); };
       document.getElementById('eo-op').oninput = (e) => { const v = Number(e.target.value); document.getElementById('eo-op-v').textContent = v.toFixed(2); setVal((sv) => { sv.settings.enemyOutline.opacity = v; }); };
-      document.getElementById('sp-on').onchange = (e) => setVal((sv) => { sv.settings.spray = { ...(sv.settings.spray || {}), enabled: e.target.checked }; });
-      document.getElementById('sp-sz').oninput = (e) => { const v = Number(e.target.value); document.getElementById('sp-sz-v').textContent = `${v.toFixed(2)}x`; setVal((sv) => { sv.settings.spray = { ...(sv.settings.spray || {}), size: v }; }); };
-      document.getElementById('sp-op').oninput = (e) => { const v = Number(e.target.value); document.getElementById('sp-op-v').textContent = `${Math.round(v * 100)}%`; setVal((sv) => { sv.settings.spray = { ...(sv.settings.spray || {}), opacity: v }; }); };
-      body.querySelectorAll('[data-spray-id]').forEach((b) => {
-        b.onclick = () => setVal((sv) => { sv.settings.spray = { ...(sv.settings.spray || {}), selectedId: b.getAttribute('data-spray-id') }; }, true);
-      });
       body.querySelectorAll('[data-gp-acc]').forEach((b) => {
         b.onclick = () => setVal((sv) => { sv.settings.accuracyMode = b.getAttribute('data-gp-acc') === 'easy' ? 'easy' : 'normal'; }, true);
       });
@@ -20634,7 +20465,7 @@ function showPlayMenu(onBack, initialInvite = null) {
           ${renderRulesetPickerHtml(state.ruleset, 'pt')}
           <div style="font-size:12px;font-weight:700;color:var(--muted);">${t('map_label', lang)}</div>
           ${renderMapPickerHtml(state.mapId, 'pt')}
-          <div class="setting-row"><span>${t('oneshot_toggle', lang)}</span><input id="pt-one" type="checkbox" ${state.oneShot?'checked':''}></div>
+          <div class="setting-row" style="display:none"><span>${t('oneshot_toggle', lang)}</span><input id="pt-one" type="checkbox" ${state.oneShot?'checked':''}></div>
           ${partyMgr.isLeader ? `
             <button id="pt-priv" class="btn btn-primary">${t('party_private', lang)}</button>
             <button id="pt-pub" class="btn">${t('party_public', lang)}</button>
@@ -20822,7 +20653,7 @@ function showPlayMenu(onBack, initialInvite = null) {
             <div class="setting-row"><span>${t('max_players', lang)} (<span id="cs-max-lbl">${srv.maxPlayers}</span>)</span>
               <input id="cs-max" type="range" min="2" max="10" value="${srv.maxPlayers}">
             </div>
-            <div class="setting-row"><span>${t('oneshot_toggle', lang)}</span>
+            <div class="setting-row" style="display:none"><span>${t('oneshot_toggle', lang)}</span>
               <input id="cs-one" type="checkbox" ${srv.oneShot?'checked':''}>
             </div>
           </div>
@@ -20940,19 +20771,15 @@ function showPlayMenu(onBack, initialInvite = null) {
           <div style="font-size:11px;color:#94a3b8;font-weight:800;margin-bottom:4px;">QUEUE</div>
           <div class="queue-chip-row">
             ${[
-              { id: 'unranked', label: 'Unrated', mode: 'arena_strike', net: 'single' },
+              { id: 'unranked', label: 'Unrated', mode: 'arena_strike', net: 'multi' },
               { id: 'competitive', label: 'Competitive', mode: 'arena_strike', net: 'multi', ranked: true },
-              { id: 'swiftplay', label: 'Swiftplay', mode: 'arena_strike', net: 'single' },
-              { id: 'skirmish', label: 'Skirmish 2v2', mode: 'skirmish', net: 'single' },
-              { id: 'deathmatch', label: 'Deathmatch', mode: 'ffa_classic', net: 'single' },
-              { id: 'tdm', label: 'Team DM', mode: 'tdm', net: 'single' },
-              { id: 'escalation', label: 'Escalation', mode: 'gun_game', net: 'single' },
-              { id: 'spike_rush', label: 'Spike Rush', mode: 'arena', net: 'single' },
-              { id: 'custom', label: 'Custom', mode: 'arena_strike', net: 'multi' },
-              { id: 'range', label: 'Enter Range', mode: 'arena', net: 'single', bots: 1 }
+              { id: 'swiftplay', label: 'Swiftplay', mode: 'arena_strike', net: 'multi' },
+              { id: 'bots', label: 'Bots (Offline)', mode: 'arena_strike', net: 'single' },
+              { id: 'custom', label: 'Custom Game', mode: 'arena_strike', net: 'multi' },
+              { id: 'range', label: 'Enter Range', mode: 'arena_strike', net: 'single', bots: 1 }
             ].map((q) => `<button type="button" data-qchip="${q.id}" data-qmode="${q.mode}" data-qnet="${q.net}" data-qranked="${q.ranked ? '1' : '0'}" data-qbots="${q.bots || ''}" class="queue-chip ${state.queueType === q.id ? 'active' : ''}">${q.label}</button>`).join('')}
           </div>
-          <div class="grid-2">
+          <div class="grid-2" style="display:none">
             ${GAME_MODE_ORDER.map((mId) => {
               const md = GAME_MODES[mId];
               const activeCls = state.mode === mId ? (md.abilities ? 'pro' : 'normal') : '';
@@ -20967,7 +20794,7 @@ function showPlayMenu(onBack, initialInvite = null) {
               `;
             }).join('')}
           </div>
-          <div class="grid-2">
+          <div class="grid-2" style="display:none">
             <button id="n-single" class="btn ${state.network === 'single' ? 'btn-primary' : ''}">Offline Practice (Bots)</button>
             <button id="n-multi" class="btn ${state.network === 'multi' ? 'btn-primary' : ''}">Online (Real Players Only)</button>
           </div>
@@ -21015,7 +20842,7 @@ function showPlayMenu(onBack, initialInvite = null) {
         <div class="setting-row"><span>${t('bot_count', lang)} (<strong id="sp-bots-val">${state.botCount}</strong>)</span>
           <input id="sp-bots" type="range" min="1" max="9" value="${state.botCount}">
         </div>
-        <div class="setting-row"><span>${t('oneshot_toggle', lang)}</span><input id="sp-one" type="checkbox" ${state.oneShot?'checked':''}></div>
+        <div class="setting-row" style="display:none"><span>${t('oneshot_toggle', lang)}</span><input id="sp-one" type="checkbox" ${state.oneShot?'checked':''}></div>
       `;
       actHost.innerHTML = `
         <h3 style="margin:0">${curModeDef.name}</h3>
@@ -21089,7 +20916,7 @@ function showPlayMenu(onBack, initialInvite = null) {
         </div>
         <div style="font-size:11px;color:#7dd3fc;margin:4px 0;">Public queues match real players only (no bots). Bots are only in Offline Practice or Private Rooms.</div>
         ${renderRulesetPickerHtml(state.ruleset, 'mp')}
-        <div class="setting-row"><span>${t('oneshot_toggle', lang)}</span><input id="mp-one" type="checkbox" ${state.oneShot?'checked':''}></div>
+        <div class="setting-row" style="display:none"><span>${t('oneshot_toggle', lang)}</span><input id="mp-one" type="checkbox" ${state.oneShot?'checked':''}></div>
         <button id="mp-party" class="btn ${partyMgr.isActive() ? 'btn-primary' : ''}">
           ${partyMgr.isActive() ? `${t('open_party', lang)} (${partyMgr.members.length}/5)` : t('create_party', lang)}
         </button>
