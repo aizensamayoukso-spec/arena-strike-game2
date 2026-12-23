@@ -81,7 +81,8 @@
       createdAt: Number(s.createdAt) || 0,
       updatedAt: Number(s.updatedAt) || 0,
       signedInAt: Number(s.signedInAt) || 0,
-      friendCode: String(s.friendCode || '')
+      friendCode: String(s.friendCode || ''),
+      role: (s.role === 'owner' || s.role === 'admin') ? s.role : 'player'
     };
   }
 
@@ -159,8 +160,23 @@
     if (code === 'auth/user-token-expired') return 'session_expired_relogin';
     if (code === 'auth/too-many-requests') return 'too_many_requests';
     if (code === 'auth/operation-not-allowed') return 'operation_not_allowed';
+    if (code === 'timeout' || code === 'deadline-exceeded') return 'timeout';
     if (code.includes('permission-denied') || String(err && err.message || '').toLowerCase().includes('permission_denied')) return 'permission_denied';
     return code || 'unknown_error';
+  }
+
+  function withTimeout(promise, ms = 10000, errCode = 'timeout') {
+    let timer = null;
+    return Promise.race([
+      Promise.resolve(promise),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(Object.assign(new Error('Request timed out'), { code: errCode }));
+        }, ms);
+      })
+    ]).finally(() => {
+      if (timer) clearTimeout(timer);
+    });
   }
 
   function getSession() {
@@ -224,11 +240,11 @@
     if (!isOnline()) throw Object.assign(new Error('Offline'), { code: 'auth/network-request-failed' });
     if (fbInitPromise) return fbInitPromise;
     fbInitPromise = (async () => {
-      const [appMod, authMod, dbMod] = await Promise.all([
+      const [appMod, authMod, dbMod] = await withTimeout(Promise.all([
         import(`${FIREBASE_CDN}/firebase-app.js`),
         import(`${FIREBASE_CDN}/firebase-auth.js`),
         import(`${FIREBASE_CDN}/firebase-database.js`)
-      ]);
+      ]), 10000, 'timeout');
       const app = appMod.initializeApp(FIREBASE_CONFIG);
       const auth = authMod.getAuth(app);
       try {
@@ -304,7 +320,7 @@
 
   async function lookupUsernameEntry(usernameLower) {
     const inst = await ensureFirebase();
-    const snap = await inst.dbMod.get(inst.dbMod.ref(inst.db, `usernames/${usernameLower}`));
+    const snap = await withTimeout(inst.dbMod.get(inst.dbMod.ref(inst.db, `usernames/${usernameLower}`)), 8000, 'timeout');
     return snap.exists() ? snap.val() : null;
   }
 
@@ -333,7 +349,7 @@
     const hiddenEmail = hiddenEmailFor(v.usernameLower);
     let userCred;
     try {
-      userCred = await inst.authMod.createUserWithEmailAndPassword(inst.auth, hiddenEmail, password);
+      userCred = await withTimeout(inst.authMod.createUserWithEmailAndPassword(inst.auth, hiddenEmail, password), 12000, 'timeout');
     } catch (err) {
       return { ok: false, error: mapFirebaseError(err) };
     }
@@ -343,12 +359,12 @@
 
     // 1. Claim unique username index FIRST (rules require this before writing /users/{uid}).
     try {
-      await inst.dbMod.set(inst.dbMod.ref(inst.db, `usernames/${v.usernameLower}`), {
+      await withTimeout(inst.dbMod.set(inst.dbMod.ref(inst.db, `usernames/${v.usernameLower}`), {
         uid: user.uid,
         loginEmail: hiddenEmail
-      });
+      }), 10000, 'timeout');
     } catch (err) {
-      try { await inst.authMod.deleteUser(user); } catch (_) {}
+      try { await withTimeout(inst.authMod.deleteUser(user), 5000, 'timeout'); } catch (_) {}
       const mapped = mapFirebaseError(err);
       return { ok: false, error: mapped === 'permission_denied' ? 'username_taken' : mapped };
     }
@@ -368,7 +384,7 @@
     );
 
     try {
-      await inst.dbMod.set(inst.dbMod.ref(inst.db, `users/${user.uid}`), profilePayload);
+      await withTimeout(inst.dbMod.set(inst.dbMod.ref(inst.db, `users/${user.uid}`), profilePayload), 10000, 'timeout');
     } catch (err) {
       return { ok: false, error: mapFirebaseError(err) };
     }
@@ -376,7 +392,7 @@
     // Read back exact server createdAt
     let createdAt = nowLocal;
     try {
-      const snap = await inst.dbMod.get(inst.dbMod.ref(inst.db, `users/${user.uid}/createdAt`));
+      const snap = await withTimeout(inst.dbMod.get(inst.dbMod.ref(inst.db, `users/${user.uid}/createdAt`)), 5000, 'timeout');
       if (snap.exists()) createdAt = Number(snap.val()) || nowLocal;
     } catch (_) {}
 
@@ -390,7 +406,8 @@
       createdAt,
       updatedAt: nowLocal,
       signedInAt: nowLocal,
-      friendCode
+      friendCode,
+      role: 'player'
     });
 
     return { ok: true, user: session, createdAt, updatedAt: nowLocal };
@@ -435,14 +452,14 @@
 
     let userCred;
     try {
-      userCred = await inst.authMod.signInWithEmailAndPassword(inst.auth, loginEmail, password);
+      userCred = await withTimeout(inst.authMod.signInWithEmailAndPassword(inst.auth, loginEmail, password), 12000, 'timeout');
     } catch (err) {
       // If user recently confirmed a Gmail change before signing in, retry once with cached pendingGmail.
       const prevSess = readStore().session;
       const candidate = prevSess && prevSess.usernameLower === v.usernameLower ? prevSess.pendingGmail : '';
       if (candidate && candidate !== loginEmail && mapFirebaseError(err) === 'invalid_credentials') {
         try {
-          userCred = await inst.authMod.signInWithEmailAndPassword(inst.auth, candidate, password);
+          userCred = await withTimeout(inst.authMod.signInWithEmailAndPassword(inst.auth, candidate, password), 12000, 'timeout');
           loginEmail = candidate;
         } catch (err2) {
           return { ok: false, error: mapFirebaseError(err2) };
@@ -454,8 +471,8 @@
 
     const user = userCred.user;
     try {
-      await inst.authMod.reload(user);
-      await user.getIdToken(true);
+      await withTimeout(inst.authMod.reload(user), 6000, 'timeout');
+      await withTimeout(user.getIdToken(true), 6000, 'timeout');
     } catch (_) {}
 
     const authEmail = String(user.email || loginEmail);
@@ -465,7 +482,7 @@
     // Fetch cloud profile and resolve conflict by newer updatedAt
     let cloud = null;
     try {
-      const snap = await inst.dbMod.get(inst.dbMod.ref(inst.db, `users/${user.uid}`));
+      const snap = await withTimeout(inst.dbMod.get(inst.dbMod.ref(inst.db, `users/${user.uid}`)), 8000, 'timeout');
       if (snap.exists()) cloud = snap.val();
     } catch (_) {}
 
@@ -832,12 +849,32 @@
     const friend = {
       id: clean,
       name,
+      rank: String((typeof opts === 'object' && opts.rank) || 'Unranked').slice(0, 24),
+      note: String((typeof opts === 'object' && opts.note) || '').slice(0, 120),
       addedAt: Date.now(),
       status: 'offline'
     };
     store.friends.push(friend);
     writeStore(store);
     return { ok: true, friend };
+  }
+
+  async function setFriendNote(friendId, note) {
+    const clean = String(friendId || '').trim().toUpperCase();
+    const store = readStore();
+    const f = store.friends.find((x) => x.id === clean);
+    if (!f) return { ok: false, error: 'not_found' };
+    f.note = String(note || '').trim().slice(0, 120);
+    writeStore(store);
+    return { ok: true, friend: f };
+  }
+
+  async function removeFriend(friendId) {
+    const clean = String(friendId || '').trim().toUpperCase();
+    const store = readStore();
+    store.friends = store.friends.filter((x) => x.id !== clean);
+    writeStore(store);
+    return { ok: true };
   }
 
   async function listFriends() {
@@ -1175,6 +1212,8 @@
     getVerificationState,
     onAuthChange,
     addFriend,
+    setFriendNote,
+    removeFriend,
     listFriends,
     inviteFriend,
     listRooms,

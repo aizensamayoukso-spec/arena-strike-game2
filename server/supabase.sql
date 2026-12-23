@@ -65,13 +65,14 @@ create table if not exists public.audit_log (
   created_at timestamptz not null default now()
 );
 
--- shop catalog (edit ids/prices later in Table Editor > items)
+-- shop catalog (edit ids/prices later in Table Editor > items). Ids match the game: agent:<agentId>, skin:<skinId>
+delete from public.items where id = 'agent:pulse';
 insert into public.items(id, currency, price) values
   ('skin:goya_arenful', 'cp', 150),
   ('agent:pyra',        'ar', 8000),
   ('agent:aegis',       'ar', 8000),
   ('agent:orbital',     'ar', 8000),
-  ('agent:pulse',       'ar', 8000)
+  ('agent:pulse_recon', 'ar', 8000)
 on conflict (id) do update set currency = excluded.currency, price = excluded.price;
 
 -- ---------- security: nobody touches tables directly ----------
@@ -183,6 +184,7 @@ language sql stable security definer set search_path = public as $$
     'id', p.id, 'username', p.username, 'role', p.role,
     'ar_points', p.ar_points, 'champion_points', p.champion_points,
     'owned', to_jsonb(p.owned), 'data', p.data,
+    'created_at', p.created_at,
     'unlock_all', p.role in ('admin','owner'),      -- admin friend + owner get every skin and agent
     'is_owner', p.role = 'owner'
   ) from public.profiles p where p.id = auth.uid();

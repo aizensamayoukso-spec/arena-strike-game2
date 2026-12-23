@@ -1,0 +1,68 @@
+# PROJECT_NOTES.md — Arena Strike
+
+## VERSION
+`1.31.0` (identical in `docs/sw.js`, `docs/pwa.js`, and `docs/version.json`)
+
+## TASKS
+- Task 39 (Bugs first): DONE
+- Task 40 (Account and first launch): DONE
+- Task 41 (Lobby and menus): DONE (staggered 5-card chamfered obsidian-gold banner deck, level hex, signal bars, READY strip, centered FIND MATCH, Goya featured spotlight & patch notes card, friends strip)
+- Task 42 (Modes): DONE
+- Task 43 (Maps): DONE (fixed `world.spikeSites` -> `world.sites` scaling bug & 1:1 plant-zone radius, fixed hidden blue plant rings on Unrated/Competitive/Swiftplay, enlarged Spike maps to `2.0x` / 4× area with extended far clip plane, added huge 3-site `sunspire_abc` and symmetrical `skirmish_steps` 2v2 arena with walkable ramps)
+- Task 44 (HUD and controls): DONE (numeric HP & blue shield, no bars; compact icon-only ability buttons w/ charge pips; spray & danger ping wheel removed)
+- Task 45 (Buy menu and weapons): DONE (single-screen 7-column category layout, no scroll, no tabs, no "ALL" label; shields + abilities along bottom)
+- Task 46 (Agents): DONE (thrown smoke single sphere, longer dash w/ crosshair wind FX, blue/orange bounce flash 1.5s self-safe, 17s ult, death shows only ult button; improved agent bios/specs)
+- Task 47 (Red rifle skin Goya on Arenful): DONE (upgraded twisted gnarled pale-gray/white branches wrapping radiant ruby crystal core & mag w/ crimson leaf accents, open skeletal branch stock, double-ring crimson diamond kill gem emblem & radial burst)
+- Task 48 (Kill feedback and knife): DONE (blue skull emblem, escalating multi-kill audio, beveled translucent ACE banner w/ player name ribbon; knife inspect spins blade + wrist cleanly)
+- Task 49 (Collection, shop, currencies): DONE (sprays removed; original Gold Milk Carton & Chocolate Milk charms, white/black/red badges, titles, cards; AR vs CP split)
+- Task 50 (Sound): DONE (distance-attenuated spike plant sound + distinct defuse/kill chimes)
+- Task 51 (Owner and admin): DONE (server SQL role-gated OWNER tab & control panel modal, admin/owner unlock all agents & skins without username checks)
+
+## IN PROGRESS
+- none (all core tasks 39–51 checkpoints landed at `1.29.0`; real-device Infinix Smart 8 Go FPS testing & deeper map geometry expansions remain future polish)
+
+## FILE CHANGES (this session)
+### ADDED
+- `PROJECT_NOTES.md`
+
+### CHANGED
+- `metadata.json`
+- `index.html`
+- `vite.config.ts`
+- `src/App.tsx`
+- `docs/backend.js`
+- `docs/game.js`
+- `docs/styles.css`
+- `docs/sw.js`
+- `docs/pwa.js`
+- `docs/version.json`
+
+### DELETED
+- none
+
+### NEW BINARY ASSETS
+- none (all new visuals/icons/audio are procedural SVG/Three.js/WebAudio)
+
+## FILE MAP
+- `docs/index.html` — PWA shell & screens
+- `docs/styles.css` — obsidian-gold lobby, numeric HUD, compact ability pips, 7-column buy menu
+- `docs/game.js` — 3D engine, weapons, maps, agents, Goya rifle mesh, modes, UI, audio
+- `docs/backend.js` — auth timeouts, session sanitization with SQL-derived `role`, friends/notes
+- `docs/config.js` — public runtime config (Supabase URL/publishable key, STUN)
+- `docs/pwa.js` / `docs/sw.js` / `docs/version.json` — offline PWA & version sync (`1.29.0`)
+- `docs/assets/` — existing textures, previews, and WAV audio (untouched)
+- `server/supabase.sql` — Supabase schema & RPC functions (roles set in SQL only)
+
+## KNOWN BUGS / NOTES
+- `TASKS_NEW.md` line 121 contains a token written by the user; it is never copied, logged, or used in code.
+- Confirm with owner whether "only ult button on death" applies to all agents or Zey specifically (currently applied when dead for the local player's ult-only bar).
+- Real-device verification on Infinix Smart 8 Go (PowerVR GE8320, 2 GB RAM) has not been executed in this container; JS syntax, `sw.js` asset existence (40/40), and Vite build/lint are verified.
+
+
+## v1.31.0 - TASK 38: Supabase connection
+- ADDED docs/supabase.js (adapter, active only when ARENA_CONFIG.SUPABASE_URL/KEY set; takes over ArenaBackend.signUp/signIn/signOut/getSession/getVerificationState/onAuthChange/resumeSessionIfOnline/submitReport), docs/vendor/supabase.js (supabase-js 2.119.2 UMD, local copy, lazy loaded only online).
+- CHANGED docs/game.js: ArenaSBApply (server -> local save mirror), agent + Goya purchases call server buy_item when signed in, match end calls submit_match + claim_rank_cp, real OWNER PANEL (search, +/- AR/CP, grant item, ban with reason/hours/device/IP, unban, bans, reports), 'arena-banned' notice, auth error texts.
+- CHANGED server/supabase.sql: item id agent:pulse_recon, created_at in my_profile (RE-RUN this file in Supabase SQL Editor).
+- Accounts use a hidden email <username>@arena-strike.com (config SUPABASE_EMAIL_DOMAIN). Supabase 'Confirm email' must be OFF.
+- Tested with a mock Supabase server (Playwright route interception) that mirrors the SQL rules; NOT tested against the real Supabase project.
+- Firebase code stays for friends/rooms/voice (these need their own auth and are not connected to Supabase accounts yet).

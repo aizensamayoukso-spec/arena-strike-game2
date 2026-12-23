@@ -890,13 +890,13 @@ const WEAPONS = {
     silhouette: 'rifle_marksman'
   },
   specter: {
-    id: 'specter', name: 'Specter', category: 'rifle', slot: 1,
-    price: 2900, fireMode: 'auto', magSize: 30, reserve: 90,
-    damage: { head: 156, body: 35, leg: 28 },
-    fireInterval: 0.095, reloadTime: 2.25, equipTime: 0.78, moveSpeedMult: 0.91,
-    penetration: 0.5, scopeZooms: [1.0, 1.35], killBonus: 0, silenced: true,
-    spread: { still: 0, walk: 0.36, run: 3.8, air: 6.5 },
-    falloff: { start: 26, end: 62, minMult: 0.75 },
+    id: 'specter', name: 'Specter', category: 'smg', slot: 1,
+    price: 1600, fireMode: 'auto', magSize: 30, reserve: 90,
+    damage: { head: 86, body: 26, leg: 21 },
+    fireInterval: 0.088, reloadTime: 2.15, equipTime: 0.72, moveSpeedMult: 0.96,
+    penetration: 0.45, scopeZooms: [1.0, 1.15], killBonus: 0, silenced: true,
+    spread: { still: 0.12, walk: 0.42, run: 4.2, air: 6.8 },
+    falloff: { start: 20, end: 48, minMult: 0.62 },
     silhouette: 'rifle_silenced'
   },
   arenful: {
@@ -1136,7 +1136,7 @@ const MAPS = {
   },
   citadel_tri: {
     id: 'citadel_tri', nameKey: 'map_citadel_tri', style: 'spike_tri', size: { x: 84, z: 66 },
-    isSpikeMap: true, sitesCount: 3,
+    isSpikeMap: true, sitesCount: 3, mapScale: 2.0,
     preview: makeSpikeMapPreviewDataUri('CITADEL', 'A / B / C', '#f59e0b', '#c2a67d', '#dfd0b8', false),
     previewNight: makeSpikeMapPreviewDataUri('CITADEL', 'A / B / C', '#fbbf24', '#475569', '#1e293b', true),
     skyType: 'desert_sun', heroCam: [-34, 22, 34], heroLook: [0, 2.0, 0],
@@ -1145,7 +1145,7 @@ const MAPS = {
   },
   foundry_ab: {
     id: 'foundry_ab', nameKey: 'map_foundry_ab', style: 'spike_ab', size: { x: 78, z: 60 },
-    isSpikeMap: true, sitesCount: 2,
+    isSpikeMap: true, sitesCount: 2, mapScale: 2.0,
     preview: makeSpikeMapPreviewDataUri('FOUNDRY', 'A / B', '#fb923c', '#52525b', '#94a3b8', false),
     previewNight: makeSpikeMapPreviewDataUri('FOUNDRY', 'A / B', '#f97316', '#334155', '#18181b', true),
     skyType: 'volcanic_dusk', heroCam: [-32, 20, 31], heroLook: [0, 1.8, 0],
@@ -1154,12 +1154,30 @@ const MAPS = {
   },
   harbor_ab: {
     id: 'harbor_ab', nameKey: 'map_harbor_ab', style: 'spike_ab', size: { x: 78, z: 60 },
-    isSpikeMap: true, sitesCount: 2,
+    isSpikeMap: true, sitesCount: 2, mapScale: 2.0,
     preview: makeSpikeMapPreviewDataUri('HARBOR', 'A / B', '#0ea5e9', '#0f766e', '#cbd5e1', false),
     previewNight: makeSpikeMapPreviewDataUri('HARBOR', 'A / B', '#38bdf8', '#115e59', '#0f172a', true),
     skyType: 'coastal_clouds', heroCam: [-31, 20, -31], heroLook: [0, 1.8, 0],
     day: { sky: '#38bdf8', zenith: '#0369a1', mid: '#38bdf8', horizon: '#e0f2fe', sun: '#fefce8', cloud: '#f8fafc', ground: '#cbd5e1', wall: '#475569', thin: '#0f766e', accent: '#0ea5e9', wood: '#b45309', glass: '#7dd3fc', frosted: '#94a3b8', hemiSky: '#e0f2fe', hemiGnd: '#334155', sunCol: '#fffbeb', sunInt: 1.08, sunPos: [-24, 34, 16], fillCol: '#38bdf8', fillInt: 0.34 },
     night: { sky: '#050b18', zenith: '#020617', mid: '#0c2747', horizon: '#0f766e', sun: '#bae6fd', cloud: '#1e3a5f', ground: '#152236', wall: '#334155', thin: '#115e59', accent: '#38bdf8', wood: '#78350f', glass: '#22d3ee', frosted: '#475569', hemiSky: '#38bdf8', hemiGnd: '#0f172a', sunCol: '#bae6fd', sunInt: 0.72, sunPos: [20, 28, -14], fillCol: '#14b8a6', fillInt: 0.28 }
+  },
+  sunspire_abc: {
+    id: 'sunspire_abc', nameKey: 'map_sunspire_abc', style: 'spike_tri', size: { x: 90, z: 72 },
+    isSpikeMap: true, sitesCount: 3, mapScale: 2.0, proceduralTextures: true,
+    preview: makeSpikeMapPreviewDataUri('SUNSPIRE', 'A / B / C • HUGE', '#d4af37', '#8b6f47', '#e7d5b4', false),
+    previewNight: makeSpikeMapPreviewDataUri('SUNSPIRE', 'A / B / C • HUGE', '#facc15', '#334155', '#18181b', true),
+    skyType: 'desert_sun', heroCam: [-38, 24, 38], heroLook: [0, 2.2, 0],
+    day: { sky: '#60a5fa', zenith: '#1e3a8a', mid: '#7dd3fc', horizon: '#fef3c7', sun: '#fffbeb', cloud: '#ffffff', ground: '#dfc9a4', wall: '#b89a6f', thin: '#0f766e', accent: '#d97706', wood: '#78350f', glass: '#38bdf8', frosted: '#94a3b8', hemiSky: '#fef3c7', hemiGnd: '#785e3c', sunCol: '#fff3c4', sunInt: 1.1, sunPos: [30, 38, 22], fillCol: '#93c5fd', fillInt: 0.34 },
+    night: { sky: '#090e1c', zenith: '#020617', mid: '#1e293b', horizon: '#451a03', sun: '#fde68a', cloud: '#334155', ground: '#242936', wall: '#475569', thin: '#0e7490', accent: '#d4af37', wood: '#78350f', glass: '#0ea5e9', frosted: '#475569', hemiSky: '#60a5fa', hemiGnd: '#0f172a', sunCol: '#fde68a', sunInt: 0.7, sunPos: [-28, 30, -18], fillCol: '#f59e0b', fillInt: 0.3 }
+  },
+  skirmish_steps: {
+    id: 'skirmish_steps', nameKey: 'map_skirmish_steps', style: 'skirmish_arena', size: { x: 46, z: 36 },
+    isSkirmishMap: true, mapScale: 1.0, proceduralTextures: true,
+    preview: makeSpikeMapPreviewDataUri('STEPS 2v2', 'STAIRS MID', '#2dd4bf', '#334155', '#1e293b', true),
+    previewNight: makeSpikeMapPreviewDataUri('STEPS 2v2', 'STAIRS MID', '#f43f5e', '#1f2937', '#0f172a', true),
+    skyType: 'cyber_aurora', heroCam: [-19, 13, 21], heroLook: [0, 1.8, 0],
+    day: { sky: '#38bdf8', zenith: '#0f172a', mid: '#1e3a5f', horizon: '#cbd5e1', sun: '#f8fafc', cloud: '#e2e8f0', ground: '#cbd5e1', wall: '#334155', thin: '#0d9488', accent: '#d4af37', wood: '#64748b', glass: '#38bdf8', frosted: '#94a3b8', hemiSky: '#e0f2fe', hemiGnd: '#334155', sunCol: '#fff7ed', sunInt: 1.06, sunPos: [18, 28, 12], fillCol: '#2dd4bf', fillInt: 0.36 },
+    night: { sky: '#070a14', zenith: '#020617', mid: '#111827', horizon: '#1e293b', sun: '#a5f3fc', cloud: '#1e293b', ground: '#1a202c', wall: '#334155', thin: '#0f766e', accent: '#d4af37', wood: '#475569', glass: '#22d3ee', frosted: '#334155', hemiSky: '#2dd4bf', hemiGnd: '#090a0e', sunCol: '#a5f3fc', sunInt: 0.72, sunPos: [-16, 22, -12], fillCol: '#d4af37', fillInt: 0.28 }
   }
 };
 
@@ -1173,61 +1191,97 @@ function getMapList() {
 const PRIVATE_DAILY_CAP = 5;
 
 const GAME_MODES = {
-  arena_strike: {
-    id: 'arena_strike',
-    name: 'ARENA STRIKE',
-    shortDesc: 'Tactical 5v5 • Big maps • Spike & economy • Abilities ON',
+  unrated: {
+    id: 'unrated',
+    name: 'UNRATED',
+    shortDesc: '5v5 Spike • First to 13 • Swap sides every 6 rounds',
     teamBased: true,
     abilities: true,
     economy: true,
     roundBased: true,
     respawn: false,
-    rankedAllowed: true,
+    rankedAllowed: false,
     winTarget: 13,
     maxRounds: 24,
+    swapInterval: 6,
     shortWinTarget: 7,
     shortMaxRounds: 12,
     buyTime: 25,
     roundTime: 100
   },
-  arena: {
-    id: 'arena',
-    name: 'ARENA',
-    shortDesc: 'Small maps • Stairs & ledges • Abilities ON • Short rounds',
+  competitive: {
+    id: 'competitive',
+    name: 'COMPETITIVE',
+    shortDesc: '5v5 Ranked • NO bots • Swap sides every 6 rounds',
     teamBased: true,
     abilities: true,
     economy: true,
     roundBased: true,
     respawn: false,
     rankedAllowed: true,
-    winTarget: 5,
-    maxRounds: 8,
-    shortWinTarget: 4,
-    shortMaxRounds: 6,
-    buyTime: 15,
-    roundTime: 60
+    noBots: true,
+    winTarget: 13,
+    maxRounds: 24,
+    swapInterval: 6,
+    shortWinTarget: 13,
+    shortMaxRounds: 24,
+    buyTime: 25,
+    roundTime: 100
+  },
+  swiftplay: {
+    id: 'swiftplay',
+    name: 'SWIFTPLAY',
+    shortDesc: '5v5 Spike • Max 5 rounds (first to 3) • Swap after 3',
+    teamBased: true,
+    abilities: true,
+    economy: true,
+    roundBased: true,
+    respawn: false,
+    rankedAllowed: false,
+    winTarget: 3,
+    maxRounds: 5,
+    swapInterval: 3,
+    shortWinTarget: 3,
+    shortMaxRounds: 5,
+    buyTime: 18,
+    roundTime: 85
   },
   skirmish: {
     id: 'skirmish',
     name: 'SKIRMISH',
-    shortDesc: 'Team vs Team • NO abilities • Quick gunfight rounds',
+    shortDesc: '2v2 • NO abilities • Small maps A–E w/ stairs',
     teamBased: true,
     abilities: false,
     economy: true,
     roundBased: true,
     respawn: false,
-    rankedAllowed: true,
+    rankedAllowed: false,
+    teamSize: 2,
     winTarget: 5,
     maxRounds: 8,
+    swapInterval: 4,
     shortWinTarget: 4,
     shortMaxRounds: 6,
     buyTime: 12,
     roundTime: 55
   },
+  team_deathmatch: {
+    id: 'team_deathmatch',
+    name: 'TEAM DEATHMATCH',
+    shortDesc: 'Team vs Team • Respawn • First to 50 kills',
+    teamBased: true,
+    abilities: true,
+    economy: false,
+    roundBased: false,
+    respawn: true,
+    rankedAllowed: false,
+    killLimit: 50,
+    matchTime: 360
+  },
   deathmatch: {
     id: 'deathmatch',
     name: 'DEATHMATCH',
-    shortDesc: 'Free-for-all • NO abilities • Respawn • 25 kills / 5m',
+    shortDesc: 'Free-for-all • NO abilities • Respawn • 25 kills',
     teamBased: false,
     abilities: false,
     economy: false,
@@ -1236,27 +1290,75 @@ const GAME_MODES = {
     rankedAllowed: false,
     killLimit: 25,
     matchTime: 300
+  },
+  sniper_shooter: {
+    id: 'sniper_shooter',
+    name: 'SNIPER SHOOTER',
+    shortDesc: 'Snipers only • Respawn • Fast precision duels',
+    teamBased: false,
+    abilities: false,
+    economy: false,
+    roundBased: false,
+    respawn: true,
+    rankedAllowed: false,
+    killLimit: 25,
+    matchTime: 300
+  },
+  standard: {
+    id: 'standard',
+    name: 'STANDARD',
+    shortDesc: 'Offline vs bots • Pick any map • Practice rounds',
+    teamBased: true,
+    abilities: true,
+    economy: true,
+    roundBased: true,
+    respawn: false,
+    rankedAllowed: false,
+    offlineOnly: true,
+    winTarget: 7,
+    maxRounds: 12,
+    swapInterval: 6,
+    buyTime: 20,
+    roundTime: 90
+  },
+  custom: {
+    id: 'custom',
+    name: 'CUSTOM',
+    shortDesc: 'Private lobby • Choose map & toggle abilities',
+    teamBased: true,
+    abilities: true,
+    economy: true,
+    roundBased: true,
+    respawn: false,
+    rankedAllowed: false,
+    winTarget: 13,
+    maxRounds: 24,
+    swapInterval: 6,
+    buyTime: 25,
+    roundTime: 100
   }
 };
-const GAME_MODE_ORDER = ['arena_strike', 'arena', 'skirmish', 'deathmatch'];
+const GAME_MODE_ORDER = ['unrated', 'competitive', 'swiftplay', 'skirmish', 'team_deathmatch', 'deathmatch', 'sniper_shooter', 'standard', 'custom'];
 
 function getGameModeDef(modeId) {
-  if (modeId === 'sniper_shooter') return GAME_MODES.deathmatch;
-  return GAME_MODES[modeId] || GAME_MODES.arena_strike;
+  if (modeId === 'arena_strike') return GAME_MODES.unrated;
+  if (modeId === 'arena') return GAME_MODES.standard;
+  return GAME_MODES[modeId] || GAME_MODES.unrated;
 }
 function isTeamMode(modeId) {
-  if (modeId === 'sniper_shooter') return false;
   return getGameModeDef(modeId).teamBased;
 }
 function isDeathmatchMode(modeId) {
-  return modeId === 'deathmatch' || modeId === 'sniper_shooter';
+  return modeId === 'deathmatch' || modeId === 'sniper_shooter' || modeId === 'team_deathmatch';
 }
-function areAbilitiesEnabled(modeId) {
-  return Boolean(getGameModeDef(modeId).abilities && !isDeathmatchMode(modeId));
+function areAbilitiesEnabled(modeId, customToggle = true) {
+  if (modeId === 'custom') return Boolean(customToggle);
+  return Boolean(getGameModeDef(modeId).abilities && modeId !== 'deathmatch' && modeId !== 'sniper_shooter');
 }
 function getModeRankKey(modeId) {
   if (modeId === 'sniper_shooter') return 'sniper';
-  return GAME_MODES[modeId] ? modeId : 'arena_strike';
+  if (modeId === 'arena_strike' || modeId === 'unrated') return 'competitive';
+  return GAME_MODES[modeId] ? modeId : 'competitive';
 }
 
 const ABANDON_PENALTY_STEPS_SEC = [300, 1800, 7200, 86400, 604800]; // 5m, 30m, 2h, 24h, 7d
@@ -1918,6 +2020,8 @@ const STRINGS = {
     map_citadel_tri: 'Citadel (A/B/C)',
     map_foundry_ab: 'Foundry (A/B)',
     map_harbor_ab: 'Harbor (A/B)',
+    map_sunspire_abc: 'Sunspire HUGE (A/B/C)',
+    map_skirmish_steps: 'Steps 2v2',
     banner_team_ace: 'TEAM ACE',
     banner_clutch: 'CLUTCH',
     banner_thrifty: 'THRIFTY',
@@ -2131,6 +2235,8 @@ const STRINGS = {
     map_citadel_tri: 'القلعة (A/B/C)',
     map_foundry_ab: 'المسبك (A/B)',
     map_harbor_ab: 'الميناء (A/B)',
+    map_sunspire_abc: 'برج الشمس ضخم (A/B/C)',
+    map_skirmish_steps: 'الدرج 2 ضد 2',
     banner_team_ace: 'إيس الفريق',
     banner_clutch: 'كلاتش (CLUTCH)',
     banner_thrifty: 'فوز اقتصادي (THRIFTY)',
@@ -2971,6 +3077,33 @@ function updateSave(mutator, opts = {}) {
   return save;
 }
 
+// Supabase mirror: the SERVER is the source of truth for points, owned agents/skins and role.
+window.ArenaSBApply = function (p) {
+  if (!p || typeof p !== 'object') return;
+  updateSave((s) => {
+    if (p.username) s.username = String(p.username).slice(0, 16);
+    s.arPoints = Math.max(0, Number(p.ar_points) || 0);
+    s.championPoints = Math.max(0, Number(p.champion_points) || 0);
+    const owned = Array.isArray(p.owned) ? p.owned : [];
+    const agents = new Set(['zey']);
+    const skins = new Set();
+    owned.forEach((id) => {
+      const sid = String(id);
+      if (sid.startsWith('agent:')) agents.add(sid.slice(6));
+      else if (sid.startsWith('skin:')) skins.add(sid.slice(5));
+    });
+    if (p.unlock_all) {
+      Object.keys(AGENTS).forEach((a) => agents.add(a));
+      Object.keys(WEAPON_SKINS).forEach((k) => skins.add(k));
+    }
+    s.ownedAgents = Array.from(agents).filter((a) => AGENTS[a]);
+    s.ownedSkins = Array.from(skins);
+    if (!s.ownedAgents.includes(s.equippedAgent)) s.equippedAgent = 'zey';
+    if (s.equippedSkins && s.equippedSkins.arenful === 'goya_arenful' && !skins.has('goya_arenful')) delete s.equippedSkins.arenful;
+    s.offlineGuest = false;
+  }, { skipSync: true, keepTimestamp: true });
+};
+
 function applyCloudProfileToSave(cloud) {
   if (!cloud || typeof cloud !== 'object') return loadSave();
   const safe = { ...cloud };
@@ -3261,7 +3394,20 @@ class AudioEngine {
 
   canSpawnVoice() {
     const ctx = this.ensureContext();
-    return Boolean(ctx && ctx.state === 'running' && this.activeVoices < this.maxVoices);
+    if (!ctx || ctx.state !== 'running') return false;
+    if (this.activeVoices >= this.maxVoices) {
+      // Safety reset if Android WebView dropped an onended callback
+      const nowMs = Date.now();
+      if (!this._voiceCapHitAt) this._voiceCapHitAt = nowMs;
+      else if (nowMs - this._voiceCapHitAt > 900) {
+        this.activeVoices = 0;
+        this._voiceCapHitAt = 0;
+        return true;
+      }
+      return false;
+    }
+    this._voiceCapHitAt = 0;
+    return true;
   }
 
   connectChain(gainNode, pan = 0, muffled = false) {
@@ -3484,8 +3630,8 @@ class AudioEngine {
       sub.start(now); sub.stop(now + (p.operatorCannon ? 0.5 : 0.28));
     }
 
-    if (p.operatorCannon) {
-      // Crisp supersonic crack transient + distant canyon echo tail
+    if (p.operatorCannon && this.maxVoices > 12) {
+      // Crisp supersonic crack transient + distant canyon echo tail (skipped on weak 2GB phones to prevent WebAudio freezes)
       const crack = ctx.createBufferSource();
       crack.buffer = this.noiseBuf;
       crack.playbackRate.value = 1.65 * jit;
@@ -4018,9 +4164,12 @@ class AudioEngine {
     osc.stop(now + 0.08);
   }
 
-  playSpikePlant() {
+  playSpikePlant(distM = 0) {
     if (!this.canSpawnVoice()) return;
-    const v = 0.2 * this.vols.master * this.vols.effects;
+    // Task 50: Distance-attenuated spike plant (full nearby, faint from mid ~22-38m, silent far site >42m)
+    if (distM > 42) return;
+    const atten = distM <= 12 ? 1.0 : Math.max(0.08, 1.0 - (distM - 12) / 32);
+    const v = 0.2 * atten * this.vols.master * this.vols.effects;
     if (v <= 0.002) return;
     const ctx = this.ctx;
     const now = ctx.currentTime;
@@ -4036,6 +4185,51 @@ class AudioEngine {
       this.activeVoices++;
       osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
       osc.start(t0); osc.stop(t0 + 0.22);
+    });
+  }
+
+  playMultiKillChime(multiCount = 1) {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.16 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const step = Math.max(0, Math.min(4, (multiCount || 1) - 1));
+    const base = [440, 523.25, 659.25, 783.99, 1046.5][step];
+    [1, 1.25].forEach((mult, i) => {
+      const t0 = now + i * 0.065;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(base * mult, t0);
+      g.gain.setValueAtTime(v, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28 + step * 0.05);
+      osc.connect(g); g.connect(ctx.destination);
+      this.activeVoices++;
+      osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      osc.start(t0); osc.stop(t0 + 0.34 + step * 0.05);
+    });
+  }
+
+  playGoyaKillChime(multiCount = 1) {
+    if (!this.canSpawnVoice()) return;
+    const v = 0.18 * this.vols.master * this.vols.effects;
+    if (v <= 0.002) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const shift = Math.pow(1.06, Math.max(0, Math.min(4, (multiCount || 1) - 1)) * 2);
+    [587.33, 880, 1174.66].forEach((freq, i) => {
+      const t0 = now + i * 0.055;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq * shift, t0);
+      g.gain.setValueAtTime(v * (i === 2 ? 0.65 : 1), t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
+      osc.connect(g); g.connect(ctx.destination);
+      this.activeVoices++;
+      osc.onended = () => { this.activeVoices = Math.max(0, this.activeVoices - 1); };
+      osc.start(t0); osc.stop(t0 + 0.45);
     });
   }
 
@@ -4706,10 +4900,10 @@ function hasLineOfSight(ax, ay, az, bx, by, bz, world) {
 }
 
 const ZEY_ABILITIES = {
-  smoke: { id: 'smoke', key: 'Q', name: 'SMOKE', cost: 200, maxCharges: 2, startCharges: 1, range: 32, delay: 0.55, duration: 15.0, radius: 4.5 },
-  dash:  { id: 'dash',  key: 'E', name: 'DASH',  cost: 0,   maxCharges: 1, startCharges: 1, cooldown: 12.0, speed: 17.5, duration: 0.24 },
-  flash: { id: 'flash', key: 'C', name: 'FLASH', cost: 250, maxCharges: 2, startCharges: 1, speed: 24.0, fuse: 1.05, blindDuration: 3.0, range: 26.0 },
-  ult:   { id: 'ult',   key: 'X', name: 'REVIVE', cost: 0,  reqPts: 8, reviveDuration: 10.0 }
+  smoke: { id: 'smoke', key: 'Q', name: 'SMOKE', cost: 200, maxCharges: 2, startCharges: 1, range: 32, throwSpeed: 19.0, delay: 0.45, duration: 15.0, radius: 4.4 },
+  dash:  { id: 'dash',  key: 'E', name: 'DASH',  cost: 0,   maxCharges: 1, startCharges: 1, cooldown: 11.0, speed: 23.0, duration: 0.28 },
+  flash: { id: 'flash', key: 'C', name: 'FLASH', cost: 250, maxCharges: 2, startCharges: 1, speed: 25.0, fuse: 0.65, blindDuration: 1.5, range: 26.0 },
+  ult:   { id: 'ult',   key: 'X', name: 'REVIVE', cost: 0,  reqPts: 8, reviveDuration: 17.0 }
 };
 
 function ensureActorAbilities(actor) {
@@ -5744,6 +5938,99 @@ function buildWeaponMesh(THREE, weapon, skinCfg = null, quality = 'high') {
     add(new THREE.BoxGeometry(0.055, 0.11, 0.22), matDark, 0, -0.01, -0.24);
     add(new THREE.BoxGeometry(0.025, 0.05, 0.16), matEdge, 0, 0.10, 0.14); // carry handle
     if (heavy) add(new THREE.BoxGeometry(0.12, 0.03, 0.18), matDark, 0, -0.05, 0.42);
+  } else if (weapon.id === 'arenful' && skinCfg && skinCfg.skinId === 'goya_arenful') {
+    // Original Goya rifle — twisting gnarled pale-gray/white branches enveloping a radiant ruby crystal core & mag, with crimson leaf accents (low-poly, fast on weak GPUs)
+    const matCrystal = new THREE.MeshBasicMaterial({ color: '#e11d48' });
+    const matCrystalBright = new THREE.MeshBasicMaterial({ color: '#ff3b5c' });
+    const matCrystalCore = new THREE.MeshBasicMaterial({ color: '#ffe4e6' });
+    const matRubyDark = isLow
+      ? new THREE.MeshLambertMaterial({ color: '#7f1d1d' })
+      : new THREE.MeshStandardMaterial({ color: '#991b1b', emissive: '#dc2626', emissiveIntensity: 0.55, roughness: 0.2, metalness: 0.35 });
+    const matBranch = isLow
+      ? new THREE.MeshLambertMaterial({ color: '#94a3b8' })
+      : new THREE.MeshStandardMaterial({ color: '#9aa5b4', roughness: 0.62, metalness: 0.14 });
+    const matBranchHi = isLow
+      ? new THREE.MeshLambertMaterial({ color: '#cbd5e1' })
+      : new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.52, metalness: 0.18 });
+    const matLeaf = new THREE.MeshBasicMaterial({ color: '#be123c' });
+    root.userData.glowMats = [matCrystal, matCrystalBright, matRubyDark];
+
+    // Inner glowing crimson crystal barrel spine & faceted muzzle tip
+    add(new THREE.BoxGeometry(0.056, 0.082, 0.44), matRubyDark, 0, 0.010, 0.08);
+    add(new THREE.BoxGeometry(0.036, 0.048, 0.42), matCrystal, 0, 0.016, 0.16);
+    add(new THREE.BoxGeometry(0.022, 0.030, 0.58), matCrystalBright, 0, 0.022, 0.52);
+    add(new THREE.BoxGeometry(0.012, 0.014, 0.10), matCrystalCore, 0, 0.022, 0.72); // bright tip vein
+    add(new THREE.OctahedronGeometry(0.028, 0), matCrystalBright, 0, 0.022, 0.89);
+
+    // Gnarled twisting branch shell wrapping along upper & lower receiver and handguard
+    const branchSegs = [
+      // [x, y, z, w, h, d, rx, ry, rz, hi]
+      [0.028, 0.040, 0.02, 0.018, 0.022, 0.28, 0.14, 0.18, 0.22, 1],
+      [-0.028, 0.036, 0.05, 0.018, 0.020, 0.30, -0.10, -0.22, -0.25, 0],
+      [0.032, -0.012, 0.14, 0.016, 0.020, 0.26, -0.18, 0.14, 0.35, 0],
+      [-0.032, -0.010, 0.20, 0.016, 0.018, 0.28, 0.15, -0.16, -0.32, 1],
+      [0.024, 0.042, 0.30, 0.015, 0.018, 0.28, 0.08, -0.14, 0.18, 1],
+      [-0.024, 0.034, 0.38, 0.014, 0.016, 0.30, -0.12, 0.16, -0.24, 0],
+      [0.020, 0.002, 0.48, 0.013, 0.015, 0.26, 0.16, 0.10, 0.42, 1],
+      [-0.018, 0.022, 0.56, 0.012, 0.014, 0.26, -0.14, -0.12, -0.38, 0],
+      [0.014, 0.038, 0.68, 0.010, 0.012, 0.22, 0.22, 0.08, 0.25, 1],
+      [-0.014, 0.008, 0.72, 0.010, 0.011, 0.20, -0.20, -0.10, -0.28, 0],
+      // Fine forked thorns near muzzle & top rail
+      [0.024, 0.056, 0.60, 0.008, 0.026, 0.010, -0.55, 0.2, -0.35, 1],
+      [-0.022, 0.052, 0.42, 0.008, 0.024, 0.010, 0.48, -0.15, 0.40, 0]
+    ];
+    branchSegs.forEach(([bx, by, bz, bw, bh, bd, rx, ry, rz, hi]) => {
+      add(new THREE.BoxGeometry(bw, bh, bd), hi ? matBranchHi : matBranch, bx, by, bz, rx, ry, rz);
+    });
+    // Twisted thorn collar rings
+    [0.04, 0.20, 0.38, 0.56].forEach((zPos, i) => {
+      add(new THREE.TorusGeometry(0.040 - i * 0.003, 0.007, 5, 10), i % 2 === 0 ? matBranchHi : matBranch, 0, 0.016, zPos, 0.32 * (i % 2 === 0 ? 1 : -1), 0.24, 0);
+    });
+    // Delicate crimson leaf accents clinging along branches
+    [
+      [0.038, 0.052, 0.26, 0.4, 0.2],
+      [-0.038, 0.022, 0.44, -0.3, -0.5],
+      [0.030, -0.022, 0.10, 0.5, 0.3],
+      [-0.026, 0.046, -0.18, -0.4, 0.6]
+    ].forEach(([lx, ly, lz, rx, rz]) => {
+      add(new THREE.BoxGeometry(0.024, 0.004, 0.012), matLeaf, lx, ly, lz, rx, 0.4, rz);
+    });
+
+    // Organic branch-framed reflex sight with tiny crimson crystal bead
+    add(new THREE.BoxGeometry(0.038, 0.010, 0.068), matBranchHi, 0, 0.072, 0.06);
+    add(new THREE.OctahedronGeometry(0.009, 0), matCrystalBright, 0, 0.096, 0.062);
+    add(new THREE.BoxGeometry(0.007, 0.034, 0.038), matBranch, -0.020, 0.096, 0.06, 0.1, 0, -0.16);
+    add(new THREE.BoxGeometry(0.007, 0.034, 0.038), matBranch, 0.020, 0.096, 0.06, 0.1, 0, 0.16);
+    // Charging handle (animated on reload rack)
+    add(new THREE.BoxGeometry(0.034, 0.015, 0.028), matCrystalBright, -0.044, 0.042, 0.02, 0, 0, 0, 'bolt');
+
+    // Curved translucent-feel radiant ruby crystal magazine hugged by pale branches
+    const magGrp = new THREE.Group();
+    magGrp.name = 'mag';
+    magGrp.position.set(0, -0.045, 0.13);
+    const mTop = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.100, 0.070), matRubyDark);
+    mTop.position.set(0, -0.040, 0.005); mTop.rotation.x = 0.16;
+    const mBot = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.112, 0.068), matCrystal);
+    mBot.position.set(0, -0.125, 0.032); mBot.rotation.x = 0.38;
+    const mHeart = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.045, 0.020), matCrystalCore);
+    mHeart.position.set(0, -0.145, 0.056); mHeart.rotation.x = 0.42;
+    const mTip = new THREE.Mesh(new THREE.OctahedronGeometry(0.030, 0), matCrystalBright);
+    mTip.position.set(0, -0.180, 0.054);
+    const mVine1 = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.012, 0.076), matBranchHi);
+    mVine1.position.set(0, -0.078, 0.018); mVine1.rotation.set(0.24, 0.12, 0.42);
+    const mVine2 = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.011, 0.076), matBranch);
+    mVine2.position.set(0, -0.136, 0.038); mVine2.rotation.set(0.40, -0.12, -0.34);
+    magGrp.add(mTop, mBot, mHeart, mTip, mVine1, mVine2);
+    root.add(magGrp);
+
+    // Open skeletal interwoven branch stock & pistol grip loop
+    add(new THREE.BoxGeometry(0.020, 0.022, 0.29), matBranchHi, 0.008, 0.034, -0.23, -0.06, 0.08, 0.1);
+    add(new THREE.BoxGeometry(0.018, 0.020, 0.28), matBranch, -0.010, 0.004, -0.22, 0.12, -0.10, -0.12);
+    add(new THREE.BoxGeometry(0.016, 0.018, 0.27), matBranchHi, 0.004, -0.034, -0.23, 0.22, 0.06, 0.08);
+    add(new THREE.BoxGeometry(0.018, 0.095, 0.022), matBranch, 0, -0.004, -0.35, 0.06, 0, 0);
+    // Open curved branch grip & trigger guard loop
+    add(new THREE.BoxGeometry(0.024, 0.098, 0.036), matBranchHi, 0, -0.082, -0.05, 0.26, 0, 0);
+    add(new THREE.TorusGeometry(0.026, 0.006, 5, 10), matBranch, 0, -0.044, 0.02, 0, Math.PI / 2, 0);
   } else {
     // Arenful (Vandal-style rifle) with REAL mounted compact holographic/reflex scope on top rail
     const matOrange = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.42, metalness: 0.3 });
@@ -6539,7 +6826,13 @@ class FirstPersonRig {
   }
 
   triggerInspect() {
-    this.inspectT = 1.45;
+    const isExtended = this.inspectT > 0.15;
+    this.inspectExt = isExtended;
+    const isGoya = this.weaponDef?.id === 'arenful' && this.save?.equippedSkins?.arenful === 'goya_arenful';
+    const baseDur = this.weaponDef?.fireMode === 'melee' ? 2.4 : isGoya ? 3.2 : 2.3;
+    this.inspectDur = isExtended ? baseDur * 1.45 : baseDur;
+    this.inspectT = this.inspectDur;
+    this.inspectGlowBoost = isExtended ? 1.8 : 1.0;
   }
 
   triggerSlash(heavy = false) {
@@ -6668,46 +6961,77 @@ class FirstPersonRig {
     }
 
     if (this.inspectT > 0) {
-      // Smooth realistic flex/inspect animation per weapon category (skin flexStyle hook ready)
-      const f = Math.max(0, Math.min(1, 1 - this.inspectT / 1.45));
+      // Smooth extended inspect animation per weapon category (2nd tap plays extended version with stronger glow)
+      const dur = Math.max(0.5, this.inspectDur || 2.3);
+      const f = Math.max(0, Math.min(1, 1 - this.inspectT / dur));
       const cat = this.weaponDef?.category || 'rifle';
       const easeInOut = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const lift = f < 0.2 ? easeInOut(f / 0.2) : (f > 0.8 ? easeInOut((1 - f) / 0.2) : 1);
-      const midSwing = Math.sin(f * Math.PI * 2);
-      if (isMelee) {
-        rotY += f * Math.PI * 2;
-        rotZ += Math.sin(f * Math.PI) * 0.55;
-        rotX += Math.sin(f * Math.PI * 2) * 0.22;
-        baseZ -= Math.sin(f * Math.PI) * 0.05;
+      const lift = f < 0.18 ? easeInOut(f / 0.18) : (f > 0.82 ? easeInOut((1 - f) / 0.18) : 1);
+      const midSwing = Math.sin(f * Math.PI * (this.inspectExt ? 4 : 2));
+      if (isMelee && this.weaponMesh) {
+        // Animate ONLY the knife blade spinning cleanly in the fingers + subtle wrist twist (NEVER flip whole arms!)
+        const spinTurns = this.inspectExt ? 3 : 2;
+        const spinAngle = easeInOut(f) * Math.PI * 2 * spinTurns;
+        this.weaponMesh.rotation.set(
+          p.wRot[0] + Math.sin(f * Math.PI) * 0.32,
+          p.wRot[1] + Math.sin(f * Math.PI * 2) * 0.25,
+          p.wRot[2] + spinAngle
+        );
+        this.weaponMesh.position.set(
+          p.wPos[0] - Math.sin(f * Math.PI) * 0.035,
+          p.wPos[1] + Math.sin(f * Math.PI) * 0.055,
+          p.wPos[2] - Math.sin(f * Math.PI) * 0.04
+        );
+        this.rightArm.position.set(p.rPos[0] - lift * 0.025, p.rPos[1] + lift * 0.032, p.rPos[2] - lift * 0.03);
+        this.rightArm.rotation.set(p.rRot[0] + lift * 0.16, p.rRot[1] - lift * 0.18, p.rRot[2] + midSwing * 0.14);
+        this.leftArm.position.set(p.lPos[0], p.lPos[1] + lift * 0.02, p.lPos[2]);
       } else if (cat === 'sidearm') {
-        rotY += lift * 0.58 + midSwing * 0.24;
-        rotZ -= lift * 0.42 - midSwing * 0.18;
-        rotX += lift * 0.16;
-        baseZ -= lift * 0.04;
+        rotY += lift * 0.62 + midSwing * 0.26;
+        rotZ -= lift * 0.44 - midSwing * 0.18;
+        rotX += lift * 0.18;
+        baseZ -= lift * 0.045;
       } else if (cat === 'sniper') {
-        rotY += lift * 0.78 + midSwing * 0.16;
-        rotZ -= lift * 0.48;
-        rotX += lift * 0.22;
-        baseZ -= lift * 0.06;
+        rotY += lift * 0.82 + midSwing * 0.18;
+        rotZ -= lift * 0.50;
+        rotX += lift * 0.24;
+        baseZ -= lift * 0.065;
         if (this.boltMesh) {
-          const bCycle = f > 0.32 && f < 0.72 ? Math.sin(((f - 0.32) / 0.40) * Math.PI) : 0;
-          this.boltMesh.position.z = this.boltRestZ - bCycle * 0.08;
+          const bCycle = f > 0.28 && f < 0.72 ? Math.sin(((f - 0.28) / 0.44) * Math.PI) : 0;
+          this.boltMesh.position.z = this.boltRestZ - bCycle * 0.09;
           this.boltMesh.rotation.z = bCycle * 0.65;
         }
       } else if (cat === 'shotgun' || cat === 'mg') {
-        rotY += lift * 0.66 - midSwing * 0.18;
-        rotZ -= lift * 0.34;
-        rotX += lift * 0.18;
-        baseZ -= lift * 0.03;
+        rotY += lift * 0.68 - midSwing * 0.20;
+        rotZ -= lift * 0.36;
+        rotX += lift * 0.20;
+        baseZ -= lift * 0.035;
       } else {
-        rotY += lift * 0.72 + midSwing * 0.20;
-        rotZ -= lift * 0.44 + midSwing * 0.10;
-        rotX += lift * 0.16;
-        baseZ -= lift * 0.05;
-        if (this.magMesh && f > 0.3 && f < 0.7) {
-          const mp = Math.sin(((f - 0.3) / 0.4) * Math.PI);
-          this.magMesh.position.y = this.magRestY - mp * 0.04;
+        // Extended smooth rifle showcase with magazine glance & optional Goya glow pulse
+        rotY += lift * 0.78 + midSwing * 0.24;
+        rotZ -= lift * 0.48 + midSwing * 0.14;
+        rotX += lift * 0.18;
+        baseZ -= lift * 0.055;
+        if (this.magMesh && f > 0.25 && f < 0.72) {
+          const mp = Math.sin(((f - 0.25) / 0.47) * Math.PI);
+          this.magMesh.position.y = this.magRestY - mp * 0.055;
         }
+      }
+      // Pulse glowing skin crystals/threads during inspect (especially Goya Arenful)
+      if (this.weaponMesh && this.weaponMesh.userData && Array.isArray(this.weaponMesh.userData.glowMats)) {
+        const gPulse = 0.8 + (Math.sin(performance.now() * 0.012) * 0.5 + 0.5) * (this.inspectGlowBoost || 1.0);
+        this.weaponMesh.userData.glowMats.forEach((m) => {
+          if (m && m.emissiveIntensity !== undefined) m.emissiveIntensity = Math.min(3.5, 1.3 * gPulse);
+        });
+      }
+    } else if (this.weaponMesh && p) {
+      // Restore weaponMesh local transform cleanly after knife inspect finishes
+      this.weaponMesh.position.set(p.wPos[0], p.wPos[1], p.wPos[2]);
+      this.weaponMesh.rotation.set(p.wRot[0], p.wRot[1], p.wRot[2]);
+      if (this.weaponMesh.userData && Array.isArray(this.weaponMesh.userData.glowMats)) {
+        const idlePulse = 0.85 + Math.sin(performance.now() * 0.004) * 0.3;
+        this.weaponMesh.userData.glowMats.forEach((m) => {
+          if (m && m.emissiveIntensity !== undefined) m.emissiveIntensity = idlePulse;
+        });
       }
     }
 
@@ -6960,7 +7284,7 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
   const matWood = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78, metalness: 0.05, vertexColors: true });
 
   // Lazily upgrade to real seamless PNG textures capped at preset maxTexSize (256/512 on weak tiers)
-  if (hdEnabled) {
+  if (hdEnabled && !cfg.proceduralTextures) {
     const texCap = options.maxTexSize || (HDPackManager.isLowMemoryDevice() ? 512 : 2048);
     HDPackManager.applyRealTextureToMaterial(THREE, `./assets/textures/${cfg.id}_floor.png`, matGround, fRepX / 2, fRepZ / 2, 4, texCap);
     HDPackManager.applyRealTextureToMaterial(THREE, `./assets/textures/${cfg.id}_wall.png`, matWall, 1, 1, 4, texCap);
@@ -7352,6 +7676,68 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
     ];
     world.spawnsSun = [{ x: -12, y: 0, z: 24 }, { x: -6, y: 0, z: 24 }, { x: 0, y: 0, z: 24 }, { x: 6, y: 0, z: 24 }, { x: 12, y: 0, z: 24 }];
     world.spawnsMoon = [{ x: -12, y: 0, z: -24 }, { x: -6, y: 0, z: -24 }, { x: 0, y: 0, z: -24 }, { x: 6, y: 0, z: -24 }, { x: 12, y: 0, z: -24 }];
+  } else if (cfg.id === 'sunspire_abc') {
+    // Huge original 3-site desert temple fortress (scaled 2.0x = 180m x 144m playable!)
+    addBox(-22, 0, -4, 2.4, 4.4, 24, false, 'wall');
+    addBox(22, 0, -4, 2.4, 4.4, 24, false, 'wall');
+    addBox(-22, 0, 18, 2.4, 4.2, 11, false, 'wall');
+    addBox(22, 0, 18, 2.4, 4.2, 11, false, 'wall');
+    // Mid Sun Obelisk Courtyard & glass bridge sightlines
+    addBox(0, 0, 0, 5.2, 5.8, 5.2, false, 'wall');
+    addBox(0, 5.8, 0, 3.8, 1.4, 3.8, false, 'accent');
+    addBox(-9.5, 0, 8, 7.8, 3.4, 1.6, false, 'wall');
+    addBox(9.5, 0, 8, 7.8, 3.4, 1.6, false, 'wall');
+    addBox(0, 0, 12.5, 6.8, 2.8, 0.28, true, 'glass');
+    addBox(-9.5, 0, -11, 2.0, 3.8, 10, false, 'wall');
+    addBox(9.5, 0, -11, 2.0, 3.8, 10, false, 'wall');
+    // Site A / B / C cover stacks
+    addBox(-34, 0, -2, 3.4, 1.9, 3.4, true, 'crate');
+    addBox(-31, 1.9, -2, 1.8, 1.3, 1.8, true, 'accent');
+    addBox(-35, 0, -14, 2.8, 1.6, 2.8, true, 'wood');
+    addBox(0, 0, -22, 4.0, 1.8, 2.6, true, 'wood');
+    addBox(34, 0, -2, 3.4, 1.9, 3.4, true, 'crate');
+    addBox(31, 1.9, -2, 1.8, 1.3, 1.8, true, 'blue');
+    addBox(35, 0, -14, 2.8, 1.6, 2.8, true, 'wood');
+    // Elevated ramp overlooking mid from defender side
+    addVisualSlopeRamp(-3.2, 3.2, -16.5, -10.5, 0, 1.8, 'z', 'wall');
+    addBox(-3.2, 0, -18.5, 6.4, 1.8, 4.0, false, 'wall');
+    world.floors.push({ minX: -3.2, maxX: 3.2, minZ: -20.5, maxZ: -16.5, topY: 1.8 });
+    // Rotation bastions
+    addBox(-14.5, 0, -24, 9.5, 3.4, 1.6, false, 'wall');
+    addBox(14.5, 0, -24, 9.5, 3.4, 1.6, false, 'wall');
+    world.sites = [
+      { id: 'A', label: 'A', x: -33.5, z: -7.5, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'A TEMPLE' },
+      { id: 'B', label: 'B', x: 0, z: -24.5, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'B OBELISK' },
+      { id: 'C', label: 'C', x: 33.5, z: -7.5, radius: SPIKE_CONFIG.PLANT_RADIUS, callout: 'C COURT' }
+    ];
+    world.callouts = [
+      { name: 'A ARCH', x: -33, z: 14 }, { name: 'MID OBELISK', x: 0, z: 4 }, { name: 'C ARCH', x: 33, z: 14 },
+      { name: 'DEF SPAWN', x: 0, z: -31 }, { name: 'ATK SPAWN', x: 0, z: 31 }
+    ];
+    world.spawnsSun = [{ x: -13, y: 0, z: 30 }, { x: -6.5, y: 0, z: 30 }, { x: 0, y: 0, z: 30 }, { x: 6.5, y: 0, z: 30 }, { x: 13, y: 0, z: 30 }];
+    world.spawnsMoon = [{ x: -16, y: 0, z: -30 }, { x: -8, y: 0, z: -30 }, { x: 0, y: 0, z: -30 }, { x: 8, y: 0, z: -30 }, { x: 16, y: 0, z: -30 }];
+  } else if (cfg.id === 'skirmish_steps') {
+    // Crisp symmetrical 2v2 duel arena with twin walkable ramps up to elevated mid deck
+    addBox(0, 0, 0, 9.6, 1.8, 7.2, false, 'wall');
+    world.floors.push({ minX: -4.8, maxX: 4.8, minZ: -3.6, maxZ: 3.6, topY: 1.8 });
+    // Twin stairs/ramps leading up from both spawns to mid deck
+    addVisualSlopeRamp(-3.6, 3.6, 3.6, 9.2, 0, 1.8, 'z', 'accent');
+    addVisualSlopeRamp(-3.6, 3.6, -9.2, -3.6, 1.8, 0, 'z', 'blue');
+    // Mid high-ground half cover
+    addBox(-3.6, 1.8, 0, 1.5, 1.15, 1.5, true, 'crate');
+    addBox(3.6, 1.8, 0, 1.5, 1.15, 1.5, true, 'crate');
+    // Flank lanes with quick peek pillars & glass center divider
+    addBox(-11.5, 0, 0, 2.2, 3.2, 8.2, false, 'wall');
+    addBox(11.5, 0, 0, 2.2, 3.2, 8.2, false, 'wall');
+    addBox(-15.5, 0, 0, 3.6, 2.6, 0.28, true, 'glass');
+    addBox(15.5, 0, 0, 3.6, 2.6, 0.28, true, 'glass');
+    // Side spawn cover
+    addBox(-8, 0, 9.5, 2.6, 1.5, 2.0, true, 'wood');
+    addBox(8, 0, 9.5, 2.6, 1.5, 2.0, true, 'wood');
+    addBox(-8, 0, -9.5, 2.6, 1.5, 2.0, true, 'wood');
+    addBox(8, 0, -9.5, 2.6, 1.5, 2.0, true, 'wood');
+    world.spawnsSun = [{ x: -5.5, y: 0, z: 14.5 }, { x: 5.5, y: 0, z: 14.5 }, { x: -11, y: 0, z: 14.5 }, { x: 11, y: 0, z: 14.5 }, { x: 0, y: 0, z: 15 }];
+    world.spawnsMoon = [{ x: -5.5, y: 0, z: -14.5 }, { x: 5.5, y: 0, z: -14.5 }, { x: -11, y: 0, z: -14.5 }, { x: 11, y: 0, z: -14.5 }, { x: 0, y: 0, z: -15 }];
   } else {
     // yard (default 3-lane)
     [-12.5, 12.5].forEach((x, idx) => {
@@ -7435,6 +7821,13 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
   } else if (cfg.id === 'harbor_ab') {
     p(-35, 0, -25, 1.8, 13.0, 1.8, 'accent'); p(35, 0, -25, 1.8, 13.0, 1.8, 'blue');
     p(-35, 12.0, -25, 18.0, 0.8, 0.8, 'accent'); p(35, 12.0, -25, 18.0, 0.8, 0.8, 'blue');
+  } else if (cfg.id === 'sunspire_abc') {
+    p(-40, 0, -31, 4.4, 15.0, 4.4, 'wall'); p(40, 0, -31, 4.4, 15.0, 4.4, 'wall');
+    p(0, 7.2, 0, 2.2, 9.5, 2.2, 'accent');
+    p(-12, 9.8, 8, 28, 0.7, 0.9, 'accent'); p(12, 9.8, 8, 28, 0.7, 0.9, 'blue');
+  } else if (cfg.id === 'skirmish_steps') {
+    p(-11.5, 3.2, 0, 2.4, 4.5, 2.4, 'accent'); p(11.5, 3.2, 0, 2.4, 4.5, 2.4, 'blue');
+    p(0, 6.2, 0, 25, 0.45, 0.6, 'accent');
   }
 
   // Half-open solid tactical doors for peeking & ambush cover (Task 7)
@@ -7494,17 +7887,18 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
   siteGroup.visible = Boolean(options.showSites);
   world.siteMarkersGroup = siteGroup;
   world.sites.forEach((s) => {
+    // Visible glowing BLUE plant zone (strict boundary for planting spike)
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(s.radius - 0.25, s.radius, 32),
-      new THREE.MeshBasicMaterial({ color: '#facc15', side: THREE.DoubleSide, transparent: true, opacity: 0.72, depthWrite: false })
+      new THREE.RingGeometry(s.radius - 0.28, s.radius, 36),
+      new THREE.MeshBasicMaterial({ color: '#38bdf8', side: THREE.DoubleSide, transparent: true, opacity: 0.88, depthWrite: false })
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(s.x, 0.04, s.z);
     siteGroup.add(ring);
 
     const disc = new THREE.Mesh(
-      new THREE.CircleGeometry(s.radius - 0.25, 24),
-      new THREE.MeshBasicMaterial({ color: '#facc15', side: THREE.DoubleSide, transparent: true, opacity: 0.14, depthWrite: false })
+      new THREE.CircleGeometry(s.radius - 0.28, 28),
+      new THREE.MeshBasicMaterial({ color: '#0ea5e9', side: THREE.DoubleSide, transparent: true, opacity: 0.22, depthWrite: false })
     );
     disc.rotation.x = -Math.PI / 2;
     disc.position.set(s.x, 0.03, s.z);
@@ -7514,10 +7908,10 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
     lc.width = 128; lc.height = 128;
     const lctx = lc.getContext('2d');
     if (lctx) {
-      lctx.fillStyle = 'rgba(15,23,42,0.72)';
+      lctx.fillStyle = 'rgba(7,22,42,0.82)';
       lctx.beginPath(); lctx.arc(64, 64, 52, 0, Math.PI * 2); lctx.fill();
-      lctx.strokeStyle = '#facc15'; lctx.lineWidth = 7; lctx.stroke();
-      lctx.fillStyle = '#fef08a'; lctx.font = '900 68px sans-serif';
+      lctx.strokeStyle = '#38bdf8'; lctx.lineWidth = 7; lctx.stroke();
+      lctx.fillStyle = '#e0f2fe'; lctx.font = '900 68px sans-serif';
       lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
       lctx.fillText(s.label, 64, 68);
       const spTex = new THREE.CanvasTexture(lc);
@@ -7561,8 +7955,8 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
   }
   world.safeFallback = world.spawnsSun[2] || { x: 0, y: 0.1, z: 0 };
 
-  // TASK 37.3: Uniform horizontal map enlargement (1.6x linear = 2.56x footprint) with zero extra draw calls
-  const MAP_SCALE = 1.6;
+  // Uniform horizontal map enlargement (2.0x on huge Spike maps = 4x area, 1.0x on crisp Skirmish arenas) with ZERO extra draw calls
+  const MAP_SCALE = typeof cfg.mapScale === 'number' ? cfg.mapScale : 1.6;
   world.group.scale.set(MAP_SCALE, 1, MAP_SCALE);
   if (skyDome && skyDome.scale) skyDome.scale.set(1 / MAP_SCALE, 1, 1 / MAP_SCALE);
   world.bounds.minX *= MAP_SCALE;
@@ -7585,12 +7979,16 @@ function buildGameMap(THREE, scene, mapId, theme = 'day', _seed = 1337, options 
   scalePts(world.spawnsMoon);
   scalePts(world.spawnsFfa);
   scaleOne(world.safeFallback);
-  if (Array.isArray(world.spikeSites)) {
-    world.spikeSites.forEach((st) => {
+  // BUGFIX: scale world.sites (previously checked nonexistent world.spikeSites!), and scale radius 1:1 with visual blue ring!
+  if (Array.isArray(world.sites)) {
+    world.sites.forEach((st) => {
       st.x *= MAP_SCALE;
       st.z *= MAP_SCALE;
-      if (typeof st.radius === 'number') st.radius *= Math.min(1.25, MAP_SCALE);
+      if (typeof st.radius === 'number') st.radius *= MAP_SCALE;
     });
+  }
+  if (Array.isArray(world.callouts)) {
+    world.callouts.forEach((c) => { c.x *= MAP_SCALE; c.z *= MAP_SCALE; });
   }
   world.mapScale = MAP_SCALE;
 
@@ -7933,6 +8331,7 @@ class FxPool {
     const cap = Math.min(MAX_FX_PARTICLES, this.perf ? this.perf.getMaxParticles() : MAX_FX_PARTICLES);
     if (cap <= 0) return;
     let spawned = 0;
+    let colorDirty = false;
     const useInst = Boolean(this._particleInst);
     for (let i = 0; i < cap && spawned < count; i++) {
       const p = this.particles[i];
@@ -7948,7 +8347,7 @@ class FxPool {
           if (this._particleInst.setColorAt) {
             this._tmpColor.set(color);
             this._particleInst.setColorAt(i, this._tmpColor);
-            this._particleInst.instanceColor.needsUpdate = true;
+            colorDirty = true;
           }
         } else {
           p.mesh.position.set(x, y, z);
@@ -7957,6 +8356,9 @@ class FxPool {
         }
         spawned++;
       }
+    }
+    if (colorDirty && this._particleInst && this._particleInst.instanceColor) {
+      this._particleInst.instanceColor.needsUpdate = true;
     }
     if (spawned > 0 && useInst) this._particlesDirty = true;
   }
@@ -8448,29 +8850,23 @@ class GameHud {
         <button data-slot="4" class="hud-slot-btn hud-spike-slot hidden">4 Spike</button>
       </div>
 
-      <div id="hud-ability-bar" class="hud-ability-bar hud-interactive ${areAbilitiesEnabled(this.modeInfo.mode) ? '' : 'hidden'}">
-        <button data-ab="smoke" id="ab-btn-smoke" class="hud-ab-btn" title="Smoke (Q)" aria-label="Smoke">
+      <div id="hud-ability-bar" class="hud-ability-bar hud-interactive ${areAbilitiesEnabled(this.modeInfo.mode, this.modeInfo.abilitiesEnabled) ? '' : 'hidden'}">
+        <button data-ab="smoke" id="ab-btn-smoke" class="hud-ab-btn" aria-label="Smoke">
           <svg class="hud-ab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-          <span class="hud-ab-meta" id="ab-meta-smoke">1</span>
+          <span class="hud-ab-pips" id="ab-meta-smoke"><i class="pip on"></i></span>
         </button>
-        <button data-ab="dash" id="ab-btn-dash" class="hud-ab-btn" title="Dash (E)" aria-label="Dash">
+        <button data-ab="dash" id="ab-btn-dash" class="hud-ab-btn" aria-label="Dash">
           <svg class="hud-ab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
-          <span class="hud-ab-meta" id="ab-meta-dash">RDY</span>
+          <span class="hud-ab-pips" id="ab-meta-dash"><i class="pip on"></i></span>
         </button>
-        <button data-ab="flash" id="ab-btn-flash" class="hud-ab-btn" title="Flash (C)" aria-label="Flash">
+        <button data-ab="flash" id="ab-btn-flash" class="hud-ab-btn" aria-label="Flash">
           <svg class="hud-ab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
-          <span class="hud-ab-meta" id="ab-meta-flash">1</span>
+          <span class="hud-ab-pips" id="ab-meta-flash"><i class="pip on"></i></span>
         </button>
-        <button data-ab="ult" id="ab-btn-ult" class="hud-ab-btn" title="Revive Ult (X)" aria-label="Ultimate">
+        <button data-ab="ult" id="ab-btn-ult" class="hud-ab-btn" aria-label="Ultimate">
           <svg class="hud-ab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span class="hud-ab-meta" id="ab-meta-ult">0/8</span>
+          <span class="hud-ab-pips" id="ab-meta-ult">0/8</span>
         </button>
-      </div>
-      <button id="hud-ping-wheel-btn" class="hud-ping-wheel-btn hud-interactive" title="Ping" aria-label="Ping">⚑</button>
-      <div id="hud-ping-wheel" class="hud-ping-wheel hud-interactive hidden">
-        <button type="button" data-ping-msg="Danger here!" data-ping-col="#f87171" class="hud-ping-opt" style="border-color:#f87171;color:#fca5a5;">⚠ Danger here</button>
-        <button type="button" data-ping-msg="Going here." data-ping-col="#4ade80" class="hud-ping-opt" style="border-color:#4ade80;color:#86efac;">➜ Going here</button>
-        <button type="button" data-ping-msg="Enemy seen!" data-ping-col="#facc15" class="hud-ping-opt" style="border-color:#facc15;color:#fde047;">◉ Enemy seen</button>
       </div>
       <div id="hud-ab-prompt" class="hud-ab-prompt hud-interactive hidden">
         <span id="hud-ab-prompt-txt">AIMING</span>
@@ -8498,17 +8894,18 @@ class GameHud {
         </div>
       </div>
 
-      <div id="hud-vitals" class="hud-vitals">
-        <div id="hud-bonus-wrap" class="hidden" style="display:flex;align-items:center;gap:6px;">
-          <div class="hud-bar-bg" style="height:6px;"><div id="hud-bonus-fill" class="hud-bonus-fill" style="width:0%"></div></div>
-          <span id="hud-bonus-sec" style="font-size:11px;color:#38bdf8;font-weight:800;">10s</span>
+      <div id="hud-vitals" class="hud-vitals hud-vitals-numeric">
+        <div id="hud-bonus-wrap" class="hidden" style="font-size:11px;color:#38bdf8;font-weight:900;">
+          <span id="hud-bonus-sec">+50</span>
         </div>
-        <div class="hud-bar-bg"><div id="hud-hp-fill" class="hud-hp-fill" style="width:100%"></div></div>
-        <div id="hud-hp-text" style="font-size:12px;font-weight:800;">HP 100</div>
-        <div id="hud-armor-wrap" class="${isArena ? '' : 'hidden'}">
-          <div class="hud-bar-bg" style="height:5px;"><div id="hud-armor-fill" class="hud-armor-fill" style="width:0%"></div></div>
+        <div class="hud-vitals-nums">
+          <div id="hud-armor-wrap" class="hud-shield-num ${isArena ? '' : 'hidden'}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/></svg>
+            <span id="hud-armor-num">0</span>
+          </div>
+          <div id="hud-hp-text" class="hud-hp-num">100</div>
         </div>
-        <div id="hud-money-text" class="${isArena ? '' : 'hidden'}" style="font-size:12px;color:#4ade80;font-weight:800;">$900</div>
+        <div id="hud-money-text" class="${isArena ? '' : 'hidden'}" style="font-size:11px;color:#4ade80;font-weight:800;letter-spacing:0.04em;">$900</div>
       </div>
 
       <div id="hud-ammo" class="hud-ammo">25 / 75</div>
@@ -8541,7 +8938,6 @@ class GameHud {
       <button id="ctrl-crouch" class="hud-ctrl hud-interactive" style="${posStyle('crouch', 48)}" aria-label="Crouch" title="Crouch">
         <svg class="hud-ctrl-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
       </button>
-      <button id="ctrl-spray" class="hud-spray-btn hud-interactive ${this.save.settings?.spray?.enabled === false ? 'hidden' : ''}" aria-label="Spray">SPRAY</button>
     `;
 
     this.drawCrosshair(ch);
@@ -8636,10 +9032,7 @@ class GameHud {
       spikeActBtn.onpointerleave = stopHold;
     }
 
-    const sprayBtn = document.getElementById('ctrl-spray');
-    if (sprayBtn) {
-      sprayBtn.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); this.cb.onSpray?.(); };
-    }
+    // Spray feature removed (Task 44)
 
     this._lastSlotTap = { slot: null, at: 0 };
     root.querySelectorAll('[data-slot]').forEach((b) => {
@@ -8680,18 +9073,7 @@ class GameHud {
     bindTap(abCanc, () => this.cb.onAbilityCancel?.());
     bindTap(smCanc, () => this.cb.onAbilityCancel?.());
 
-    const pwBtn = document.getElementById('hud-ping-wheel-btn');
-    const pwMenu = document.getElementById('hud-ping-wheel');
-    bindTap(pwBtn, () => {
-      if (pwMenu) pwMenu.classList.toggle('hidden');
-    });
-    root.querySelectorAll('[data-ping-msg]').forEach((b) => {
-      bindTap(b, () => {
-        const msg = b.getAttribute('data-ping-msg');
-        if (pwMenu) pwMenu.classList.add('hidden');
-        this.cb.onSendPing?.(msg);
-      });
-    });
+    // Danger ping wheel removed (Task 44)
 
     document.getElementById('hud-quit').onclick = () => this.cb.onQuitRequest();
     document.getElementById('hud-pause').onclick = () => this.cb.onPause?.();
@@ -8845,7 +9227,7 @@ class GameHud {
     this.spectating = active;
     const ids = [
       'ctrl-joy', 'ctrl-fire', 'ctrl-fire-l', 'ctrl-jump', 'ctrl-scope',
-      'ctrl-reload', 'ctrl-crouch', 'ctrl-walk', 'ctrl-spray', 'hud-slots', 'hud-ammo',
+      'ctrl-reload', 'ctrl-crouch', 'ctrl-walk', 'hud-slots', 'hud-ammo',
       'hud-buy-btn', 'hud-crosshair', 'hud-sniper-cd', 'hud-reload-fx', 'hud-vitals'
     ];
     ids.forEach((id) => {
@@ -8880,20 +9262,23 @@ class GameHud {
     this.setSpectateMode(!p.alive);
     if (!p.alive) return;
 
-    const hpPct = Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100));
-    document.getElementById('hud-hp-fill').style.width = `${hpPct}%`;
-    document.getElementById('hud-hp-text').textContent = `HP ${Math.ceil(p.hp)}${p.armor > 0 ? ` (+${Math.ceil(p.armor)})` : ''}`;
-
-    const arFill = document.getElementById('hud-armor-fill');
-    if (arFill) arFill.style.width = `${Math.min(100, (p.armor / 50) * 100)}%`;
+    const hpVal = Math.max(0, Math.ceil(p.hp));
+    const hpEl = document.getElementById('hud-hp-text');
+    if (hpEl) {
+      hpEl.textContent = String(hpVal);
+      hpEl.style.color = hpVal <= 30 ? '#ef4444' : hpVal <= 60 ? '#fde68a' : '#f8fafc';
+    }
+    const arNum = document.getElementById('hud-armor-num');
+    if (arNum) arNum.textContent = String(Math.max(0, Math.ceil(p.armor || 0)));
 
     const bonusWrap = document.getElementById('hud-bonus-wrap');
-    if (p.bonusHp > 0 && p.bonusTimer > 0) {
-      bonusWrap.classList.remove('hidden');
-      document.getElementById('hud-bonus-fill').style.width = `${(p.bonusHp / 50) * 100}%`;
-      document.getElementById('hud-bonus-sec').textContent = `${Math.ceil(p.bonusTimer)}s`;
-    } else {
-      bonusWrap.classList.add('hidden');
+    if (bonusWrap) {
+      if (p.bonusHp > 0 && p.bonusTimer > 0) {
+        bonusWrap.classList.remove('hidden');
+        document.getElementById('hud-bonus-sec').textContent = `+${Math.ceil(p.bonusHp)} (${Math.ceil(p.bonusTimer)}s)`;
+      } else {
+        bonusWrap.classList.add('hidden');
+      }
     }
 
     const moneyEl = document.getElementById('hud-money-text');
@@ -9124,17 +9509,40 @@ class GameHud {
     const accent = tags.some((tg) => String(tg).includes('DETONATED') || String(tg).includes('PLANTED')) ? '#ef4444'
       : tags.some((tg) => String(tg).includes('DEFUSED')) ? '#38bdf8'
       : isAce ? '#facc15' : '#38bdf8';
-    // Original BLUE SKULL kill icon for normal kills (Task 27)
-    const blueSkullSvg = `<svg width="${Math.round(44 * (km.size || 1))}" height="${Math.round(44 * (km.size || 1))}" viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M24 6C13.5 6 7 13.5 7 22c0 6.2 3.2 10.6 7.5 13v5a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-5C37.8 32.6 41 28.2 41 22c0-8.5-6.5-16-17-16Z" fill="#0ea5e9" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2.5"/>
+    // Task 47 & 48: Goya red triangular gem badge OR blue skull emblem at bottom center + escalating audio
+    const isGoyaKill = tags.some((tg) => String(tg).toUpperCase().includes('GOYA'));
+    const multiCount = tags.some((tg) => String(tg).toUpperCase().includes('ACE')) ? 5
+      : tags.some((tg) => String(tg).includes('QUAD')) ? 4
+      : tags.some((tg) => String(tg).includes('TRIPLE')) ? 3
+      : tags.some((tg) => String(tg).includes('DOUBLE')) ? 2 : 1;
+    const sz = Math.round(58 * (km.size || 1));
+    const goyaGemSvg = `<div class="kill-crest-burst"><svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-dasharray="22 7 14 7"/>
+      <circle cx="32" cy="32" r="24" fill="rgba(225,29,72,0.18)" stroke="#ff3b5c" stroke-width="2"/>
+      <circle cx="32" cy="32" r="20" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1"/>
+      <polygon points="12,20 26,20 32,30 38,20 52,20 32,50" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+      <polygon points="19,23 45,23 32,44" fill="#1f2937" stroke="#f8fafc" stroke-width="1.2"/>
+      <polygon points="23,25 41,25 32,40" fill="#e11d48" stroke="#fecdd3" stroke-width="1.3"/>
+      <polygon points="27,27 37,27 32,35" fill="#ff4d6d"/>
+    </svg></div>`;
+    const blueSkullSvg = `<svg width="${sz}" height="${sz}" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 6C13.5 6 7 13.5 7 22c0 6.2 3.2 10.6 7.5 13v5a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-5C37.8 32.6 41 28.2 41 22c0-8.5-6.5-16-17-16Z" fill="#0ea5e9" fill-opacity="0.32" stroke="#38bdf8" stroke-width="2.5"/>
       <circle cx="17.5" cy="23" r="4" fill="#e0f2fe"/><circle cx="30.5" cy="23" r="4" fill="#e0f2fe"/>
       <polygon points="24,26 21,31 27,31" fill="#38bdf8"/>
       <line x1="19" y1="36" x2="19" y2="41" stroke="#38bdf8" stroke-width="2"/><line x1="24" y1="36" x2="24" y2="41" stroke="#38bdf8" stroke-width="2"/><line x1="29" y1="36" x2="29" y2="41" stroke="#38bdf8" stroke-width="2"/>
     </svg>`;
+    if (isGoyaKill) audio.playGoyaKillChime?.(multiCount);
+    else if (!hasMajor && tags.length > 0) audio.playMultiKillChime?.(multiCount);
     if (isAce) {
-      b.innerHTML = `<div class="ace-frame"><div class="ace-portraits"><span class="ace-dot"></span><span class="ace-dot"></span><span class="ace-dot"></span><span class="ace-dot"></span><span class="ace-dot"></span></div><div class="kill-banner-text" style="color:#facc15;font-size:20px;">${tags.slice(0, 3).join(' • ')}</div></div>`;
+      const localName = escHtml(this.save.username || 'Player');
+      b.innerHTML = `<div class="ace-frame ace-frame-pro">
+        <span class="ace-corner tl"></span><span class="ace-corner tr"></span>
+        <span class="ace-corner bl"></span><span class="ace-corner br"></span>
+        <div class="ace-title-pro">ACE</div>
+        <div class="ace-ribbon-name">${localName}</div>
+      </div>`;
     } else {
-      b.innerHTML = `<div class="kill-banner-card">${blueSkullSvg}<div class="kill-banner-text" style="color:${hasMajor ? accent : '#7dd3fc'}">${tags.slice(0, 3).join(' • ')}</div></div>`;
+      b.innerHTML = `<div class="kill-banner-card">${isGoyaKill ? goyaGemSvg : blueSkullSvg}<div class="kill-banner-text" style="color:${isGoyaKill ? '#fecdd3' : hasMajor ? accent : '#7dd3fc'}">${tags.slice(0, 3).join(' • ')}</div></div>`;
     }
     b.classList.remove('hidden');
     clearTimeout(this.kbTimer);
@@ -9670,30 +10078,30 @@ function createLocalAccount(rawUsername) {
 
 // Data-driven Shop catalog (permanent items + weekly rotation; future skins plug in with flexStyle)
 const SHOP_CATALOG = [
-  // Accessories: Charms
-  { id: 'charm_star',   type: 'charm',  name: 'Amber Star',    price: 300,  color: '#facc15', desc: 'Tactical keychain charm', permanent: true },
-  { id: 'charm_bolt',   type: 'charm',  name: 'Volt Bolt',     price: 400,  color: '#38bdf8', desc: 'Glowing cyan bolt charm', permanent: true },
-  { id: 'charm_skull',  type: 'charm',  name: 'Night Crest',   price: 600,  color: '#a78bfa', desc: 'Matte violet crest charm', permanent: true },
-  { id: 'charm_flame',  type: 'charm',  name: 'Solar Core',    price: 550,  color: '#fb923c', desc: 'Warm ember core charm', permanent: false },
-  // Accessories: Weapon Colors
-  { id: 'col_cobalt',   type: 'color',  name: 'Cobalt Alloy',  price: 450,  color: '#2563eb', desc: 'Cool metallic blue tint', permanent: true },
-  { id: 'col_crimson',  type: 'color',  name: 'Crimson Matte', price: 500,  color: '#dc2626', desc: 'Deep red anodized finish', permanent: true },
-  { id: 'col_emerald',  type: 'color',  name: 'Emerald Edge',  price: 500,  color: '#10b981', desc: 'Tactical green matte coat', permanent: false },
-  { id: 'col_gold',     type: 'color',  name: 'Apex Gold',     price: 900,  color: '#f59e0b', desc: 'Signature brushed gold', permanent: false, flexStyle: 'spin_shine' },
-  // Sprays
-  { id: 'gg',           type: 'spray',  name: 'GG Spray',      price: 250,  color: '#4ade80', desc: 'Post-round GG decal', permanent: true },
-  { id: 'boom',         type: 'spray',  name: 'BOOM Spray',    price: 350,  color: '#fb923c', desc: 'Explosive BOOM wall tag', permanent: false },
-  { id: 'clutch',       type: 'spray',  name: 'CLUTCH Spray',  price: 500,  color: '#a78bfa', desc: 'Rare clutch wall tag', permanent: false },
+  // Original Charms (AR Points)
+  { id: 'charm_milk_gold',  type: 'charm',  name: 'Gold Milk Carton',  price: 550, color: '#f59e0b', desc: 'Original brushed gold milk carton charm', permanent: true },
+  { id: 'charm_milk_choco', type: 'charm',  name: 'Chocolate Milk',    price: 450, color: '#78350f', desc: 'Sweet cocoa carton tactical charm', permanent: true },
+  { id: 'charm_star',       type: 'charm',  name: 'Amber Star',        price: 300, color: '#facc15', desc: 'Tactical keychain charm', permanent: true },
+  { id: 'charm_bolt',       type: 'charm',  name: 'Volt Bolt',         price: 400, color: '#38bdf8', desc: 'Glowing cyan bolt charm', permanent: true },
+  { id: 'charm_skull',      type: 'charm',  name: 'Night Crest',       price: 600, color: '#a78bfa', desc: 'Matte violet crest charm', permanent: true },
+  { id: 'charm_flame',      type: 'charm',  name: 'Solar Core',        price: 550, color: '#fb923c', desc: 'Warm ember core charm', permanent: false },
+  // Original Badges (White / Black / Red)
+  { id: 'badge_emblem',     type: 'badge',  name: 'Strike Emblem',     price: 0,   color: '#e2e8f0', desc: 'Default Arena Strike crest badge', permanent: true },
+  { id: 'badge_white',      type: 'badge',  name: 'Alabaster Crest',   price: 300, color: '#f8fafc', desc: 'Minimal white tactical badge', permanent: true },
+  { id: 'badge_black',      type: 'badge',  name: 'Obsidian Crest',    price: 350, color: '#18181b', desc: 'Matte black tactical badge', permanent: true },
+  { id: 'badge_red',        type: 'badge',  name: 'Crimson Crest',     price: 500, color: '#dc2626', desc: 'Radiant red tactical badge', permanent: true },
   // Titles
-  { id: 'rookie',       type: 'title',  name: 'Rookie',        price: 0,    color: '#94a3b8', desc: 'Default title', permanent: true },
-  { id: 'striker',      type: 'title',  name: 'Striker',       price: 200,  color: '#38bdf8', desc: 'Frontline duelist', permanent: true },
-  { id: 'sharpshooter', type: 'title',  name: 'Sharpshooter',  price: 350,  color: '#facc15', desc: 'Precision aim title', permanent: true },
-  { id: 'clutch_king',  type: 'title',  name: 'Clutch King',   price: 600,  color: '#f43f5e', desc: 'Wins impossible rounds', permanent: false },
-  // Banners
-  { id: 'slate',        type: 'banner', name: 'Slate Horizon', price: 0,    color: '#334155', desc: 'Default profile banner', permanent: true },
-  { id: 'sunset_grid',  type: 'banner', name: 'Solar Grid',    price: 300,  color: '#ea580c', desc: 'Warm sunset banner', permanent: true },
-  { id: 'neon_pulse',   type: 'banner', name: 'Cyan Pulse',    price: 450,  color: '#0891b2', desc: 'Electric cyan wave', permanent: false },
-  { id: 'royal_dusk',   type: 'banner', name: 'Royal Dusk',    price: 650,  color: '#7c3aed', desc: 'Deep violet prestige', permanent: false }
+  { id: 'rookie',           type: 'title',  name: 'Rookie',            price: 0,   color: '#94a3b8', desc: 'Default title', permanent: true },
+  { id: 'striker',          type: 'title',  name: 'Striker',           price: 200, color: '#38bdf8', desc: 'Frontline duelist', permanent: true },
+  { id: 'sharpshooter',     type: 'title',  name: 'Sharpshooter',      price: 350, color: '#facc15', desc: 'Precision aim title', permanent: true },
+  { id: 'clutch_king',      type: 'title',  name: 'Clutch King',       price: 600, color: '#f43f5e', desc: 'Wins impossible rounds', permanent: false },
+  { id: 'silk_vanguard',    type: 'title',  name: 'Crimson Vanguard',  price: 750, color: '#ef4444', desc: 'Elite duelists title', permanent: false },
+  // Banners / Cards
+  { id: 'slate',            type: 'banner', name: 'Obsidian Gold',     price: 0,   color: '#27272a', desc: 'Default dark gold card', permanent: true },
+  { id: 'sunset_grid',      type: 'banner', name: 'Solar Grid',        price: 300, color: '#ea580c', desc: 'Warm sunset banner', permanent: true },
+  { id: 'neon_pulse',       type: 'banner', name: 'Cyan Pulse',        price: 450, color: '#0891b2', desc: 'Electric cyan wave', permanent: false },
+  { id: 'royal_dusk',       type: 'banner', name: 'Royal Dusk',        price: 650, color: '#7c3aed', desc: 'Deep violet prestige', permanent: false },
+  { id: 'crimson_silk',     type: 'banner', name: 'Crimson Silk',      price: 700, color: '#991b1b', desc: 'Red crystal weave card', permanent: false }
 ];
 
 function getWeekRotationKey(now = new Date()) {
@@ -10009,154 +10417,113 @@ function renderShopWeaponIcon(w, quality = 'high') {
 
 function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
   const modal = document.getElementById('modal-layer');
-  let activeCat = 'all';
   let feedbackMsg = '';
   let feedbackColor = '#4ade80';
   const weaponQuality = ['low', 'medium', 'high'].includes(opts.weaponQuality) ? opts.weaponQuality : 'high';
-  const catLabels = { sidearm: 'SIDEARMS', smg: 'SMGs', shotgun: 'SHOTGUNS', rifle: 'RIFLES', sniper: 'SNIPERS', mg: 'MACHINE GUNS' };
+  // Task 45: ALL weapons visible on one screen in columns by category (NO scrolling, NO category tabs, NO "ALL" label)
+  const colDefs = [
+    { id: 'sidearm', label: 'SIDEARMS' },
+    { id: 'smg', label: 'SMGS' },
+    { id: 'shotgun', label: 'SHOTGUNS' },
+    { id: 'melee', label: 'MELEE' },
+    { id: 'rifle', label: 'RIFLES' },
+    { id: 'sniper', label: 'SNIPER RIFLES' },
+    { id: 'mg', label: 'MACHINE GUNS' }
+  ];
 
   const renderWeaponCard = (w) => {
-    const prev = getWeaponPurchasePreview(player, w.id);
-    const owned = prev.reason === 'already_owned';
+    const isMelee = w.category === 'melee';
+    const prev = isMelee ? { ok: false, reason: 'already_owned' } : getWeaponPurchasePreview(player, w.id);
+    const owned = isMelee || prev.reason === 'already_owned';
     const afford = prev.ok;
-    const dmgPct = Math.min(100, Math.round((w.damage.head / 260) * 100));
-    const rofPct = Math.min(100, Math.round((0.12 / Math.max(0.07, w.fireInterval)) * 60));
-    const canSell = owned && (w.price || 0) > 0;
-    const priceLabel = owned
-      ? 'OWNED'
-      : (w.price === 0 ? 'FREE' : `$${w.price}`);
-    const subSwap = (!owned && prev.oldW && prev.refund > 0)
-      ? `<div class="buy-refund-note">Auto-sells ${escHtml(prev.oldW.name)} (+$${prev.refund})</div>`
-      : '';
+    const canSell = !isMelee && owned && (w.price || 0) > 0;
+    const priceLabel = owned ? 'OWNED' : (w.price === 0 ? 'FREE' : `$${w.price}`);
     return `
-      <div class="buy-card ${!afford && !owned ? 'cant-afford' : ''} ${owned ? 'is-owned' : ''}">
-        <button type="button" data-wid="${w.id}" class="buy-item-hit" ${!afford || owned ? 'disabled' : ''}>
-          <div class="row-between">
-            <strong class="buy-w-name">${escHtml(w.name)}</strong>
-            <span style="color:${owned ? '#4ade80' : !afford ? '#ef4444' : '#facc15'};font-weight:800;font-size:11px;">${priceLabel}</span>
+      <div class="buy-col-card ${!afford && !owned ? 'cant-afford' : ''} ${owned ? 'is-owned' : ''}">
+        <button type="button" data-wid="${w.id}" class="buy-col-hit" ${!afford || owned ? 'disabled' : ''}>
+          <div class="row-between" style="gap:4px;">
+            <strong class="buy-col-name">${escHtml(w.name)}</strong>
+            <span style="color:${owned ? '#4ade80' : !afford ? '#ef4444' : '#facc15'};font-weight:900;font-size:10px;">${priceLabel}</span>
           </div>
-          <div style="display:flex;justify-content:center;margin:4px 0 2px;">${renderShopWeaponIcon(w, weaponQuality)}</div>
-          ${subSwap}
-          <div style="font-size:10px;color:var(--muted)">H:${w.damage.head} B:${w.damage.body} • ${w.magSize}${w.silenced ? ' • SIL' : ''}</div>
-          <div class="stat-mini-bar"><div style="width:${dmgPct}%"></div></div>
-          <div class="stat-mini-bar"><div style="width:${rofPct}%;background:#38bdf8"></div></div>
+          <div class="buy-col-icon">${renderShopWeaponIcon(w, weaponQuality)}</div>
         </button>
-        <div class="buy-card-actions">
-          ${canSell ? `<button type="button" data-sell="${w.id}" class="buy-mini-btn buy-sell-btn">SELL +$${w.price}</button>` : ''}
-          ${w.price > 0 ? `<button type="button" data-req="${w.id}" class="buy-mini-btn buy-req-btn">REQUEST</button>` : ''}
-        </div>
+        ${(!isMelee && (canSell || w.price > 0)) ? `
+          <div class="buy-col-acts">
+            ${canSell ? `<button type="button" data-sell="${w.id}" class="buy-mini-btn buy-sell-btn">SELL</button>` : ''}
+            ${w.price > 0 ? `<button type="button" data-req="${w.id}" class="buy-mini-btn buy-req-btn">REQ</button>` : ''}
+          </div>
+        ` : ''}
       </div>
     `;
   };
 
   const render = () => {
     modal.classList.remove('hidden');
-    const cats = WEAPON_CATEGORIES.filter((c) => c !== 'melee');
-    const allShop = getShopWeapons();
+    const allWeapons = Object.values(WEAPONS);
 
     modal.innerHTML = `
-      <div class="modal-card" style="width:min(920px,96vw);max-height:92vh;overflow:auto;">
-        <div class="row-between" style="flex-wrap:wrap;gap:8px;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <strong style="font-size:19px;color:#4ade80">$${player.money}</strong>
-            <span style="font-size:12px;color:var(--muted)">${t('hud_buy_phase', lang)}</span>
-            <span class="buy-q-badge">Quality: ${weaponQuality.toUpperCase()}</span>
+      <div class="modal-card buy-onescreen-modal">
+        <div class="row-between buy-onescreen-head">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <strong style="font-size:18px;color:#4ade80">$${player.money}</strong>
+            <span style="font-size:11px;color:#cbd5e1;font-weight:800;letter-spacing:0.08em;">${t('hud_buy_phase', lang)}</span>
+            <span id="buy-feedback" class="buy-feedback ${feedbackMsg ? '' : 'hidden'}" style="color:${feedbackColor};padding:2px 8px;margin:0;font-size:11px;">${escHtml(feedbackMsg)}</span>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" id="buy-last" class="btn">${t('buy_last', lang)}</button>
-            <button type="button" id="buy-drop" class="btn" ${player.primaryId ? '' : 'disabled'}>${t('buy_drop', lang)}</button>
-            <button type="button" id="buy-close" class="btn btn-primary">${t('close', lang)}</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="buy-last" class="btn" style="min-height:30px;padding:4px 10px;font-size:11px;">${t('buy_last', lang)}</button>
+            <button type="button" id="buy-drop" class="btn" style="min-height:30px;padding:4px 10px;font-size:11px;" ${player.primaryId ? '' : 'disabled'}>${t('buy_drop', lang)}</button>
+            <button type="button" id="buy-close" class="btn btn-primary" style="min-height:30px;padding:4px 12px;font-size:11px;">${t('close', lang)}</button>
           </div>
         </div>
 
-        <div id="buy-feedback" class="buy-feedback ${feedbackMsg ? '' : 'hidden'}" style="color:${feedbackColor};">${escHtml(feedbackMsg)}</div>
-
-        <div class="tab-row" style="margin:8px 0;">
-          <button type="button" data-cat="all" class="btn ${activeCat === 'all' ? 'btn-primary' : ''}">ALL</button>
-          ${cats.map((c) => `<button type="button" data-cat="${c}" class="btn ${c === activeCat ? 'btn-primary' : ''}">${catLabels[c] || c.toUpperCase()}</button>`).join('')}
-        </div>
-
-        ${activeCat === 'all' ? `
-          <div class="buy-cat-stack">
-            ${cats.map((c) => {
-              const items = allShop.filter((w) => w.category === c);
-              if (!items.length) return '';
-              return `
-                <div class="buy-cat-section">
-                  <div class="buy-cat-title">${catLabels[c] || c.toUpperCase()}</div>
-                  <div class="buy-grid">${items.map(renderWeaponCard).join('')}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        ` : `
-          <div class="buy-grid">
-            ${allShop.filter((w) => w.category === activeCat).map(renderWeaponCard).join('')}
-          </div>
-        `}
-
-        <div class="buy-cat-title" style="margin-top:10px;">SHIELDS (NO REQUEST)</div>
-        <div class="buy-armor-grid">
-          ${Object.values(ARMOR).map((ar) => {
-            const prev = getArmorPurchasePreview(player, ar.id);
-            const owned = prev.reason === 'already_owned';
-            const afford = prev.ok;
-            const priceLabel = owned
-              ? 'EQUIPPED'
-              : (prev.refund > 0
-                ? (prev.netDelta >= 0 ? `+$${prev.netDelta} net` : `-$${Math.abs(prev.netDelta)} net`)
-                : `$${ar.price}`);
-            const subNote = (!owned && prev.oldAr && prev.refund > 0)
-              ? `<div class="buy-refund-note">Sells ${escHtml(t(prev.oldAr.nameKey, lang))} (+$${prev.refund})</div>`
-              : (prev.isRepair ? `<div class="buy-refund-note">Refills damaged vest (${Math.ceil(player.armor)}/${ar.amount})</div>` : '');
+        <div class="buy-columns-grid">
+          ${colDefs.map((col) => {
+            const items = allWeapons.filter((w) => w.category === col.id || (col.id === 'sidearm' && w.category === 'pistol'));
             return `
-              <button type="button" data-armor="${ar.id}" class="buy-item ${!afford && !owned ? 'cant-afford' : ''} ${owned ? 'is-owned' : ''}" ${!afford || owned ? 'disabled' : ''}>
-                <div class="row-between">
-                  <strong>${t(ar.nameKey, lang)}</strong>
-                  <span style="color:${owned ? '#4ade80' : !afford ? '#ef4444' : prev.netDelta > 0 ? '#4ade80' : '#38bdf8'};font-weight:800;">${priceLabel}</span>
-                </div>
-                ${subNote}
-              </button>
+              <div class="buy-column">
+                <div class="buy-col-title">${col.label}</div>
+                <div class="buy-col-items">${items.map(renderWeaponCard).join('')}</div>
+              </div>
             `;
           }).join('')}
         </div>
 
-        ${opts.abilitiesEnabled ? (() => {
-          const ab = ensureActorAbilities(player);
-          const smMax = ab.smoke >= ZEY_ABILITIES.smoke.maxCharges;
-          const flMax = ab.flash >= ZEY_ABILITIES.flash.maxCharges;
-          const canSm = !smMax && player.money >= ZEY_ABILITIES.smoke.cost;
-          const canFl = !flMax && player.money >= ZEY_ABILITIES.flash.cost;
-          return `
-            <div style="margin-top:10px;">
-              <div class="buy-cat-title">AGENT ZEY ABILITIES (NO REQUEST)</div>
-              <div class="grid-2" style="gap:8px;">
-                <button type="button" data-buy-ab="smoke" class="buy-item ${!canSm && !smMax ? 'cant-afford' : ''} ${smMax ? 'is-owned' : ''}" ${!canSm ? 'disabled' : ''}>
-                  <div class="row-between"><strong>Q • SMOKE (${ab.smoke}/${ZEY_ABILITIES.smoke.maxCharges})</strong><span style="color:${smMax ? '#4ade80' : canSm ? '#facc15' : '#ef4444'};font-weight:800;">${smMax ? 'FULL' : `$${ZEY_ABILITIES.smoke.cost}`}</span></div>
-                  <div class="buy-refund-note">Map-placed vision smoke (15s)</div>
-                </button>
-                <button type="button" data-buy-ab="flash" class="buy-item ${!canFl && !flMax ? 'cant-afford' : ''} ${flMax ? 'is-owned' : ''}" ${!canFl ? 'disabled' : ''}>
-                  <div class="row-between"><strong>C • FLASH (${ab.flash}/${ZEY_ABILITIES.flash.maxCharges})</strong><span style="color:${flMax ? '#4ade80' : canFl ? '#facc15' : '#ef4444'};font-weight:800;">${flMax ? 'FULL' : `$${ZEY_ABILITIES.flash.cost}`}</span></div>
-                  <div class="buy-refund-note">Wall-bounce 3s blind, zero delay</div>
-                </button>
-                <div class="buy-item is-owned" style="opacity:0.9;">
-                  <div class="row-between"><strong>E • DASH</strong><span style="color:#4ade80;font-weight:800;">FREE</span></div>
-                  <div class="buy-refund-note">Recharges every 12s • Shoot mid-dash</div>
-                </div>
-                <div class="buy-item" style="opacity:0.9;">
-                  <div class="row-between"><strong>X • REVIVE ULT</strong><span style="color:#f59e0b;font-weight:800;">${ab.ultPts}/${ZEY_ABILITIES.ult.reqPts} PTS</span></div>
-                  <div class="buy-refund-note">Kills/Assists/Plants charge revive</div>
+        <div class="buy-bottom-bar">
+          <div class="buy-bottom-group">
+            <div class="buy-col-title" style="margin:0 0 3px;">SHIELDS</div>
+            <div class="buy-bottom-row">
+              ${Object.values(ARMOR).map((ar) => {
+                const prev = getArmorPurchasePreview(player, ar.id);
+                const owned = prev.reason === 'already_owned';
+                const afford = prev.ok;
+                const priceLabel = owned ? 'ON' : `$${ar.price}`;
+                return `<button type="button" data-armor="${ar.id}" class="buy-bot-btn ${!afford && !owned ? 'cant-afford' : ''} ${owned ? 'is-owned' : ''}" ${!afford || owned ? 'disabled' : ''}><span>${t(ar.nameKey, lang)}</span><b style="color:${owned ? '#4ade80' : '#38bdf8'};">${priceLabel}</b></button>`;
+              }).join('')}
+            </div>
+          </div>
+          ${opts.abilitiesEnabled ? (() => {
+            const ab = ensureActorAbilities(player);
+            const smMax = ab.smoke >= ZEY_ABILITIES.smoke.maxCharges;
+            const flMax = ab.flash >= ZEY_ABILITIES.flash.maxCharges;
+            const canSm = !smMax && player.money >= ZEY_ABILITIES.smoke.cost;
+            const canFl = !flMax && player.money >= ZEY_ABILITIES.flash.cost;
+            return `
+              <div class="buy-bottom-group">
+                <div class="buy-col-title" style="margin:0 0 3px;">ABILITIES</div>
+                <div class="buy-bottom-row">
+                  <button type="button" data-buy-ab="smoke" class="buy-bot-btn ${!canSm && !smMax ? 'cant-afford' : ''} ${smMax ? 'is-owned' : ''}" ${!canSm ? 'disabled' : ''}><span>SMOKE ${ab.smoke}/${ZEY_ABILITIES.smoke.maxCharges}</span><b style="color:${smMax ? '#4ade80' : '#facc15'};">${smMax ? 'FULL' : `$${ZEY_ABILITIES.smoke.cost}`}</b></button>
+                  <button type="button" data-buy-ab="flash" class="buy-bot-btn ${!canFl && !flMax ? 'cant-afford' : ''} ${flMax ? 'is-owned' : ''}" ${!canFl ? 'disabled' : ''}><span>FLASH ${ab.flash}/${ZEY_ABILITIES.flash.maxCharges}</span><b style="color:${flMax ? '#4ade80' : '#facc15'};">${flMax ? 'FULL' : `$${ZEY_ABILITIES.flash.cost}`}</b></button>
+                  <div class="buy-bot-btn is-owned"><span>DASH</span><b style="color:#4ade80;">FREE</b></div>
+                  <div class="buy-bot-btn"><span>ULT</span><b style="color:#f59e0b;">${ab.ultPts}/${ZEY_ABILITIES.ult.reqPts}</b></div>
                 </div>
               </div>
-            </div>
-          `;
-        })() : ''}
+            `;
+          })() : ''}
+        </div>
       </div>
     `;
 
-    modal.querySelectorAll('[data-cat]').forEach((b) => {
-      b.onclick = () => { activeCat = b.getAttribute('data-cat'); audio.playClick(1.0); render(); };
-    });
+    // Category tabs removed in Task 45 single-screen columns layout
 
     modal.querySelectorAll('[data-wid]').forEach((b) => {
       b.onclick = () => {
@@ -12767,7 +13134,7 @@ class MatchEngine {
     this.perf = new PerfMonitor(this.renderer, this.save.settings, host);
     this.scene = new THREE.Scene();
     this.scene.fog = null; // Explicitly sharp & haze-free
-    this.camera = new THREE.PerspectiveCamera(75, w / h, 0.1, initGfx.viewDistance);
+    this.camera = new THREE.PerspectiveCamera(75, w / h, 0.1, Math.max(initGfx.viewDistance, 240));
     this.scene.add(this.camera);
 
     const hemi = new THREE.HemisphereLight(0xfefefe, 0x334155, 1.05);
@@ -12796,7 +13163,7 @@ class MatchEngine {
     this.world = buildGameMap(THREE, this.scene, mapId, this.save.settings.theme, this.config.seed || 1337, {
       hdPackEnabled: Boolean(this.save.settings.hdPackEnabled && hdWarm),
       maxTexSize: initGfx.maxTexSize || 512,
-      showSites: this.config.mode === 'arena_strike'
+      showSites: Boolean(this.isSpikeMode || this.config.mode === 'arena_strike' || this.config.mode === 'unrated' || this.config.mode === 'competitive' || this.config.mode === 'swiftplay')
     });
     if (this.world.lighting) {
       const L = this.world.lighting;
@@ -13210,7 +13577,7 @@ class MatchEngine {
     const sites = (this.world && this.world.sites) || [];
     for (let i = 0; i < sites.length; i++) {
       const s = sites[i];
-      if (Math.hypot(x - s.x, z - s.z) <= s.radius) return s;
+      if (Math.hypot(x - s.x, z - s.z) <= Math.max(0.5, s.radius - 0.12)) return s;
     }
     return null;
   }
@@ -13313,7 +13680,8 @@ class MatchEngine {
               carrier.money = Math.min(ECONOMY.MONEY_CAP, carrier.money + SPIKE_CONFIG.PLANT_BONUS_CREDITS);
               if (this.abilitiesEnabled) ensureActorAbilities(carrier).ultPts = Math.min(ZEY_ABILITIES.ult.reqPts, ensureActorAbilities(carrier).ultPts + 1);
               rs.roundPlanted = true;
-              audio.playSpikePlant();
+              const distToPlant = this.local ? Math.hypot((sp.x || 0) - this.local.x, (sp.z || 0) - this.local.z) : 0;
+              audio.playSpikePlant(distToPlant);
               audio.playAnnouncer('spike_planted');
               this.hud?.showKillBanner([t('banner_spike_planted', this.lang)]);
               this.hud?.pushPersonalKillFeed(`SPIKE PLANTED @ ${site.id} (+$${SPIKE_CONFIG.PLANT_BONUS_CREDITS})`);
@@ -14032,8 +14400,8 @@ class MatchEngine {
     rs.round++;
     rs.roundSunDeaths = 0;
     rs.roundMoonDeaths = 0;
-    const halfRound = Math.ceil(rs.maxRounds / 2) + 1;
-    const swapSides = rs.round === halfRound;
+    const modeSwapInterval = getGameModeDef(this.config.mode).swapInterval || 6;
+    const swapSides = modeSwapInterval > 0 && rs.round > 1 && ((rs.round - 1) % modeSwapInterval === 0);
     if (swapSides) {
       rs.attackerTeam = atkTeamBeforeSwap === 'sun' ? 'moon' : 'sun';
     }
@@ -14398,25 +14766,19 @@ class MatchEngine {
       if (w.fireMode === 'semi' || w.fireMode === 'bolt' || w.fireMode === 'pump' || w.fireMode === 'burst3') {
         this.hud.input.firing = false;
       }
-    } else if (this.burstLeft === 0 && (p.recoilResetWait || 0) <= 0) {
-      const rec = RECOIL_PATTERNS[w.id];
-      const recRad = ((rec && rec.recoverySpeed) || 9.0) * (Math.PI / 180) * dt;
+    } else if (this.burstLeft === 0) {
+      // Instant recoil snap-reset the moment firing stops (no sluggish recovery delay!)
       if ((p.recoilPitch || 0) > 0.0001) {
-        const dropP = Math.min(p.recoilPitch, recRad);
-        p.pitch = Math.max(-1.45, p.pitch - dropP);
-        p.recoilPitch -= dropP;
+        p.pitch = Math.max(-1.45, p.pitch - p.recoilPitch);
+        p.recoilPitch = 0;
       }
       if (Math.abs(p.recoilYaw || 0) > 0.0001) {
-        const dropY = Math.min(Math.abs(p.recoilYaw), recRad * 0.75) * Math.sign(p.recoilYaw);
-        p.yaw -= dropY;
-        p.recoilYaw -= dropY;
+        p.yaw -= p.recoilYaw;
+        p.recoilYaw = 0;
       }
-      if ((p.recoilPitch || 0) <= 0.002) {
-        p.sprayStep = 0;
-        p.sprayCount = 0;
-      } else if (p.sprayCount > 0) {
-        p.sprayCount = Math.max(0, p.sprayCount - dt * 10);
-      }
+      p.sprayStep = 0;
+      p.sprayCount = 0;
+      p.recoilResetWait = 0;
     }
 
     const eyeH = p.crouched ? 1.0 : 1.62;
@@ -14503,10 +14865,10 @@ class MatchEngine {
       audio.playShot(w.id, 0, 0, false);
       if (isBolt) {
         const boltDelay = w.id === 'titan' ? 480 : w.id === 'falcon' ? 280 : 380;
-        setTimeout(() => { if (this.running && !this.paused) audio.playBoltCycle(w.id); }, boltDelay);
+        setTimeout(() => { try { if (this.running && !this.paused) audio.playBoltCycle(w.id); } catch (_) {} }, boltDelay);
       }
       if (w.fireMode !== 'melee') {
-        setTimeout(() => { if (this.running && !this.paused) audio.playShellCasing(w.id); }, isBolt ? (w.id === 'titan' ? 560 : 440) : 120);
+        setTimeout(() => { try { if (this.running && !this.paused) audio.playShellCasing(w.id); } catch (_) {} }, isBolt ? (w.id === 'titan' ? 560 : 440) : 120);
       }
       vibratePulse(w.id === 'titan' ? 30 : 18, this.save.settings.haptics);
     }
@@ -14612,8 +14974,9 @@ class MatchEngine {
       }
       const step = p.sprayStep || 0;
       const isEasyAcc = (this.config.accuracyMode || this.save.settings.accuracyMode || 'normal') === 'easy';
-      // EASY reduces recoil heavily; NORMAL ramps recoil faster while spamming
-      const recoilScale = isEasyAcc ? 0.52 : (1 + Math.min(0.65, step * 0.055));
+      // Crisp tap-shots stay near-zero climb; recoil ramps up only during sustained sprays
+      const sprayRamp = step < 2 ? 0.18 : step < 4 ? 0.45 : Math.min(1.45, 0.72 + (step - 4) * 0.085);
+      const recoilScale = (isEasyAcc ? 0.5 : 1.0) * sprayRamp;
       const kickPitch = (kickPitchDeg * recoilScale * Math.PI) / 180;
       const kickYaw = (kickYawDeg * recoilScale * Math.PI) / 180;
       const nextPitch = Math.min(1.45, p.pitch + kickPitch);
@@ -14623,13 +14986,16 @@ class MatchEngine {
       p.yaw += kickYaw;
       p.sprayStep = step + 1;
       p.sprayCount = p.sprayStep;
-      p.recoilResetWait = Math.max(0.11, (w.fireInterval || 0.1) * (w.fireMode === 'semi' ? 2.1 : 1.25));
+      p.recoilResetWait = 0;
     }
   }
 
   computeKillTags(killer, victim, res, weapon) {
     const tags = [];
     if (res.zone === 'head') tags.push('HEADSHOT');
+    if (killer && killer.isLocal && weapon && weapon.id === 'arenful' && (loadSave().equippedSkins?.arenful === 'goya_arenful')) {
+      tags.push('GOYA');
+    }
     if (killer.scopeIdx === 0 && weapon.category === 'sniper') tags.push('NO SCOPE');
     if (res.passedThin) tags.push('WALLBANG');
     if (res.dist > 40) tags.push('LONG SHOT');
@@ -15079,7 +15445,7 @@ class MatchEngine {
         statusText = `SPIKE PLANTED @ ${sp.siteId || '?'} • ${Math.max(0, Math.ceil(sp.fuseTimer))}s`;
         statusKind = 'planted';
         if (p.alive && !isAttacker && Math.hypot(p.x - sp.x, p.z - sp.z) <= SPIKE_CONFIG.DEFUSE_RADIUS) {
-          actionLabel = sp.halfDefused ? 'HOLD: DEFUSE (3.5s)' : 'HOLD: DEFUSE (E)';
+          actionLabel = sp.halfDefused ? 'HOLD: DEFUSE (3.5s)' : 'HOLD: DEFUSE';
           actionKind = 'defuse';
         }
         if (sp.defuseProg > 0 && sp.defuserId === p.id) {
@@ -15091,9 +15457,9 @@ class MatchEngine {
         statusText = isAttacker ? 'SPIKE DROPPED — PICK UP' : 'SPIKE DROPPED';
       } else if (sp.state === 'carried' && p.hasSpike) {
         const site = this.getSiteAt(p.x, p.z);
-        statusText = site ? `IN ${site.id} SITE — PLANT (E)` : 'CARRYING SPIKE';
+        statusText = site ? `IN ${site.id} BLUE ZONE — HOLD TO PLANT` : 'GO TO BLUE ZONE TO PLANT';
         if (p.alive && site && this.roundState?.phase === 'fight') {
-          actionLabel = `HOLD: PLANT ${site.id} (E)`;
+          actionLabel = `HOLD: PLANT ${site.id}`;
           actionKind = 'plant';
         }
         if (sp.plantProg > 0 && sp.planterId === p.id) {
@@ -15726,6 +16092,8 @@ class MatchEngine {
     const modeDef = getGameModeDef(this.config.mode);
 
     let rankResult = null;
+    let sbArEarned = 0;
+    let sbClaimTier = '';
     updateSave((s) => {
       s.stats.kills += this.matchStats.kills;
       s.stats.deaths += this.matchStats.deaths;
@@ -15751,6 +16119,7 @@ class MatchEngine {
       // Award AR Points, update daily/weekly missions, and record match history
       const arEarned = 40 + (won ? 60 : 0) + Math.min(90, (this.matchStats.kills || 0) * 3);
       s.arPoints = (s.arPoints || 0) + arEarned;
+      sbArEarned = arEarned;
       getActiveMissionsDef(s);
       s.missions.daily.matches = (s.missions.daily.matches || 0) + 1;
       s.missions.daily.kills = (s.missions.daily.kills || 0) + (this.matchStats.kills || 0);
@@ -15794,10 +16163,18 @@ class MatchEngine {
           s.claimedRankCp.push(rankKey);
           s.championPoints = (s.championPoints || 0) + 1;
           rankResult.cpEarned = 1;
+          sbClaimTier = String(rankResult.afterInfo.tier.id || '');
         }
       }
     });
     syncCurrentSaveToAccountList();
+
+    // Signed-in players: the server decides the real reward (capped) and the first-time rank Champion Point.
+    if (window.ArenaSupabase && window.ArenaSupabase.isActive()) {
+      window.ArenaSupabase.submitMatch(sbArEarned).then(() => {
+        if (sbClaimTier) return window.ArenaSupabase.claimRankCp(sbClaimTier);
+      }).catch(() => {});
+    }
 
     this.cleanup();
     const actorsSummary = this.actors.map((a) => {
@@ -15968,36 +16345,59 @@ class MatchEngine {
     const ab = ensureActorAbilities(p);
     if (abId === 'ult') {
       if (p.alive) {
-        this.hud?.pushPersonalKillFeed('ULT (X): Use after death to revive (10s)');
+        this.hud?.pushPersonalKillFeed('ULT: Use after death to revive (17s)');
         return;
       }
       if (ab.ultPts < ZEY_ABILITIES.ult.reqPts) {
         this.hud?.pushPersonalKillFeed(`ULT needs ${ZEY_ABILITIES.ult.reqPts} pts (${ab.ultPts}/8)`);
         return;
       }
-      this.aimingAbility = 'ult';
-      this.showAbilityPrompt('REVIVE ULT (X) — 10s, 2K or 1K+1A');
+      this.executeUlt(p);
       return;
     }
     if (!p.alive) return;
-    if (abId === 'smoke' && ab.smoke <= 0) { this.hud?.pushPersonalKillFeed('No Smoke charges (Q)'); return; }
-    if (abId === 'flash' && ab.flash <= 0) { this.hud?.pushPersonalKillFeed('No Flash charges (C)'); return; }
-    if (abId === 'dash' && !ab.dashReady) { this.hud?.pushPersonalKillFeed(`Dash recharging (${Math.ceil(ab.dashCd)}s)`); return; }
+    if (abId === 'smoke' && ab.smoke <= 0) { this.hud?.pushPersonalKillFeed('No Smoke charges'); return; }
+    if (abId === 'flash' && ab.flash <= 0) { this.hud?.pushPersonalKillFeed('No Flash charges'); return; }
+    if (abId === 'dash' && !ab.dashReady) { this.hud?.pushPersonalKillFeed(`Dash ${Math.ceil(ab.dashCd)}s`); return; }
 
-    // Tap same ability button again = immediately confirm/use (Task 37.1)
-    if (this.aimingAbility === abId && abId !== 'smoke') {
-      this.confirmAbilityAim();
-      return;
-    }
-
-    this.aimingAbility = abId;
+    // Task 46: Fast instant cast for Zey & all agents — smoke is THROWN (single sphere), flash is thrown while moving
     if (abId === 'smoke') {
-      this.openSmokePlacementMap();
+      this.executeSmokeThrown(p);
     } else if (abId === 'dash') {
-      this.showAbilityPrompt('DASH (E) — Tap E/Confirm/Fire to dash.');
+      this.executeDash(p);
     } else if (abId === 'flash') {
-      this.showAbilityPrompt('FLASH (C) — Tap C/Confirm/Fire to throw.');
+      this.executeFlash(p);
     }
+  }
+
+  executeSmokeThrown(actor) {
+    const ab = ensureActorAbilities(actor);
+    if (ab.smoke <= 0 || !this.THREE || !this.scene) return;
+    ab.smoke--;
+    audio.playSmokeDeploy();
+    const dirX = -Math.sin(actor.yaw) * Math.cos(actor.pitch || 0);
+    const dirY = Math.sin(actor.pitch || 0) + 0.14;
+    const dirZ = -Math.cos(actor.yaw) * Math.cos(actor.pitch || 0);
+    const L = Math.hypot(dirX, dirY, dirZ) || 1;
+    const orb = new this.THREE.Mesh(
+      new this.THREE.SphereGeometry(0.18, 10, 8),
+      new this.THREE.MeshBasicMaterial({ color: '#38bdf8' })
+    );
+    orb.position.set(actor.x + (dirX / L) * 0.65, actor.y + 1.35, actor.z + (dirZ / L) * 0.65);
+    this.scene.add(orb);
+    this.activeSmokes.push({
+      x: orb.position.x, y: orb.position.y, z: orb.position.z,
+      vx: (dirX / L) * ZEY_ABILITIES.smoke.throwSpeed,
+      vy: (dirY / L) * ZEY_ABILITIES.smoke.throwSpeed * 0.68,
+      vz: (dirZ / L) * ZEY_ABILITIES.smoke.throwSpeed,
+      thrown: true,
+      radius: ZEY_ABILITIES.smoke.radius,
+      delay: 0.72,
+      life: ZEY_ABILITIES.smoke.duration,
+      active: false,
+      projMesh: orb,
+      mesh: null
+    });
   }
 
   showAbilityPrompt(txt) {
@@ -16105,6 +16505,16 @@ class MatchEngine {
     const len = Math.hypot(dx, dz) || 1;
     ab.dashVx = (dx / len) * ZEY_ABILITIES.dash.speed;
     ab.dashVz = (dz / len) * ZEY_ABILITIES.dash.speed;
+    if (actor.isLocal) {
+      // Wind burst pulse at crosshair on dash (Task 46)
+      const ch = document.getElementById('hud-crosshair');
+      if (ch) {
+        ch.classList.remove('dash-wind-fx');
+        void ch.offsetWidth;
+        ch.classList.add('dash-wind-fx');
+        setTimeout(() => ch.classList.remove('dash-wind-fx'), 340);
+      }
+    }
     audio.playDashWhoosh();
   }
 
@@ -16116,16 +16526,18 @@ class MatchEngine {
     const dirY = Math.sin(actor.pitch || 0) + 0.12;
     const dirZ = -Math.cos(actor.yaw) * Math.cos(actor.pitch || 0);
     const L = Math.hypot(dirX, dirY, dirZ) || 1;
+    const agentId = actor.agentId || (actor.isLocal ? (loadSave().equippedAgent || 'zey') : 'zey');
+    const flashCol = agentId === 'pyra' ? '#fb923c' : '#38bdf8';
     const mesh = new this.THREE.Mesh(
-      new this.THREE.OctahedronGeometry(0.14, 0),
-      new this.THREE.MeshBasicMaterial({ color: '#fef9c3' })
+      new this.THREE.SphereGeometry(0.16, 10, 8),
+      new this.THREE.MeshBasicMaterial({ color: flashCol })
     );
     mesh.position.set(actor.x + (dirX / L) * 0.6, actor.y + 1.4, actor.z + (dirZ / L) * 0.6);
     this.scene.add(mesh);
     this.activeFlashes.push({
       x: mesh.position.x, y: mesh.position.y, z: mesh.position.z,
       vx: (dirX / L) * ZEY_ABILITIES.flash.speed, vy: (dirY / L) * ZEY_ABILITIES.flash.speed * 0.6, vz: (dirZ / L) * ZEY_ABILITIES.flash.speed,
-      fuse: ZEY_ABILITIES.flash.fuse, bounced: false, mesh, ownerId: actor.id
+      fuse: ZEY_ABILITIES.flash.fuse, bounced: false, mesh, ownerId: actor.id, color: flashCol
     });
     audio.playFlashBounce();
   }
@@ -16144,24 +16556,27 @@ class MatchEngine {
     if (actor.isLocal) {
       this.spectateId = null;
       this.syncWeaponVisual();
-      this.hud?.showKillBanner(['REVIVED — 10s']);
+      this.hud?.showKillBanner(['REVIVED — 17s']);
     }
     audio.playUltRevive();
   }
 
   detonateFlash(fl) {
     if (fl.mesh) { disposeThreeObject(fl.mesh); if (this.scene) this.scene.remove(fl.mesh); fl.mesh = null; }
-    this.fx?.spawnImpact(fl.x, fl.y, fl.z, '#fef08a', 10);
+    const flashCol = fl.color || '#38bdf8';
+    this.fx?.spawnImpact(fl.x, fl.y, fl.z, flashCol, 10);
     let localBlinded = false;
     for (let i = 0; i < this.actors.length; i++) {
       const a = this.actors[i];
       if (!a.alive) continue;
+      // Task 46: Throwing flash while moving never blinds yourself
+      if (fl.ownerId && a.id === fl.ownerId) continue;
       const dx = fl.x - a.x, dy = fl.y - (a.y + 1.5), dz = fl.z - a.z;
       const dist = Math.hypot(dx, dy, dz);
       if (dist > ZEY_ABILITIES.flash.range) continue;
       const fwdX = -Math.sin(a.yaw), fwdZ = -Math.cos(a.yaw);
       const dot = (dx * fwdX + dz * fwdZ) / (Math.hypot(dx, dz) || 1);
-      if (dot < 0.2 && dist > 3.5) continue;
+      if (dot < 0.18 && dist > 3.5) continue;
       if (!hasLineOfSight(a.x, a.y + 1.5, a.z, fl.x, fl.y, fl.z, { boxes: this.world.boxes })) continue;
       ensureActorAbilities(a).blindT = ZEY_ABILITIES.flash.blindDuration;
       if (a.isLocal) localBlinded = true;
@@ -16209,27 +16624,44 @@ class MatchEngine {
       }
     }
 
-    // Active smokes
-    const gfx = this.perf ? this.perf.getEffectiveGfx() : GRAPHICS_PRESETS.medium;
-    const smokePuffs = gfx.particles === 'minimal' ? 4 : gfx.particles === 'low' ? 6 : 10;
+    // Active smokes — Task 46: Thrown projectile forms a SINGLE opaque-outer / translucent-inner sphere you can hide inside
     for (let i = this.activeSmokes.length - 1; i >= 0; i--) {
       const s = this.activeSmokes[i];
       if (!s.active) {
+        if (s.thrown) {
+          s.vy = (s.vy || 0) - 14 * dt;
+          const nx = s.x + (s.vx || 0) * dt;
+          const ny = Math.max(0.28, s.y + (s.vy || 0) * dt);
+          const nz = s.z + (s.vz || 0) * dt;
+          let hitW = false;
+          for (let j = 0; j < this.world.boxes.length; j++) {
+            const b = this.world.boxes[j];
+            if (b.broken || b.glass) continue;
+            if (nx > b.minX - 0.2 && nx < b.maxX + 0.2 && ny > b.minY && ny < b.maxY && nz > b.minZ - 0.2 && nz < b.maxZ + 0.2) {
+              hitW = true; break;
+            }
+          }
+          if (hitW) {
+            s.vx = (s.vx || 0) * -0.25; s.vz = (s.vz || 0) * -0.25;
+            s.delay = Math.min(s.delay, 0.14);
+          } else {
+            s.x = nx; s.y = ny; s.z = nz;
+            if (ny <= 0.30) { s.vx *= 0.6; s.vz *= 0.6; s.vy = 0; s.delay = Math.min(s.delay, 0.15); }
+          }
+          if (s.projMesh) s.projMesh.position.set(s.x, s.y, s.z);
+        }
         s.delay -= dt;
         if (s.delay <= 0) {
           s.active = true;
-          const grp = new this.THREE.Group();
-          const mat = new this.THREE.MeshBasicMaterial({ color: '#334155', transparent: true, opacity: 0.88, depthWrite: true });
-          for (let p = 0; p < smokePuffs; p++) {
-            const ang = (p / smokePuffs) * Math.PI * 2;
-            const r = p === 0 ? 0 : s.radius * 0.42;
-            const puff = new this.THREE.Mesh(new this.THREE.SphereGeometry(p === 0 ? s.radius * 0.72 : s.radius * 0.56, 8, 6), mat);
-            puff.position.set(Math.cos(ang) * r, (p % 3) * 0.65, Math.sin(ang) * r);
-            grp.add(puff);
-          }
-          grp.position.set(s.x, 1.55, s.z);
-          this.scene.add(grp);
-          s.mesh = grp;
+          if (s.projMesh) { disposeThreeObject(s.projMesh); this.scene.remove(s.projMesh); s.projMesh = null; }
+          const mat = new this.THREE.MeshBasicMaterial({
+            color: '#0f172a', transparent: true, opacity: 0.90,
+            side: this.THREE.DoubleSide, depthWrite: true
+          });
+          const shell = new this.THREE.Mesh(new this.THREE.SphereGeometry(s.radius, 18, 12), mat);
+          shell.position.set(s.x, Math.max(1.85, s.y), s.z);
+          this.scene.add(shell);
+          s.mesh = shell;
         }
       } else {
         s.life -= dt;
@@ -16273,24 +16705,32 @@ class MatchEngine {
       }
     }
 
-    // Sync local HUD ability bar + flash whiteout + ult banner
+    // Sync local HUD ability bar (icon-only charge pips) + death ult-only view + flash + ult banner
     if (this.local) {
       const lab = ensureActorAbilities(this.local);
-      const setAb = (id, meta, cls) => {
+      const isDead = !this.local.alive;
+      const makePips = (count, max) => {
+        let out = '';
+        for (let k = 0; k < max; k++) out += `<i class="pip${k < count ? ' on' : ''}"></i>`;
+        return out;
+      };
+      const setAb = (id, html, cls) => {
         const btn = document.getElementById(`ab-btn-${id}`);
         const mt = document.getElementById(`ab-meta-${id}`);
-        if (mt && mt.textContent !== meta) mt.textContent = meta;
+        if (mt && mt.innerHTML !== html) mt.innerHTML = html;
         if (btn) {
+          // Task 46: On death show ONLY the ult button
+          btn.classList.toggle('hidden', isDead && id !== 'ult');
           btn.classList.toggle('is-aiming', this.aimingAbility === id);
           btn.classList.toggle('is-ready', Boolean(cls.ready));
           btn.classList.toggle('is-empty', Boolean(cls.empty));
           btn.classList.toggle('is-ult-ready', Boolean(cls.ultReady));
         }
       };
-      setAb('smoke', String(lab.smoke), { ready: lab.smoke > 0, empty: lab.smoke <= 0 });
-      setAb('dash', lab.dashReady ? 'RDY' : `${Math.ceil(lab.dashCd)}s`, { ready: lab.dashReady, empty: !lab.dashReady });
-      setAb('flash', String(lab.flash), { ready: lab.flash > 0, empty: lab.flash <= 0 });
-      setAb('ult', `${lab.ultPts}/${ZEY_ABILITIES.ult.reqPts}`, { ultReady: !this.local.alive && lab.ultPts >= ZEY_ABILITIES.ult.reqPts, empty: lab.ultPts < ZEY_ABILITIES.ult.reqPts });
+      setAb('smoke', makePips(lab.smoke, ZEY_ABILITIES.smoke.maxCharges), { ready: lab.smoke > 0, empty: lab.smoke <= 0 });
+      setAb('dash', makePips(lab.dashReady ? 1 : 0, 1), { ready: lab.dashReady, empty: !lab.dashReady });
+      setAb('flash', makePips(lab.flash, ZEY_ABILITIES.flash.maxCharges), { ready: lab.flash > 0, empty: lab.flash <= 0 });
+      setAb('ult', makePips(Math.min(lab.ultPts, ZEY_ABILITIES.ult.reqPts), ZEY_ABILITIES.ult.reqPts), { ultReady: isDead && lab.ultPts >= ZEY_ABILITIES.ult.reqPts, empty: lab.ultPts < ZEY_ABILITIES.ult.reqPts });
 
       const flOv = document.getElementById('hud-flash-overlay');
       if (flOv) flOv.style.opacity = lab.blindT > 0 ? String(Math.min(1, lab.blindT / 0.85)) : '0';
@@ -16298,7 +16738,7 @@ class MatchEngine {
       const ultBn = document.getElementById('hud-ult-banner');
       if (ultBn) {
         ultBn.classList.toggle('hidden', !lab.ultActive);
-        if (lab.ultActive) ultBn.textContent = `REVIVE ${lab.ultTimer.toFixed(1)}s | K:${lab.ultKills} A:${lab.ultAssists} (NEED 2K OR 1K+1A)`;
+        if (lab.ultActive) ultBn.textContent = `REVIVE ${lab.ultTimer.toFixed(1)}s | K:${lab.ultKills} A:${lab.ultAssists}`;
       }
     }
   }
@@ -16688,9 +17128,14 @@ function formatAuthError(code, lang) {
     requires_recent_login: isAr ? 'أدخل كلمة المرور الحالية ثم أعد المحاولة.' : 'Please enter your current password and try again.',
     session_expired_relogin: isAr ? 'تم تحديث بيانات حسابك. سجّل الخروج ثم ادخل مرة أخرى باسم المستخدم وكلمة المرور.' : 'Your account was updated. Please sign out and sign in again with your username and password.',
     too_many_requests: isAr ? 'محاولات كثيرة. انتظر قليلاً ثم حاول.' : 'Too many attempts. Please wait a moment and try again.',
+    timeout: isAr ? 'انتهى وقت الاتصال. تحقق من الإنترنت وأعد المحاولة.' : 'Connection timed out. Please check your internet and try again.',
     already_verified: isAr ? 'بريد Gmail مؤكد بالفعل.' : 'Your Gmail is already verified.',
-    permission_denied: isAr ? 'تم رفض العملية. تأكد من قواعد Firebase أو تأكيد Gmail.' : 'Action denied by server rules. Verify your Gmail to keep saving.',
-    operation_not_allowed: isAr ? 'يرجى تفعيل Email/Password في Firebase Console.' : 'Please enable Email/Password sign-in in Firebase Console.'
+    banned: isAr ? 'هذا الحساب أو الجهاز محظور.' : 'This account or device is banned.',
+    email_confirm_on: isAr ? 'إعداد الخادم: أوقف Confirm email في Supabase (Authentication > Providers > Email).' : 'Server setup: turn OFF "Confirm email" in Supabase (Authentication > Providers > Email).',
+    email_domain_invalid: isAr ? 'إعداد الخادم: نطاق البريد المخفي غير مقبول. غيّر SUPABASE_EMAIL_DOMAIN في config.js.' : 'Server setup: hidden email domain rejected. Change SUPABASE_EMAIL_DOMAIN in config.js.',
+    not_signed_in: isAr ? 'سجّل الدخول أولاً.' : 'Please sign in first.',
+    permission_denied: isAr ? 'تم رفض العملية. تأكد من قواعد الخادم أو تأكيد الحساب.' : 'Action denied by server rules. Verify your account to keep saving.',
+    operation_not_allowed: isAr ? 'تسجيل الدخول بالبريد/كلمة المرور غير مفعل حالياً.' : 'Email/Password sign-in is currently disabled on the server.'
   };
   return map[code] || (isAr ? `حدث خطأ: ${code}` : `Error: ${code}`);
 }
@@ -16830,7 +17275,8 @@ function runFirstRunFlow(onDone, forceTutorialOnly = false) {
   const isAr = lang === 'ar';
 
   const hasSession = Boolean(bk && bk.getSession());
-  let step = (forceTutorialOnly || hasSession || save.offlineGuest) ? 'tutorial' : 'account';
+  // Task 40: Require Sign up / Log in when no session exists (cannot bypass as guest on first launch)
+  let step = (forceTutorialOnly || hasSession) ? 'tutorial' : 'account';
   let authMode = 'signup'; // 'signup' | 'signin' | 'reset'
   let tutPage = 0;
   let statusMsg = '';
@@ -16911,59 +17357,80 @@ function runFirstRunFlow(onDone, forceTutorialOnly = false) {
         statusMsg = isAr ? 'جاري الاتصال...' : 'Connecting...';
         render();
 
-        if (authMode === 'reset') {
-          const res = await bk.resetPassword({ username });
-          busy = false;
-          statusColor = res.ok ? '#4ade80' : '#f87171';
-          statusMsg = res.ok
-            ? (isAr ? `تم إرسال رابط إعادة التعيين إلى ${res.sentToHint}.` : `Password reset email sent to ${res.sentToHint}.`)
-            : formatAuthError(res.error, lang);
-          render();
-          return;
-        }
+        // Safety watchdog so auth UI can never stay stuck in Connecting...
+        const safetyTimer = setTimeout(() => {
+          if (busy) {
+            busy = false;
+            statusColor = '#f87171';
+            statusMsg = formatAuthError('timeout', lang);
+            render();
+          }
+        }, 16000);
 
-        if (authMode === 'signup') {
+        try {
+          if (authMode === 'reset') {
+            const res = await bk.resetPassword({ username });
+            clearTimeout(safetyTimer);
+            busy = false;
+            statusColor = res.ok ? '#4ade80' : '#f87171';
+            statusMsg = res.ok
+              ? (isAr ? `تم إرسال رابط إعادة التعيين إلى ${res.sentToHint}.` : `Password reset email sent to ${res.sentToHint}.`)
+              : formatAuthError(res.error, lang);
+            render();
+            return;
+          }
+
+          if (authMode === 'signup') {
+            const curSave = loadSave();
+            const res = await bk.signUp({ username, password, profile: curSave });
+            clearTimeout(safetyTimer);
+            busy = false;
+            if (res.ok) {
+              updateSave((s) => {
+                s.username = res.user.username;
+                s.createdAt = res.createdAt;
+                s.updatedAt = res.updatedAt;
+                s.offlineGuest = false;
+              }, { skipSync: true, keepTimestamp: true });
+              statusMsg = '';
+              step = 'tutorial';
+              render();
+              return;
+            }
+            statusColor = '#f87171';
+            statusMsg = formatAuthError(res.error, lang);
+            render();
+            return;
+          }
+
+          // signin
           const curSave = loadSave();
-          const res = await bk.signUp({ username, password, profile: curSave });
+          const res = await bk.signIn({ username, password, localProfile: curSave });
+          clearTimeout(safetyTimer);
           busy = false;
           if (res.ok) {
-            updateSave((s) => {
-              s.username = res.user.username;
-              s.createdAt = res.createdAt;
-              s.updatedAt = res.updatedAt;
-              s.offlineGuest = false;
-            }, { skipSync: true, keepTimestamp: true });
-            statusMsg = '';
-            step = 'tutorial';
-            render();
+            if (res.profileToApply) {
+              applyCloudProfileToSave(res.profileToApply);
+            } else {
+              updateSave((s) => {
+                s.username = res.user.username;
+                s.createdAt = res.user.createdAt;
+                s.offlineGuest = false;
+              }, { skipSync: true, keepTimestamp: true });
+            }
+            finishOnboarding();
             return;
           }
           statusColor = '#f87171';
           statusMsg = formatAuthError(res.error, lang);
           render();
-          return;
+        } catch (err) {
+          clearTimeout(safetyTimer);
+          busy = false;
+          statusColor = '#f87171';
+          statusMsg = formatAuthError(err && err.code ? err.code : 'timeout', lang);
+          render();
         }
-
-        // signin
-        const curSave = loadSave();
-        const res = await bk.signIn({ username, password, localProfile: curSave });
-        busy = false;
-        if (res.ok) {
-          if (res.profileToApply) {
-            applyCloudProfileToSave(res.profileToApply);
-          } else {
-            updateSave((s) => {
-              s.username = res.user.username;
-              s.createdAt = res.user.createdAt;
-              s.offlineGuest = false;
-            }, { skipSync: true, keepTimestamp: true });
-          }
-          finishOnboarding();
-          return;
-        }
-        statusColor = '#f87171';
-        statusMsg = formatAuthError(res.error, lang);
-        render();
       };
       return;
     }
@@ -17325,85 +17792,96 @@ const WEAPON_SKINS = {
     finisher: 'crimson_bloom',
     fireSound: 'goya_thorn',
     killSound: 'goya_chime',
-    desc: 'Grey-blue twisting thorn rifle with glowing red magazine & crimson leaves. Arenful only.'
+    desc: 'Original white silk threads wrapping a glowing red crystal core & mag. Arenful only.'
   }
 };
 
 function renderGoyaPreviewSvg() {
-  return `<svg viewBox="0 0 280 96" width="260" height="90" aria-label="Goya Arenful Skin">
+  return `<svg viewBox="0 0 300 104" width="278" height="96" aria-label="Goya Arenful Skin">
     <defs>
-      <linearGradient id="goyaBody" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="#334155"/>
-        <stop offset="50%" stop-color="#475569"/>
-        <stop offset="100%" stop-color="#1e293b"/>
-      </linearGradient>
-      <linearGradient id="goyaMag" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#ef4444"/>
+      <linearGradient id="goyaCrystal" x1="0" y1="0" x2="1" y2="0.4">
+        <stop offset="0%" stop-color="#991b1b"/>
+        <stop offset="45%" stop-color="#ef4444"/>
+        <stop offset="78%" stop-color="#ff3b5c"/>
         <stop offset="100%" stop-color="#7f1d1d"/>
       </linearGradient>
+      <linearGradient id="goyaMag" x1="0" y1="0" x2="0.2" y2="1">
+        <stop offset="0%" stop-color="#ff3b5c"/>
+        <stop offset="65%" stop-color="#dc2626"/>
+        <stop offset="100%" stop-color="#450a0a"/>
+      </linearGradient>
+      <filter id="goyaGlow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="2.6" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
     </defs>
-    <rect x="28" y="34" width="192" height="22" rx="5" fill="url(#goyaBody)" stroke="#94a3b8" stroke-width="1.5"/>
-    <path d="M220 40 H266 V48 H220 Z" fill="#1e293b" stroke="#64748b"/>
-    <path d="M28 38 L10 44 L10 62 L44 56 Z" fill="#334155" stroke="#64748b"/>
-    <path d="M118 55 L134 86 L154 84 L138 55 Z" fill="url(#goyaMag)" stroke="#fca5a5" stroke-width="1.2"/>
-    <path d="M40 36 Q78 24 114 44 T192 36 T245 43" fill="none" stroke="#64748b" stroke-width="3"/>
-    <path d="M52 54 Q96 64 136 46 T214 52" fill="none" stroke="#94a3b8" stroke-width="2"/>
-    <ellipse cx="78" cy="30" rx="8" ry="3.5" transform="rotate(-22 78 30)" fill="#ef4444"/>
-    <ellipse cx="152" cy="32" rx="9" ry="3.8" transform="rotate(18 152 32)" fill="#dc2626"/>
-    <ellipse cx="198" cy="56" rx="7" ry="3.2" transform="rotate(-15 198 56)" fill="#f87171"/>
-    <ellipse cx="138" cy="70" rx="12" ry="6" fill="#ef4444" opacity="0.28"/>
+    <!-- Glowing red crystal core & barrel -->
+    <polygon points="48,38 228,36 276,42 276,49 228,53 56,56" fill="url(#goyaCrystal)" filter="url(#goyaGlow)"/>
+    <polygon points="10,44 54,36 58,56 12,68 24,52" fill="#991b1b" stroke="#f8fafc" stroke-width="1.3"/>
+    <!-- Crystal magazine -->
+    <polygon points="124,54 144,54 162,90 140,94" fill="url(#goyaMag)" filter="url(#goyaGlow)"/>
+    <polygon points="136,56 146,56 156,82 146,85" fill="#fecaca" opacity="0.35"/>
+    <!-- White silk-like wrapping threads -->
+    <path d="M26 42 Q66 28 112 48 T202 35 T262 45" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M40 56 Q88 64 134 40 T218 52 T268 42" fill="none" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M68 35 Q94 56 120 35" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M126 66 Q142 60 154 70" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M133 80 Q148 74 160 84" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+    <!-- Radiant red gem tip & reflex crystal -->
+    <polygon points="274,40 286,45 274,50 268,45" fill="#ff3b5c" filter="url(#goyaGlow)"/>
+    <polygon points="118,28 124,20 130,28 124,34" fill="#ff3b5c" stroke="#f8fafc" stroke-width="1"/>
   </svg>`;
 }
 
 const AGENTS = {
   zey: {
     id: 'zey', name: 'Zey', role: 'Duelist', priceAr: 0, color: '#38bdf8',
-    bio: 'Fast cybernetic infiltrator built for explosive entry & rapid flashes.',
+    bio: 'Fast cybernetic infiltrator with thrown smoke sphere, long forward dash & blue flash orb.',
     abilities: [
-      { key: 'Q', name: 'Kinetic Flash', cost: 250, desc: 'Quick bounce flashbang with short pop delay.' },
-      { key: 'E', name: 'Impulse Dash', cost: 0, desc: 'Instant directional dash; resets on 2 kills.' },
-      { key: 'C', name: 'Circuit Smoke', cost: 150, desc: 'Compact tech smoke screen blocking sightlines.' },
-      { key: 'X', name: 'Blade Surge', cost: 0, desc: 'Ultimate: high-speed precision volley.' }
+      { key: 'Q', name: 'Thrown Smoke', cost: 200, desc: 'Thrown sphere smoke you can hide inside (15s).' },
+      { key: 'E', name: 'Impulse Dash', cost: 0, desc: 'Longer forward dash with crosshair wind effect.' },
+      { key: 'C', name: 'Blue Flash Orb', cost: 250, desc: 'Bouncing blue flash (1.5s blind, safe while moving).' },
+      { key: 'X', name: 'Revive Surge', cost: 0, desc: 'Ultimate: revive after death for 17s (only ult shown on death).' }
     ]
   },
   pyra: {
     id: 'pyra', name: 'Pyra', role: 'Duelist', priceAr: 8000, color: '#fb923c',
-    bio: 'Solar breacher who curves radiant flares and burns tight corners.',
+    bio: 'Solar breacher armed with an orange curving flash orb and area denial fire.',
     abilities: [
-      { key: 'Q', name: 'Solar Curve', cost: 250, desc: 'Curving flare flash (longer windup & blind than Zey).' },
-      { key: 'E', name: 'Ember Trail', cost: 150, desc: 'Molten fire patch that damages enemies & heals Pyra.' },
-      { key: 'C', name: 'Flame Curtain', cost: 200, desc: 'Tall fire wall obscuring enemy angles.' },
+      { key: 'Q', name: 'Orange Flash', cost: 250, desc: 'Orange bounce flash orb (1.5s blind, short delay, self-safe).' },
+      { key: 'E', name: 'Ember Trail', cost: 150, desc: 'Molten fire patch damaging enemies & warming Pyra.' },
+      { key: 'C', name: 'Flame Curtain', cost: 200, desc: 'Tall fire wall blocking enemy sightlines.' },
       { key: 'X', name: 'Phoenix Run', cost: 0, desc: 'Ultimate: second-chance marker respawn.' }
     ]
   },
   aegis: {
     id: 'aegis', name: 'Aegis', role: 'Sentinel', priceAr: 8000, color: '#4ade80',
-    bio: 'Defensive specialist protecting sites with reinforced barriers & healing.',
+    bio: 'Defensive specialist holding sites with reinforced barriers and balanced team healing.',
     abilities: [
-      { key: 'Q', name: 'Frost Slow', cost: 200, desc: 'Slowing orb that chills enemy rushes.' },
-      { key: 'E', name: 'Mend Pulse', cost: 0, desc: 'Restore health to yourself or a nearby ally.' },
+      { key: 'Q', name: 'Frost Slow', cost: 200, desc: 'Slowing orb that chills enemy pushes.' },
+      { key: 'E', name: 'Mend Pulse', cost: 0, desc: 'Reduced balanced heal: +40 HP self / +55 HP ally.' },
       { key: 'C', name: 'Titan Barrier', cost: 400, desc: 'Breakable reinforced crystal wall.' },
       { key: 'X', name: 'Recall Matrix', cost: 0, desc: 'Ultimate: revive a fallen teammate.' }
     ]
   },
   orbital: {
     id: 'orbital', name: 'Orbital', role: 'Controller', priceAr: 8000, color: '#f59e0b',
-    bio: 'Tactical commander controlling lanes with deep smoke & orbital strikes.',
+    bio: 'Smoke commander anchoring lanes with deep precision smoke and fire control.',
     abilities: [
-      { key: 'Q', name: 'Napalm Shell', cost: 250, desc: 'Incendiary zone denying spike plants & defuses.' },
-      { key: 'E', name: 'Sky Smoke', cost: 100, desc: 'Long-duration tactical smokes dropped via map.' },
-      { key: 'C', name: 'Stim Beacon', cost: 200, desc: 'Grants rapid fire rate aura to nearby allies.' },
-      { key: 'X', name: 'Orbital Lance', cost: 0, desc: 'Ultimate: massive laser strike on target area.' }
+      { key: 'Q', name: 'Napalm Shell', cost: 250, desc: 'Incendiary shell denying plants and defuses.' },
+      { key: 'E', name: 'Command Smoke', cost: 100, desc: 'Long-duration tactical sky smoke sphere.' },
+      { key: 'C', name: 'Stim Beacon', cost: 200, desc: 'Boosts fire rate & reload speed for nearby allies.' },
+      { key: 'X', name: 'Orbital Lance', cost: 0, desc: 'Ultimate: high-energy orbital strike beam.' }
     ]
   },
   pulse_recon: {
     id: 'pulse_recon', name: 'Pulse', role: 'Initiator', priceAr: 8000, color: '#a78bfa',
-    bio: 'Recon scout revealing defenders through cover before site executes.',
+    bio: 'Recon archer with enhanced long-duration radar tracking & target reveal.',
     abilities: [
-      { key: 'Q', name: 'Shock Arc', cost: 150, desc: 'Bouncing energy dart dealing chip damage.' },
-      { key: 'E', name: 'Sonar Bolt', cost: 0, desc: 'Pings enemies inside line of sight.' },
-      { key: 'C', name: 'Scout Drone', cost: 400, desc: 'Controllable recon drone that tags targets.' },
-      { key: 'X', name: 'Hyper Beam', cost: 0, desc: 'Ultimate: piercing energy blasts through walls.' }
+      { key: 'Q', name: 'Shock Arc', cost: 150, desc: 'Bouncing energy arrow dealing burst damage.' },
+      { key: 'E', name: 'Tracker Bolt', cost: 0, desc: 'High-accuracy sonar bolt tagging enemies longer.' },
+      { key: 'C', name: 'Scout Drone', cost: 400, desc: 'Recon drone revealing targets cleanly through cover.' },
+      { key: 'X', name: 'Hyper Beam', cost: 0, desc: 'Ultimate: piercing energy arrows through walls.' }
     ]
   }
 };
@@ -17586,9 +18064,21 @@ function showAgentsScreen(onBack) {
       render();
     };
     const buyBtn = document.getElementById('ag-buy-btn');
-    if (buyBtn) buyBtn.onclick = () => {
+    if (buyBtn) buyBtn.onclick = async () => {
       const sNow = loadSave();
       if ((sNow.arPoints || 0) < sel.priceAr) return;
+      if (window.ArenaSupabase && window.ArenaSupabase.isActive()) {
+        const r = await window.ArenaSupabase.buyItem('agent:' + sel.id);
+        if (r.ok) {
+          updateSave((sv) => { sv.equippedAgent = sel.id; });
+          msg = `Unlocked & equipped ${sel.name}!`;
+          audio.playClick(1.3);
+        } else {
+          msg = formatAuthError(r.error, loadSave().language);
+        }
+        render();
+        return;
+      }
       updateSave((sv) => {
         sv.arPoints = (sv.arPoints || 0) - sel.priceAr;
         if (!Array.isArray(sv.ownedAgents)) sv.ownedAgents = ['zey'];
@@ -17859,8 +18349,20 @@ function showWeaponsScreen(onBack) {
         render();
       };
       const gb = document.getElementById('skin-goya-buy');
-      if (gb) gb.onclick = () => {
+      if (gb) gb.onclick = async () => {
         if ((loadSave().championPoints || 0) < 150) return;
+        if (window.ArenaSupabase && window.ArenaSupabase.isActive()) {
+          const r = await window.ArenaSupabase.buyItem('skin:goya_arenful');
+          if (r.ok) {
+            updateSave((sv) => { sv.equippedSkins = sv.equippedSkins || {}; sv.equippedSkins.arenful = 'goya_arenful'; });
+            skinMsg = 'Unlocked & equipped Goya for Arenful!';
+            audio.playClick(1.3);
+          } else {
+            skinMsg = formatAuthError(r.error, loadSave().language);
+          }
+          render();
+          return;
+        }
         updateSave((sv) => {
           sv.championPoints -= 150;
           if (!Array.isArray(sv.ownedSkins)) sv.ownedSkins = [];
@@ -17999,8 +18501,8 @@ function showShopScreen(onBack) {
       const isEquipped = (it.type === 'title' && save.equippedTitle === it.id)
         || (it.type === 'banner' && save.equippedBanner === it.id)
         || (it.type === 'charm' && save.equippedCharm === it.id)
-        || (it.type === 'color' && save.equippedColor === it.id)
-        || (it.type === 'spray' && (save.settings?.spray?.selectedId || 'ez') === it.id);
+        || (it.type === 'badge' && (save.equippedBadge || 'badge_emblem') === it.id)
+        || (it.type === 'color' && save.equippedColor === it.id);
       const canAfford = (save.arPoints || 0) >= it.price;
       return `
         <div class="shop-item-card ${owned ? 'is-owned' : ''}">
@@ -18104,8 +18606,22 @@ function showShopScreen(onBack) {
     const shCp = document.getElementById('sh-cp-pill');
     if (shCp) shCp.onclick = () => showCurrencyInfoModal('cp');
     const shGoya = document.getElementById('sh-buy-goya');
-    if (shGoya) shGoya.onclick = () => {
+    if (shGoya) shGoya.onclick = async () => {
       if ((loadSave().championPoints || 0) < 150) return;
+      if (window.ArenaSupabase && window.ArenaSupabase.isActive()) {
+        const r = await window.ArenaSupabase.buyItem('skin:goya_arenful');
+        if (r.ok) {
+          updateSave((sv) => { sv.equippedSkins = sv.equippedSkins || {}; sv.equippedSkins.arenful = 'goya_arenful'; });
+          shopMsg = 'Unlocked Goya skin for Arenful!';
+          shopMsgCol = '#4ade80';
+          audio.playClick(1.3);
+        } else {
+          shopMsg = formatAuthError(r.error, loadSave().language);
+          shopMsgCol = '#f87171';
+        }
+        render();
+        return;
+      }
       updateSave((sv) => {
         sv.championPoints -= 150;
         sv.ownedSkins = Array.isArray(sv.ownedSkins) ? sv.ownedSkins : [];
@@ -18138,7 +18654,7 @@ function showShopScreen(onBack) {
         updateSave((sv) => {
           if (it.type === 'title') sv.equippedTitle = it.id;
           else if (it.type === 'banner') sv.equippedBanner = it.id;
-          else if (it.type === 'spray') sv.settings.spray = { ...(sv.settings.spray || {}), selectedId: it.id };
+          else if (it.type === 'badge') sv.equippedBadge = it.id;
           else if (it.type === 'charm') sv.equippedCharm = it.id;
           else if (it.type === 'color') sv.equippedColor = it.id;
         });
@@ -20867,11 +21383,113 @@ function isIosSafari() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
 }
 
+function renderStrikeEmblemSvg(color = '#f8fafc', size = 64) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
+    <polygon points="32,4 58,20 50,54 32,60 14,54 6,20" fill="rgba(15,23,42,0.85)" stroke="${color}" stroke-width="2.5"/>
+    <polygon points="32,12 46,44 37,44 32,30 27,44 18,44" fill="${color}"/>
+    <polygon points="26,48 38,48 32,54" fill="#d4af37"/>
+  </svg>`;
+}
+
+function showOwnerPanelModal() {
+  const modal = document.getElementById('modal-layer');
+  if (!modal) return;
+  const sb = window.ArenaSupabase;
+  if (!sb || !sb.isOwner()) return;
+  modal.classList.remove('hidden');
+  modal.innerHTML = `
+    <div class="modal-card owner-panel" style="max-width:560px;max-height:92vh;overflow:auto;border:1px solid rgba(255,70,85,0.6);background:#0c0d12;">
+      <div class="row-between">
+        <strong style="color:#ff6b78;letter-spacing:0.1em;">OWNER PANEL</strong>
+        <button id="ow-close" class="btn btn-primary" style="min-height:32px;padding:4px 12px;">Close</button>
+      </div>
+      <p style="font-size:11px;color:#94a3b8;margin:6px 0 10px;">Every action is checked on the server. Only the owner account can use these tools.</p>
+      <div class="panel" style="display:grid;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;gap:8px;">
+          <input id="ow-q" class="input-field" style="margin:0;flex:1;" placeholder="Search username">
+          <button id="ow-find" class="btn">Search</button>
+        </div>
+        <div id="ow-results" style="display:grid;gap:6px;"></div>
+        <input id="ow-user" class="input-field" style="margin:0;" placeholder="Selected username (tap a result)">
+      </div>
+      <div class="panel" style="display:grid;gap:8px;margin-bottom:10px;">
+        <strong style="font-size:12px;">Points</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input id="ow-amt" type="number" class="input-field" style="margin:0;flex:1;min-width:90px;" value="1000">
+          <button id="ow-add-ar" class="btn" style="border-color:#facc15;color:#fde68a;">+ AR</button>
+          <button id="ow-sub-ar" class="btn" style="border-color:#facc15;color:#fde68a;">- AR</button>
+          <button id="ow-add-cp" class="btn" style="border-color:#ef4444;color:#fca5a5;">+ CP</button>
+          <button id="ow-sub-cp" class="btn" style="border-color:#ef4444;color:#fca5a5;">- CP</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input id="ow-item" class="input-field" style="margin:0;flex:1;" placeholder="Item id e.g. skin:goya_arenful or agent:pyra">
+          <button id="ow-grant" class="btn">Grant item</button>
+        </div>
+      </div>
+      <div class="panel" style="display:grid;gap:8px;margin-bottom:10px;">
+        <strong style="font-size:12px;">Ban</strong>
+        <input id="ow-reason" class="input-field" style="margin:0;" placeholder="Reason (the player will see it)">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;">
+          <input id="ow-hours" type="number" class="input-field" style="margin:0;width:110px;" placeholder="Hours (empty = permanent)">
+          <label><input id="ow-bdev" type="checkbox" checked> device</label>
+          <label><input id="ow-bip" type="checkbox"> IP</label>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="ow-ban" class="btn btn-primary" style="flex:1;">Ban</button>
+          <button id="ow-unban" class="btn" style="flex:1;">Unban</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="ow-bans" class="btn" style="flex:1;">Active bans</button>
+          <button id="ow-reports" class="btn" style="flex:1;">Reports</button>
+        </div>
+      </div>
+      <div id="ow-status" style="font-size:12px;color:#4ade80;min-height:16px;"></div>
+      <pre id="ow-out" style="font-size:11px;color:#cbd5e1;white-space:pre-wrap;word-break:break-word;margin:6px 0 0;"></pre>
+    </div>
+  `;
+  const $ = (id) => document.getElementById(id);
+  const setStatus = (m, c = '#4ade80') => { const el = $('ow-status'); if (el) { el.textContent = m; el.style.color = c; } };
+  const target = () => ($('ow-user').value || '').trim();
+  const run = async (promiseFn, okMsg) => {
+    setStatus('...', '#fde68a');
+    const r = await promiseFn();
+    if (r.ok) { setStatus(okMsg || 'Done.'); return r; }
+    setStatus(`Error: ${r.error}`, '#f87171');
+    return r;
+  };
+  $('ow-close').onclick = () => modal.classList.add('hidden');
+  $('ow-find').onclick = async () => {
+    const r = await run(() => sb.admin.findUser($('ow-q').value), 'Search done.');
+    const box = $('ow-results');
+    box.innerHTML = '';
+    if (!r.ok) return;
+    (r.data || []).forEach((u) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.style.textAlign = 'left';
+      b.textContent = `${u.username} [${u.role}] AR ${u.ar_points} CP ${u.champion_points}${u.banned ? ' BANNED' : ''}`;
+      b.onclick = () => { $('ow-user').value = u.username; $('ow-out').textContent = JSON.stringify(u, null, 2); };
+      box.appendChild(b);
+    });
+  };
+  const amt = () => Math.max(1, Math.floor(Number($('ow-amt').value) || 0));
+  $('ow-add-ar').onclick = () => run(() => sb.admin.addPoints(target(), amt(), 0), 'AR added.');
+  $('ow-sub-ar').onclick = () => run(() => sb.admin.addPoints(target(), -amt(), 0), 'AR removed.');
+  $('ow-add-cp').onclick = () => run(() => sb.admin.addPoints(target(), 0, amt()), 'CP added.');
+  $('ow-sub-cp').onclick = () => run(() => sb.admin.addPoints(target(), 0, -amt()), 'CP removed.');
+  $('ow-grant').onclick = () => run(() => sb.admin.grantItem(target(), ($('ow-item').value || '').trim()), 'Item granted.');
+  $('ow-ban').onclick = () => run(() => sb.admin.ban(target(), $('ow-reason').value, $('ow-hours').value, $('ow-bdev').checked, $('ow-bip').checked), 'User banned.');
+  $('ow-unban').onclick = () => run(() => sb.admin.unban(target()), 'Ban removed.');
+  $('ow-bans').onclick = async () => { const r = await run(() => sb.admin.listBans(), 'Active bans:'); if (r.ok) $('ow-out').textContent = JSON.stringify(r.data, null, 2); };
+  $('ow-reports').onclick = async () => { const r = await run(() => sb.admin.listReports(), 'Latest reports:'); if (r.ok) $('ow-out').textContent = JSON.stringify(r.data, null, 2); };
+}
+
 function showMainMenu(onReplayTutorial) {
   const screen = document.getElementById('screen-menu');
   const save = loadSave();
   const lang = save.language;
-  const rank = getRankInfo(save.ranks.arena);
+  const rank = getRankInfo(save.ranks.competitive || save.ranks.arena || { rating: 50 });
 
   screen.classList.remove('hidden');
   applyTheme(save.settings.theme, save.settings.menuBg);
@@ -20879,35 +21497,51 @@ function showMainMenu(onReplayTutorial) {
   applyLanguage(lang);
 
   const bk = window.ArenaBackend;
+  const sess = bk ? bk.getSession() : null;
+  const role = sess?.role || 'player';
   const vstate = bk ? bk.getVerificationState() : null;
   const banner = getGmailBannerInfo(vstate, lang);
   const showInstallBtn = pwaInstallReady || typeof window.installApp === 'function';
-  const iosHint = isIosSafari() ? `<span class="ios-hint">${t('ios_install_hint', lang)}</span>` : '';
+  const titleItem = SHOP_CATALOG.find((x) => x.type === 'title' && x.id === save.equippedTitle);
+  const badgeItem = SHOP_CATALOG.find((x) => x.type === 'badge' && x.id === save.equippedBadge) || SHOP_CATALOG.find((x) => x.id === 'badge_emblem');
+  const cardItem = SHOP_CATALOG.find((x) => x.type === 'banner' && x.id === save.equippedBanner);
+  const lobbyMode = window._lobbySelectedMode || 'unrated';
+  const queueState = window._activeMatchQueue || null;
+  const friendsList = Array.isArray(save.friends) ? save.friends : [];
 
-  const gq = save.settings.graphicsQuality || 'low';
-  const showMenuAnimBg = ['medium', 'high', 'ultra'].includes(gq);
+  // Role-based full unlock check (Task 51: server SQL role only — NEVER by username)
+  if ((role === 'owner' || role === 'admin')) {
+    if (!Array.isArray(save.ownedAgents) || save.ownedAgents.length < Object.keys(AGENTS).length) {
+      updateSave((sv) => {
+        sv.ownedAgents = Object.keys(AGENTS);
+        sv.ownedSkins = Array.from(new Set([...(sv.ownedSkins || []), ...Object.keys(WEAPON_SKINS)]));
+      }, { skipSync: true });
+    }
+  }
+
+  // Stop any lingering 3D lobby preview (Task 41: NO Zey 3D character on lobby)
+  if (activePreview) { activePreview.stop(); activePreview = null; }
+
+  const modeButtons = ['unrated', 'competitive', 'swiftplay', 'skirmish', 'team_deathmatch', 'deathmatch', 'sniper_shooter', 'standard', 'custom'];
 
   screen.innerHTML = `
-    ${showMenuAnimBg ? '<div class="menu-anim-bg" aria-hidden="true"></div>' : ''}
-    <header class="top-tab-bar">
-      <span class="brand-tag" style="padding:5px 10px;border-radius:7px;background:rgba(15,23,42,0.85);border:1px solid var(--panel-border);font-size:11px;white-space:nowrap;">ARENA STRIKE</span>
-      <button id="nav-play" class="top-tab-btn play-cta">${t('menu_play', lang)}</button>
-      <button id="nav-stats" class="top-tab-btn">Career</button>
-      <button id="nav-agents" class="top-tab-btn">Agents</button>
-      <button id="nav-weapons" class="top-tab-btn">Armory</button>
-      <button id="nav-shop" class="top-tab-btn">Shop</button>
-      <button id="nav-missions" class="top-tab-btn">Missions</button>
-      <button id="nav-maps" class="top-tab-btn">Maps</button>
-      <button id="nav-character" class="top-tab-btn">Locker</button>
-      <button id="nav-settings" class="top-tab-btn">${t('menu_settings', lang)}</button>
-      <button id="nav-help" class="top-tab-btn">Help</button>
+    <div class="lobby-obsidian-bg" aria-hidden="true"></div>
+    <header class="top-tab-bar lobby-topbar">
+      <button id="nav-play" class="top-tab-btn tab-play play-cta active">PLAY</button>
+      <button id="nav-stats" class="top-tab-btn tab-career">CAREER</button>
+      <button id="nav-agents" class="top-tab-btn tab-agents">AGENTS</button>
+      <button id="nav-weapons" class="top-tab-btn tab-collection">COLLECTION</button>
+      <button id="nav-shop" class="top-tab-btn tab-shop">SHOP</button>
+      <button id="nav-missions" class="top-tab-btn tab-prog">PROGRESSION</button>
+      <button id="nav-maps" class="top-tab-btn tab-maps">MAPS</button>
+      <button id="nav-settings" class="top-tab-btn tab-settings">${t('menu_settings', lang)}</button>
+      <button id="nav-help" class="top-tab-btn tab-help">HELP</button>
+      ${role === 'owner' ? `<button id="nav-owner" class="top-tab-btn tab-owner">OWNER</button>` : ''}
       <span class="top-tab-spacer"></span>
-      <div class="ar-pill" id="menu-ar-pill" title="How to earn AR Points" style="cursor:pointer;">${save.arPoints || 0} AR</div>
-      <div class="cp-pill" id="menu-cp-pill" title="How to earn Champion Points">${save.championPoints || 0} CP</div>
+      <div class="ar-pill" id="menu-ar-pill" title="AR Points" style="cursor:pointer;">${save.arPoints || 0} AR</div>
+      <div class="cp-pill" id="menu-cp-pill" title="Champion Points" style="cursor:pointer;">${save.championPoints || 0} CP</div>
       <button id="btn-lang" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">${lang === 'ar' ? 'EN' : 'AR'}</button>
-      <span id="menu-cache-badge" class="cache-status-badge ${SmartCacheManager.state}" title="Offline map cache status">${escHtml(SmartCacheManager.getLabel(lang))}</span>
       ${showInstallBtn ? `<button id="btn-install" class="btn btn-primary ${pwaInstallReady ? '' : 'hidden'}" style="padding:4px 8px;font-size:11px;">${t('install_app', lang)}</button>` : ''}
-      ${iosHint}
     </header>
     ${banner ? `
       <div id="gmail-reminder-banner" class="verify-banner ${banner.urgency}" role="button" tabindex="0">
@@ -20916,57 +21550,151 @@ function showMainMenu(onReplayTutorial) {
       </div>
     ` : ''}
 
-    <div class="menu-body" style="grid-template-columns:1fr;">
-      <div class="menu-stage" style="position:relative;">
-        <div id="stage-canvas-host" style="width:100%;height:100%"></div>
-        <div class="profile-badge" id="menu-profile-badge" style="cursor:pointer;position:absolute;top:12px;right:12px;z-index:10;background:rgba(15,23,42,0.88);padding:8px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);">
-          ${renderRankBadgeSvg(rank, 30)}
-          <div>
-            <div style="font-weight:800;font-size:13px">${escHtml(save.username || 'Player')}</div>
-            <div style="font-size:10px;color:var(--muted)">${t(rank.tier.nameKey, lang)} ${rank.division} • ${(AGENTS[save.equippedAgent || 'zey']?.name) || 'Zey'}</div>
+    <div class="lobby-grid lobby-grid-v2">
+      <!-- LEFT: Mode card + ENTER RANGE + quick mode switcher -->
+      <aside class="lobby-left-rail">
+        <div class="lobby-mode-box">
+          <div class="lobby-active-mode-head">
+            <span class="lobby-mode-diamond">◆</span>
+            <span class="lobby-active-mode-name">${escHtml(GAME_MODES[lobbyMode]?.name || 'UNRATED')}</span>
           </div>
+          <div class="lobby-mode-list">
+            ${modeButtons.map((mid) => {
+              const def = GAME_MODES[mid];
+              return `<button type="button" data-lmode="${mid}" class="lobby-mode-item ${lobbyMode === mid ? 'active' : ''}"><span>${def.name}</span>${def.rankedAllowed ? '<b>R</b>' : ''}</button>`;
+            }).join('')}
+          </div>
+          <button type="button" id="lobby-range-btn" class="lobby-range-btn">ENTER RANGE</button>
         </div>
-        <div class="stage-caption">${t('preview_label', lang)} • ${(WEAPONS[save.equippedPrimary]?.name || save.equippedPrimary).toUpperCase()}${save.equippedSkins?.arenful === 'goya_arenful' && save.equippedPrimary === 'arenful' ? ' [GOYA]' : ''}</div>
-      </div>
+      </aside>
+
+      <!-- CENTER: Staggered 5-card vertical chamfered banner deck + bottom FIND MATCH -->
+      <main class="lobby-center-stage">
+        <div class="lobby-party-deck">
+          <div class="lobby-empty-slot outer">+</div>
+          <div class="lobby-empty-slot inner">+</div>
+          <div class="lobby-player-card lobby-player-card-v2" id="menu-profile-badge" style="background:linear-gradient(170deg, ${cardItem?.color || '#1b202b'} 0%, #0a0c12 74%);">
+            <div class="lobby-card-top-bar">
+              <div class="lobby-card-level-hex">${save.level || 1}</div>
+              <div class="lobby-card-signal" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <div class="lobby-card-rank-top">${renderRankBadgeSvg(rank, 38)}</div>
+            <div class="lobby-card-emblem">${renderStrikeEmblemSvg(badgeItem?.color || '#f8fafc', 76)}</div>
+            <div class="lobby-card-ready-bar">READY</div>
+            <div class="lobby-card-user">
+              <div class="lobby-card-username">${escHtml(save.username || 'Player')}</div>
+              <div class="lobby-card-title">${escHtml(titleItem?.name || 'Rookie').toUpperCase()}</div>
+              <div class="lobby-card-rank-lbl">${t(rank.tier.nameKey, lang)} ${rank.division}</div>
+            </div>
+            <div class="lobby-card-chevrons" aria-hidden="true"><span></span><span></span></div>
+          </div>
+          <div class="lobby-empty-slot inner">+</div>
+          <div class="lobby-empty-slot outer">+</div>
+        </div>
+        <button type="button" id="lobby-find-match" class="lobby-find-btn lobby-find-center ${queueState ? 'searching' : ''}">
+          ${queueState ? `SEARCHING • ${escHtml((GAME_MODES[queueState.mode]?.name || queueState.mode))}` : `FIND MATCH`}
+        </button>
+      </main>
+
+      <!-- RIGHT: Featured spotlight + Patch notes + Friends strip -->
+      <aside class="lobby-right-rail">
+        <div class="lobby-promo-card lobby-promo-goya" id="lobby-promo-shop">
+          <div class="lobby-promo-tag">FEATURED</div>
+          <div class="lobby-promo-title">GOYA ARENFUL</div>
+          <div class="lobby-promo-sub">Crimson crystal &amp; branch rifle</div>
+        </div>
+        <div class="lobby-promo-card lobby-promo-patch">
+          <div class="lobby-promo-tag">PATCH NOTES</div>
+          <div class="lobby-promo-title">v1.30.0</div>
+          <div class="lobby-promo-sub">Huge 2× Spike maps &amp; Steps 2v2</div>
+        </div>
+        <div class="lobby-rail-title" style="margin-top:4px;">FRIENDS (${friendsList.length})</div>
+        <div class="lobby-friends-list">
+          ${friendsList.length === 0
+            ? `<div style="font-size:10px;color:#64748b;padding:6px 4px;">Add friends via Play → Party.</div>`
+            : friendsList.map((fr, idx) => `
+              <div class="lobby-friend-row">
+                <div class="row-between">
+                  <strong style="font-size:11px;color:#f1f5f9;">${escHtml(fr.username || 'Player')}</strong>
+                  <span style="font-size:9px;color:#d4af37;font-weight:800;">${escHtml(fr.rank || 'Iron I')}</span>
+                </div>
+                <input type="text" data-fnote-idx="${idx}" class="lobby-friend-note" maxlength="40" placeholder="Private note..." value="${escHtml(fr.note || '')}">
+              </div>
+            `).join('')}
+        </div>
+      </aside>
     </div>
   `;
 
-  if (activePreview) activePreview.stop();
-  activePreview = new MenuPreview(document.getElementById('stage-canvas-host'), save, 'character');
-  activePreview.start();
-
   const leaveTo = (openFn) => {
     audio.playClick(1.05);
-    if (activePreview) activePreview.stop();
     screen.classList.add('hidden');
     openFn(() => showMainMenu(onReplayTutorial), onReplayTutorial);
   };
 
-  const remBanner = document.getElementById('gmail-reminder-banner');
-  if (remBanner) {
-    remBanner.onclick = () => leaveTo((backFn, repFn) => showSettingsScreen(backFn, repFn, 'account'));
+  screen.querySelectorAll('[data-lmode]').forEach((b) => {
+    b.onclick = () => {
+      window._lobbySelectedMode = b.getAttribute('data-lmode');
+      audio.playClick(1.0);
+      showMainMenu(onReplayTutorial);
+    };
+  });
+
+  const promoShop = document.getElementById('lobby-promo-shop');
+  if (promoShop) promoShop.onclick = () => leaveTo(showShopScreen);
+
+  const findBtn = document.getElementById('lobby-find-match');
+  if (findBtn) {
+    findBtn.onclick = () => {
+      audio.playClick(1.12);
+      if (window._activeMatchQueue) {
+        window._activeMatchQueue = null;
+        showMainMenu(onReplayTutorial);
+        return;
+      }
+      if (lobbyMode === 'standard' || lobbyMode === 'custom') {
+        leaveTo(showPlayMenu);
+        return;
+      }
+      window._activeMatchQueue = { mode: lobbyMode, startedAt: Date.now() };
+      showMainMenu(onReplayTutorial);
+      leaveTo(showPlayMenu);
+    };
   }
+
+  const rangeBtn = document.getElementById('lobby-range-btn');
+  if (rangeBtn) {
+    rangeBtn.onclick = () => {
+      audio.playClick(1.05);
+      screen.classList.add('hidden');
+      const engine = new MatchEngine({ mode: 'standard', mapId: 'yard', online: false, ranked: false, difficulty: 'easy', botCount: 4, isRange: true }, null, () => showMainMenu(onReplayTutorial));
+      engine.start();
+    };
+  }
+
+  screen.querySelectorAll('[data-fnote-idx]').forEach((inp) => {
+    inp.onchange = () => {
+      const idx = Number(inp.getAttribute('data-fnote-idx'));
+      const val = inp.value.trim();
+      updateSave((sv) => {
+        if (Array.isArray(sv.friends) && sv.friends[idx]) {
+          sv.friends[idx].note = val;
+          if (bk && typeof bk.setFriendNote === 'function' && sv.friends[idx].id) {
+            bk.setFriendNote(sv.friends[idx].id, val);
+          }
+        }
+      });
+    };
+  });
+
+  const remBanner = document.getElementById('gmail-reminder-banner');
+  if (remBanner) remBanner.onclick = () => leaveTo((backFn, repFn) => showSettingsScreen(backFn, repFn, 'account'));
 
   document.getElementById('btn-lang').onclick = () => {
     audio.playClick(1.0);
     updateSave((s) => { s.language = s.language === 'ar' ? 'en' : 'ar'; });
     showMainMenu(onReplayTutorial);
   };
-
-  const cacheBadgeEl = document.getElementById('menu-cache-badge');
-  if (cacheBadgeEl) {
-    const syncBadge = () => {
-      cacheBadgeEl.textContent = SmartCacheManager.getLabel(lang);
-      cacheBadgeEl.className = `cache-status-badge ${SmartCacheManager.state}`;
-    };
-    cacheBadgeEl.style.cursor = 'pointer';
-    cacheBadgeEl.onclick = () => {
-      if (SmartCacheManager.state === 'downloading') SmartCacheManager.pause();
-      else if (SmartCacheManager.state === 'paused' || SmartCacheManager.state === 'update') SmartCacheManager.resume();
-    };
-    if (window._unsubMenuCacheBadge) window._unsubMenuCacheBadge();
-    window._unsubMenuCacheBadge = SmartCacheManager.subscribe(syncBadge);
-  }
 
   const installBtn = document.getElementById('btn-install');
   if (installBtn) {
@@ -20977,7 +21705,6 @@ function showMainMenu(onReplayTutorial) {
   }
 
   document.getElementById('nav-play').onclick = () => leaveTo(showPlayMenu);
-  document.getElementById('nav-character').onclick = () => leaveTo(showCharacterScreen);
   document.getElementById('nav-agents').onclick = () => leaveTo(showAgentsScreen);
   document.getElementById('nav-weapons').onclick = () => leaveTo(showWeaponsScreen);
   document.getElementById('nav-shop').onclick = () => leaveTo(showShopScreen);
@@ -20986,6 +21713,8 @@ function showMainMenu(onReplayTutorial) {
   document.getElementById('nav-settings').onclick = () => leaveTo(showSettingsScreen);
   document.getElementById('nav-stats').onclick = () => leaveTo(showStatsScreen);
   document.getElementById('nav-help').onclick = () => leaveTo((backFn, repFn) => showSettingsScreen(backFn, repFn, 'help'));
+  const owBtn = document.getElementById('nav-owner');
+  if (owBtn) owBtn.onclick = () => showOwnerPanelModal();
   const profBadge = document.getElementById('menu-profile-badge');
   if (profBadge) profBadge.onclick = () => leaveTo(showStatsScreen);
   const arPill = document.getElementById('menu-ar-pill');
@@ -21071,7 +21800,8 @@ function boot() {
   runLoadingScreen(save.language, () => {
     const current = loadSave();
     const hasSession = Boolean(window.ArenaBackend && window.ArenaBackend.getSession());
-    if (!current.firstRunDone && !hasSession) {
+    // Task 40: Always require Sign up / Log in when no active session exists (even for returning players)
+    if (!hasSession) {
       runFirstRunFlow(openMenu);
     } else {
       openMenu();
@@ -21268,3 +21998,18 @@ window.addEventListener('DOMContentLoaded', boot);
 
 
 })();
+
+// Server ban notice: shown when the server says this account/device is banned.
+window.addEventListener('arena-banned', (ev) => {
+  const d = (ev && ev.detail) || {};
+  const until = d.until ? new Date(d.until).toLocaleString() : 'permanent';
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,6,10,0.96);display:flex;align-items:center;justify-content:center;padding:20px;';
+  box.innerHTML = `<div style="max-width:420px;text-align:center;color:#f8fafc;font-family:inherit;">
+    <h2 style="color:#ff6b78;margin:0 0 10px;">ACCOUNT BANNED</h2>
+    <p style="margin:0 0 6px;">${escHtml(d.reason || 'No reason given.')}</p>
+    <p style="margin:0 0 14px;color:#94a3b8;font-size:13px;">Until: ${escHtml(until)}</p>
+    <button class="btn btn-primary" id="ban-ok">OK</button></div>`;
+  document.body.appendChild(box);
+  box.querySelector('#ban-ok').onclick = () => location.reload();
+});

@@ -1,4 +1,4 @@
-const VERSION = '1.28.1';
+const VERSION = '1.31.0';
 const CACHE_NAME = `arena-strike-${VERSION}`;
 const HD_CACHE_NAME = 'arena-strike-hd-v2';
 const FIREBASE_RUNTIME_CACHE = 'arena-strike-firebase-v1';
@@ -9,6 +9,8 @@ const ASSETS = [
   './index.html',
   './config.js',
   './backend.js',
+  './supabase.js',
+  './vendor/supabase.js',
   './game.js',
   './styles.css',
   './manifest.webmanifest',
