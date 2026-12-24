@@ -10,7 +10,9 @@
 
   var SESS_KEY = 'arena_sb_session_v1';
   var DEV_KEY = 'arena_device_id_v1';
-  var EMAIL_DOMAIN = CFG.SUPABASE_EMAIL_DOMAIN || 'arena-strike.com';
+  // Hidden login email = <username>@<domain>. Supabase rejects domains it cannot verify, so we try a list of
+  // well-known domains in order (no email is ever sent: "Confirm email" is OFF and password reset is disabled).
+  var EMAIL_DOMAINS = [CFG.SUPABASE_EMAIL_DOMAIN, 'gmail.com', 'outlook.com'].filter(function (d, i, a) { return d && a.indexOf(d) === i; });
   var client = null;
   var clientPromise = null;
   var profile = null;
@@ -153,8 +155,11 @@
       var c = await withTimeout(getClient(), 20000);
       var ban = await rpc('check_ban', { p_device: deviceId() });
       if (ban && ban.banned) return { ok: false, error: 'banned', reason: ban.reason || '', until: ban.until || null };
-      var email = v.usernameLower + '@' + EMAIL_DOMAIN;
-      var r = await withTimeout(c.auth.signUp({ email: email, password: password }), 20000);
+      var r = null;
+      for (var di = 0; di < EMAIL_DOMAINS.length; di++) {
+        r = await withTimeout(c.auth.signUp({ email: v.usernameLower + '@' + EMAIL_DOMAINS[di], password: password }), 20000);
+        if (!r.error || mapErr(r.error) !== 'email_domain_invalid') break;
+      }
       if (r.error) return { ok: false, error: mapErr(r.error) };
       if (!r.data || !r.data.session) return { ok: false, error: 'email_confirm_on' };
       var p = await rpc('create_profile', { p_username: v.username, p_device: deviceId() });
@@ -178,7 +183,12 @@
       var c = await getClient();
       var ban0 = await rpc('check_ban', { p_device: deviceId() });
       if (ban0 && ban0.banned) return { ok: false, error: 'banned', reason: ban0.reason || '', until: ban0.until || null };
-      var r = await withTimeout(c.auth.signInWithPassword({ email: v.usernameLower + '@' + EMAIL_DOMAIN, password: password }), 20000);
+      var r = null;
+      for (var dj = 0; dj < EMAIL_DOMAINS.length; dj++) {
+        r = await withTimeout(c.auth.signInWithPassword({ email: v.usernameLower + '@' + EMAIL_DOMAINS[dj], password: password }), 20000);
+        var code = r.error ? mapErr(r.error) : '';
+        if (!r.error || (code !== 'invalid_credentials' && code !== 'email_domain_invalid')) break;
+      }
       if (r.error) return { ok: false, error: mapErr(r.error) };
       var t = await rpc('touch_profile', { p_device: deviceId() });
       if (t && t.banned) {
