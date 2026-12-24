@@ -2013,3 +2013,25 @@ html, body {
   color: #f1f5f9;
   background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.85) 22%, rgba(15, 23, 42, 0.85) 78%, transparent);
 }
+
+/* ===== v1.33.0: lobby icon bar, queue timer, simple Bots/Custom setup ===== */
+.top-tab-btn.tab-icon { width: 44px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: #cbd5e1; }
+.top-tab-btn.tab-icon:active, .top-tab-btn.tab-icon:hover { color: #67e8f9; border-color: rgba(103, 232, 249, 0.6); }
+.top-tab-btn.tab-acc { min-width: 74px; height: 32px; padding: 0 10px; font-size: 11px; letter-spacing: 0.08em; color: #fde68a; border-color: rgba(250, 204, 21, 0.5); }
+.top-tab-btn.tab-acc.easy { color: #86efac; border-color: rgba(74, 222, 128, 0.6); }
+#screen-sub.setup-simple .queue-chip-row,
+#screen-sub.setup-simple .queue-chip-label { display: none !important; }
+#queue-overlay {
+  position: fixed; inset: 0; z-index: 99990; background: rgba(5, 8, 16, 0.86);
+  display: flex; align-items: center; justify-content: center;
+}
+.queue-card {
+  min-width: 280px; max-width: 420px; padding: 22px 28px; text-align: center; color: #f8fafc;
+  background: linear-gradient(160deg, #101827, #0a0f1a); border: 1px solid rgba(255, 90, 104, 0.55);
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+.queue-mode { font-weight: 900; letter-spacing: 0.16em; font-size: 13px; color: #ff6b78; }
+.queue-status { margin: 8px 0 4px; font-size: 12px; color: #94a3b8; letter-spacing: 0.08em; }
+.queue-time { font-size: 40px; font-weight: 900; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+.lobby-party-deck { max-height: min(60vh, 340px); }
+.lobby-center-stage { padding-top: 8px; }

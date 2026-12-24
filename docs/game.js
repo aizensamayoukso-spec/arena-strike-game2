@@ -8570,7 +8570,7 @@ function computeSpreadDegrees(weapon, state, _ruleset, accuracyMode = 'normal') 
   const sprayCount = Number(state.sprayCount) || 0;
   const scoped = (state.scopeIdx || 0) > 0;
 
-  let spread = isEasy ? err.baseDeg * 0.45 : err.baseDeg;
+  let spread = isEasy ? err.baseDeg * 0.35 : err.baseDeg;
   if (crouched) spread *= err.crouchMult;
 
   // Counter-strafe recovery: stopRecoverT quickly drops lingering movement error
@@ -8584,13 +8584,14 @@ function computeSpreadDegrees(weapon, state, _ruleset, accuracyMode = 'normal') 
 
   if (isEasy) {
     // EASY mode: forgiving movement/jump error and low spray bloom
-    spread += err.moveDeg * moveFactor * 0.20 * counterStrafeMult;
-    if (!grounded) spread += err.jumpDeg * 0.18;
+    spread += err.moveDeg * moveFactor * 0.10 * counterStrafeMult;
+    if (!grounded) spread += err.jumpDeg * 0.10;
     spread += Math.min(err.maxSprayDeg * 0.35, sprayCount * err.sprayPerShot * 0.40);
   } else {
     // NORMAL mode: tactical shooter accuracy
-    spread += err.moveDeg * moveFactor * counterStrafeMult;
-    if (!grounded) spread += err.jumpDeg;
+    // NORMAL: shooting while moving is only hit by luck; stop, shoot, move again. Jumping is worse.
+    spread += err.moveDeg * moveFactor * counterStrafeMult * 1.8;
+    if (!grounded) spread += err.jumpDeg * 1.6;
     spread += unscopedSniperAdd;
     // Spamming builds bloom quickly
     const spamMult = sprayCount >= 3 ? 1.35 : 1.0;
@@ -13401,7 +13402,7 @@ class MatchEngine {
       killLimit: dm ? (modeDef.killLimit || 25) : 0,
       overtime: false,
       phase: dm ? 'fight' : 'buy',
-      timer: dm ? (modeDef.matchTime || 300) : (this.isSpikeMode ? SPIKE_CONFIG.BUY_TIME : (modeDef.buyTime || 20)),
+      timer: dm ? (modeDef.matchTime || 300) : (this.isSpikeMode ? 60 : (modeDef.buyTime || 20)),
       sunScore: 0,
       moonScore: 0,
       attackerTeam: 'sun',
@@ -14381,7 +14382,9 @@ class MatchEngine {
 
     const modeDef = getGameModeDef(this.config.mode);
     rs.phase = 'buy';
-    rs.timer = this.isSpikeMode ? SPIKE_CONFIG.BUY_TIME : (modeDef.buyTime || 20);
+    // buy phase length: round 1 = 60s, round 2 = 40s, every later round = 35s
+    const roundNo = (rs.sunScore || 0) + (rs.moonScore || 0) + 1;
+    rs.timer = this.isSpikeMode ? (roundNo <= 1 ? 60 : roundNo === 2 ? 40 : 35) : (modeDef.buyTime || 20);
     this.setBuyBarriersActive(true);
     this.initSpikeForRound();
     this.spectateId = null;
@@ -14534,17 +14537,25 @@ class MatchEngine {
     const inv = this.save.settings.invertY ? -1 : 1;
     let dYaw = -look.dx * sens;
     let dPitch = -look.dy * sens * inv;
-    // Gentle magnetic touch assist toward visible enemy torso in EASY mode while actively aiming/dragging
-    if (accMode === 'easy' && isTouchDevice && !this.paused && (Math.abs(look.dx) + Math.abs(look.dy) > 0.2 || this.hud.input.firing)) {
+    // AIM ASSIST (settings: on/off + strength). Pulls the crosshair gently toward a visible enemy torso while you
+    // drag/aim or fire, and slows your look a little when the crosshair is already close to a target.
+    const aimCfg = this.save.settings.aimAssist || { enabled: true, strength: 'medium' };
+    if (aimCfg.enabled !== false && !this.paused && p.alive && (Math.abs(look.dx) + Math.abs(look.dy) > 0.2 || this.hud.input.firing || (p.scopeIdx || 0) > 0)) {
+      const levels = { low: 0, medium: 1, high: 2 };
+      let lv = levels[aimCfg.strength] ?? 1;
+      if (accMode === 'easy') lv = Math.min(2, lv + 1);
+      const coneDot = [0.9986, 0.9954, 0.9903][lv];     // ~3 deg / 5.5 deg / 8 deg
+      const pullRate = [1.6, 2.6, 3.8][lv];             // how fast the crosshair is pulled
+      const maxRange = [28, 36, 44][lv];
       const cpA = Math.cos(p.pitch);
       const fxA = -Math.sin(p.yaw) * cpA, fyA = Math.sin(p.pitch), fzA = -Math.cos(p.yaw) * cpA;
-      let bestTarget = null, bestDot = 0.965;
+      let bestTarget = null, bestDot = coneDot;
       for (let i = 0; i < this.actors.length; i++) {
         const e = this.actors[i];
         if (!e.alive || e.isLocal || (isTeamMode(this.config.mode) && e.team === p.team)) continue;
         const vx = e.x - p.x, vy = (e.y + 1.25) - (p.y + 1.5), vz = e.z - p.z;
         const d = Math.hypot(vx, vy, vz);
-        if (d > 42 || d < 0.8) continue;
+        if (d > maxRange || d < 0.8) continue;
         const dot = (vx * fxA + vy * fyA + vz * fzA) / d;
         if (dot > bestDot && hasLineOfSight(p.x, p.y + 1.5, p.z, e.x, e.y + 1.25, e.z, this.world)) {
           bestDot = dot;
@@ -14557,9 +14568,11 @@ class MatchEngine {
         let dyawDiff = tYaw - p.yaw;
         while (dyawDiff > Math.PI) dyawDiff -= Math.PI * 2;
         while (dyawDiff < -Math.PI) dyawDiff += Math.PI * 2;
-        const pull = Math.min(1, dt * 3.8);
-        dYaw += dyawDiff * pull * 0.45;
-        dPitch += (tPitch - p.pitch) * pull * 0.35;
+        const pull = Math.min(1, dt * pullRate);
+        dYaw += dyawDiff * pull * 0.40;
+        dPitch += (tPitch - p.pitch) * pull * 0.30;
+        dYaw *= 0.82;      // slight friction while on target
+        dPitch *= 0.82;
       }
     }
     p.yaw += dYaw;
@@ -18678,6 +18691,14 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
   };
 
   const render = () => {
+    const _sc = screen.querySelector('.sub-scroll');
+    const _top = _sc ? _sc.scrollTop : 0;
+    renderInner();
+    const _sc2 = screen.querySelector('.sub-scroll');
+    if (_sc2) _sc2.scrollTop = _top;
+  };
+
+  const renderInner = () => {
     const s = loadSave();
     const st = s.settings;
     const lang = s.language;
@@ -18732,6 +18753,11 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
         <div class="setting-row"><span>${t('settings_hud', lang)} (<strong id="s-hud-v">${st.hudScale}%</strong>)</span><input id="s-hud" type="range" min="70" max="150" value="${st.hudScale}"></div>
         <div class="setting-row"><span>Gyroscope Aim</span><input id="s-gyro-on" type="checkbox" ${st.gyroEnabled ? 'checked' : ''}></div>
         <div class="setting-row"><span>Invert Y</span><input id="s-invy" type="checkbox" ${st.invertY ? 'checked' : ''}></div>
+        <div class="setting-row"><span>Aim Assist</span><input id="s-aim-on" type="checkbox" ${(st.aimAssist ? st.aimAssist.enabled !== false : true) ? 'checked' : ''}></div>
+        <div class="setting-row"><span>Aim Assist strength<br><small style="color:var(--muted)">How strongly the crosshair is pulled to an enemy in front of you</small></span>
+          <select id="s-aim-str" class="input-field" style="margin:0;max-width:140px;">
+            ${['low', 'medium', 'high'].map((v) => `<option value="${v}" ${((st.aimAssist && st.aimAssist.strength) || 'medium') === v ? 'selected' : ''}>${v.toUpperCase()}</option>`).join('')}
+          </select></div>
         <div class="setting-row"><span>Double FIRE Button (Left + Right)</span><input id="s-dfire" type="checkbox" ${st.doubleFire ? 'checked' : ''}></div>
         <div class="setting-row"><span>Floating Joystick</span><input id="s-fjoy" type="checkbox" ${st.floatingJoystick ? 'checked' : ''}></div>
         <div class="setting-row"><span>Left-Handed HUD</span><input id="s-lh" type="checkbox" ${st.leftHanded ? 'checked' : ''}></div>
@@ -18784,6 +18810,8 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
         setVal((sv) => { sv.settings.gyroEnabled = e.target.checked; });
       };
       document.getElementById('s-invy').onchange = (e) => setVal((sv) => { sv.settings.invertY = e.target.checked; });
+      document.getElementById('s-aim-on').onchange = (e) => setVal((sv) => { sv.settings.aimAssist = { ...(sv.settings.aimAssist || { strength: 'medium' }), enabled: e.target.checked }; });
+      document.getElementById('s-aim-str').onchange = (e) => setVal((sv) => { sv.settings.aimAssist = { ...(sv.settings.aimAssist || { enabled: true }), strength: e.target.value }; });
       document.getElementById('s-dfire').onchange = (e) => setVal((sv) => { sv.settings.doubleFire = e.target.checked; });
       document.getElementById('s-fjoy').onchange = (e) => setVal((sv) => { sv.settings.floatingJoystick = e.target.checked; });
       document.getElementById('s-lh').onchange = (e) => setVal((sv) => { sv.settings.leftHanded = e.target.checked; });
@@ -20222,8 +20250,10 @@ function wireCodeButtons(code, param, lang) {
   }
 }
 
-function showPlayMenu(onBack, initialInvite = null) {
+function showPlayMenu(onBack, initialInvite = null, simpleOpts = null) {
   const screen = document.getElementById('screen-sub');
+  const simpleKind = simpleOpts && simpleOpts.kind ? simpleOpts.kind : null;
+  screen.classList.toggle('setup-simple', !!simpleKind);
   const save = loadSave();
   const lang = save.language;
   const maps = getMapList();
@@ -20763,12 +20793,12 @@ function showPlayMenu(onBack, initialInvite = null) {
       <header class="sub-topbar">
         <div style="display:flex;align-items:center;gap:10px;">
           <button id="pl-back" class="btn">${t('back', lang)}</button>
-          <h2 style="margin:0">${t('play_title', lang)}</h2>
+          <h2 style="margin:0">${simpleKind === 'custom' ? 'CUSTOM GAME' : simpleKind ? 'BOTS' : t('play_title', lang)}</h2>
         </div>
       </header>
       <div class="sub-body">
         <div class="sub-scroll">
-          <div style="font-size:11px;color:#94a3b8;font-weight:800;margin-bottom:4px;">QUEUE</div>
+          <div class="queue-chip-label" style="font-size:11px;color:#94a3b8;font-weight:800;margin-bottom:4px;">QUEUE</div>
           <div class="queue-chip-row">
             ${[
               { id: 'unranked', label: 'Unrated', mode: 'arena_strike', net: 'multi' },
@@ -21169,7 +21199,9 @@ function showPlayMenu(onBack, initialInvite = null) {
     }
   };
 
-  if (initialInvite && initialInvite.code) {
+  if (simpleOpts && simpleOpts.autoLaunch) {
+    launchMatch(simpleOpts.autoLaunch);
+  } else if (initialInvite && initialInvite.code) {
     joinByCodeFlow(initialInvite.code, initialInvite.kind);
   } else {
     renderSetup();
@@ -21181,6 +21213,14 @@ function showPlayMenu(onBack, initialInvite = null) {
 
 let activePreview = null;
 let pwaInstallReady = false;
+const LOBBY_ICONS = {
+  gear: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.6l7.4 2.7v6.1c0 4.6-3 8.1-7.4 10-4.4-1.9-7.4-5.4-7.4-10V5.3z"/><path d="M12 7.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 15.7 8.8 17.4l.6-3.6-2.6-2.5 3.6-.5z" stroke-width="1.2"/></svg>',
+  helmet: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 14a8 8 0 0116 0v5H4z"/><path d="M4 14h16M9 14v5M15 14v5"/><path d="M8 9.5h8" stroke-width="2.4"/></svg>',
+  pack: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 8a5 5 0 0110 0v12H7z"/><path d="M9 8V6.5M15 8V6.5M7 13h10M10 16.5h4"/></svg>',
+  cart: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h2.6l2.2 11h10.6l2-8H7"/><circle cx="9.5" cy="19.3" r="1.4"/><circle cx="17" cy="19.3" r="1.4"/></svg>'
+};
+
 let pendingInvite = null;
 
 function consumeUrlInvite() {
@@ -21312,6 +21352,56 @@ function showOwnerPanelModal() {
   $('ow-reports').onclick = async () => { const r = await run(() => sb.admin.listReports(), 'Latest reports:'); if (r.ok) $('ow-out').textContent = JSON.stringify(r.data, null, 2); };
 }
 
+
+// Matchmaking timer shown when pressing FIND MATCH in Unrated / Competitive / Swiftplay.
+function startQueueOverlay(mode, hooks) {
+  if (document.getElementById('queue-overlay')) return;
+  const modeName = mode === 'competitive' ? 'COMPETITIVE' : mode === 'swiftplay' ? 'SWIFTPLAY' : 'UNRATED';
+  const box = document.createElement('div');
+  box.id = 'queue-overlay';
+  box.innerHTML = `<div class="queue-card">
+    <div class="queue-mode">${modeName}</div>
+    <div class="queue-status" id="queue-status">SEARCHING FOR A MATCH</div>
+    <div class="queue-time" id="queue-time">0:00</div>
+    <button type="button" class="btn btn-primary" id="queue-cancel">CANCEL</button>
+  </div>`;
+  document.body.appendChild(box);
+  const t0 = Date.now();
+  const waitMs = 6000 + Math.floor(Math.random() * 6000);
+  let done = false;
+  const tick = setInterval(() => {
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    const el = document.getElementById('queue-time');
+    if (el) el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    if (done || Date.now() - t0 < waitMs) return;
+    done = true;
+    clearInterval(tick);
+    if (mode === 'competitive') {
+      const st = document.getElementById('queue-status');
+      if (st) st.textContent = 'NO PLAYERS FOUND. COMPETITIVE NEEDS REAL PLAYERS, TRY AGAIN LATER.';
+      const cb = document.getElementById('queue-cancel');
+      if (cb) cb.textContent = 'OK';
+      return;
+    }
+    const spike = getMapList().filter((m) => m.isSpikeMap);
+    const pick = spike[Math.floor(Math.random() * spike.length)] || { id: 'citadel_tri' };
+    const sv = loadSave();
+    box.remove();
+    hooks.onStart({
+      mode: 'arena_strike', ruleset: 'normal', mapId: pick.id,
+      accuracyMode: sv.settings?.accuracyMode === 'easy' ? 'easy' : 'normal',
+      seed: Math.floor(Math.random() * 999999), online: false, ranked: false, oneShot: false,
+      shortGame: mode === 'swiftplay', difficulty: 'normal', botCount: 9, skipPreMatch: false
+    });
+  }, 250);
+  document.getElementById('queue-cancel').onclick = () => {
+    done = true;
+    clearInterval(tick);
+    box.remove();
+    if (hooks.onCancel) hooks.onCancel();
+  };
+}
+
 function showMainMenu(onReplayTutorial) {
   const screen = document.getElementById('screen-menu');
   const save = loadSave();
@@ -21349,20 +21439,23 @@ function showMainMenu(onReplayTutorial) {
   // Stop any lingering 3D lobby preview (Task 41: NO Zey 3D character on lobby)
   if (activePreview) { activePreview.stop(); activePreview = null; }
 
-  const modeButtons = ['unrated', 'competitive', 'swiftplay', 'skirmish', 'team_deathmatch', 'deathmatch', 'sniper_shooter', 'standard', 'custom'];
+  const modeButtons = ['unrated', 'competitive', 'swiftplay', 'standard', 'custom'];
+  const modeLabel = (mid) => (mid === 'standard' ? 'BOTS' : (GAME_MODES[mid]?.name || mid.toUpperCase()));
+  const accEasy = loadSave().settings?.accuracyMode === 'easy';
 
   screen.innerHTML = `
     <div class="lobby-obsidian-bg" aria-hidden="true"></div>
     <header class="top-tab-bar lobby-topbar">
+      <button id="nav-settings" class="top-tab-btn tab-icon" aria-label="Settings" title="Settings">${LOBBY_ICONS.gear}</button>
+      <button id="nav-acc" class="top-tab-btn tab-acc ${accEasy ? 'easy' : ''}" title="Aim difficulty">${accEasy ? 'EASY' : 'NORMAL'}</button>
       <button id="nav-play" class="top-tab-btn tab-play play-cta active">PLAY</button>
-      <button id="nav-stats" class="top-tab-btn tab-career">CAREER</button>
-      <button id="nav-agents" class="top-tab-btn tab-agents">AGENTS</button>
-      <button id="nav-weapons" class="top-tab-btn tab-collection">COLLECTION</button>
-      <button id="nav-shop" class="top-tab-btn tab-shop">SHOP</button>
-      <button id="nav-missions" class="top-tab-btn tab-prog">PROGRESSION</button>
-      <button id="nav-maps" class="top-tab-btn tab-maps">MAPS</button>
-      <button id="nav-settings" class="top-tab-btn tab-settings">${t('menu_settings', lang)}</button>
-      <button id="nav-help" class="top-tab-btn tab-help">HELP</button>
+      <button id="nav-stats" class="top-tab-btn tab-icon" aria-label="Career" title="Career">${LOBBY_ICONS.shield}</button>
+      <button id="nav-agents" class="top-tab-btn tab-icon" aria-label="Agents" title="Agents">${LOBBY_ICONS.helmet}</button>
+      <button id="nav-weapons" class="top-tab-btn tab-icon" aria-label="Collection" title="Collection">${LOBBY_ICONS.pack}</button>
+      <button id="nav-shop" class="top-tab-btn tab-icon" aria-label="Store" title="Store">${LOBBY_ICONS.cart}</button>
+      <button id="nav-missions" class="top-tab-btn" style="display:none"></button>
+      <button id="nav-maps" class="top-tab-btn" style="display:none"></button>
+      <button id="nav-help" class="top-tab-btn" style="display:none"></button>
       ${role === 'owner' ? `<button id="nav-owner" class="top-tab-btn tab-owner">OWNER</button>` : ''}
       <span class="top-tab-spacer"></span>
       <div class="ar-pill" id="menu-ar-pill" title="AR Points" style="cursor:pointer;">${save.arPoints || 0} AR</div>
@@ -21383,12 +21476,12 @@ function showMainMenu(onReplayTutorial) {
         <div class="lobby-mode-box">
           <div class="lobby-active-mode-head">
             <span class="lobby-mode-diamond">◆</span>
-            <span class="lobby-active-mode-name">${escHtml(GAME_MODES[lobbyMode]?.name || 'UNRATED')}</span>
+            <span class="lobby-active-mode-name">${escHtml(modeLabel(lobbyMode))}</span>
           </div>
           <div class="lobby-mode-list">
             ${modeButtons.map((mid) => {
               const def = GAME_MODES[mid];
-              return `<button type="button" data-lmode="${mid}" class="lobby-mode-item ${lobbyMode === mid ? 'active' : ''}"><span>${def.name}</span>${def.rankedAllowed ? '<b>R</b>' : ''}</button>`;
+              return `<button type="button" data-lmode="${mid}" class="lobby-mode-item ${lobbyMode === mid ? 'active' : ''}"><span>${modeLabel(mid)}</span>${def.rankedAllowed ? '<b>R</b>' : ''}</button>`;
             }).join('')}
           </div>
           <button type="button" id="lobby-range-btn" class="lobby-range-btn">ENTER RANGE</button>
@@ -21480,12 +21573,16 @@ function showMainMenu(onReplayTutorial) {
         return;
       }
       if (lobbyMode === 'standard' || lobbyMode === 'custom') {
-        leaveTo(showPlayMenu);
+        leaveTo((backFn) => showPlayMenu(backFn, null, { kind: lobbyMode }));
         return;
       }
-      window._activeMatchQueue = { mode: lobbyMode, startedAt: Date.now() };
-      showMainMenu(onReplayTutorial);
-      leaveTo(showPlayMenu);
+      startQueueOverlay(lobbyMode, {
+        onCancel: () => {},
+        onStart: (cfg) => {
+          screen.classList.add('hidden');
+          showPlayMenu(() => showMainMenu(onReplayTutorial), null, { autoLaunch: cfg });
+        }
+      });
     };
   }
 
@@ -21531,7 +21628,13 @@ function showMainMenu(onReplayTutorial) {
     };
   }
 
-  document.getElementById('nav-play').onclick = () => leaveTo(showPlayMenu);
+  document.getElementById('nav-play').onclick = () => { audio.playClick(1.0); };
+  const accBtn = document.getElementById('nav-acc');
+  if (accBtn) accBtn.onclick = () => {
+    audio.playClick(1.0);
+    updateSave((sv) => { sv.settings.accuracyMode = sv.settings.accuracyMode === 'easy' ? 'normal' : 'easy'; });
+    showMainMenu(onReplayTutorial);
+  };
   document.getElementById('nav-agents').onclick = () => leaveTo(showAgentsScreen);
   document.getElementById('nav-weapons').onclick = () => leaveTo(showWeaponsScreen);
   document.getElementById('nav-shop').onclick = () => leaveTo(showShopScreen);
