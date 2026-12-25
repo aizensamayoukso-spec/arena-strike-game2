@@ -8841,6 +8841,7 @@ class GameHud {
       </div>
       <canvas id="hud-minimap" class="hud-minimap hidden" width="136" height="136" aria-label="Minimap"></canvas>
       <div id="hud-top-center" class="hud-top-center"></div>
+      <div id="hud-team-bar" class="hud-team-bar"><div id="tb-mine" class="tb-side tb-mine"></div><div class="tb-gap"></div><div id="tb-foe" class="tb-side tb-foe"></div></div>
       <div id="hud-spike-status" class="hud-spike-status hidden"></div>
       <button id="hud-pause" class="hud-pause-btn hud-interactive" aria-label="Pause Settings"><span class="hud-stats-inner">⚙</span></button>
       <button id="hud-stats" class="hud-stats-btn hud-interactive" aria-label="Stats"><span class="hud-stats-inner">☰</span></button>
@@ -9376,6 +9377,25 @@ class GameHud {
 
   updateMatchHeader(text) {
     document.getElementById('hud-top-center').textContent = text;
+  }
+
+  // Team strip at the top: my team (blue) on the left, enemies (red) on the right, one badge per player.
+  updateTeamBar(actors, myTeam) {
+    const mine = document.getElementById('tb-mine');
+    const foe = document.getElementById('tb-foe');
+    if (!mine || !foe || !Array.isArray(actors)) return;
+    const key = actors.map((a) => `${a.id}:${a.alive ? 1 : 0}`).join('|') + '|' + myTeam;
+    if (key === this._teamBarKey) return;
+    this._teamBarKey = key;
+    const badge = (a) => {
+      const aid = a.agentId || 'zey';
+      const nm = (typeof AGENTS !== 'undefined' && AGENTS[aid]?.name) ? AGENTS[aid].name : aid.toUpperCase();
+      return `<span class="tb-badge ${a.alive ? '' : 'dead'} ${a.isLocal ? 'me' : ''}" title="${escHtml(nm)}">${escHtml(nm.slice(0, 2))}</span>`;
+    };
+    const m = actors.filter((a) => a.team === myTeam);
+    const f = actors.filter((a) => a.team !== myTeam);
+    mine.innerHTML = m.map(badge).join('');
+    foe.innerHTML = f.map(badge).join('');
   }
 
   setScope(zoom, category = 'rifle', weaponDef = null, scopeIdx = 0) {
@@ -14206,6 +14226,7 @@ class MatchEngine {
   }
 
   updateTimers(dt, nowMs) {
+    if (this.hud && this.local) this.hud.updateTeamBar(this.actors, this.local.team);
     const rs = this.roundState;
     rs.timer -= dt;
 
