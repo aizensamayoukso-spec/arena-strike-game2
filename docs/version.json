@@ -1,5 +1,5 @@
 {
-  "version": "1.35.0",
+  "version": "1.35.1",
   "minVersion": "1.0.0",
-  "notes": "Arena Strike 1.35.0 - per-team bots (counts + difficulty), first-launch Easy/Normal chooser"
+  "notes": "Arena Strike 1.35.1 - spike has no ammo/reload display, darker smoke"
 }

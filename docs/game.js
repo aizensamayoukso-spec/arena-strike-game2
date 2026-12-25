@@ -9287,7 +9287,7 @@ class GameHud {
     if (moneyEl) moneyEl.textContent = `$${p.money}`;
 
     const w = p.currentWeapon;
-    const isMelee = Boolean(w && w.fireMode === 'melee');
+    const isMelee = Boolean(w && (w.fireMode === 'melee' || w.id === 'spike')); // knife and spike have no ammo / reload
     const ammoEl = document.getElementById('hud-ammo');
     const reloadBtn = document.getElementById('ctrl-reload');
     if (ammoEl) {
@@ -16531,7 +16531,7 @@ class MatchEngine {
           s.active = true;
           if (s.projMesh) { disposeThreeObject(s.projMesh); this.scene.remove(s.projMesh); s.projMesh = null; }
           const mat = new this.THREE.MeshBasicMaterial({
-            color: '#0f172a', transparent: true, opacity: 0.90,
+            color: '#04060b', transparent: true, opacity: 0.97,
             side: this.THREE.DoubleSide, depthWrite: true
           });
           const shell = new this.THREE.Mesh(new this.THREE.SphereGeometry(s.radius, 18, 12), mat);
