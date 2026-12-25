@@ -20290,15 +20290,8 @@ function showPlayMenu(onBack, initialInvite = null, simpleOpts = null) {
     `;
   };
 
-  const renderRulesetPickerHtml = (activeRuleset, prefix) => `
-    <div class="setting-row">
-      <span>${t('ruleset_label', lang)}</span>
-      <div style="display:flex;gap:6px;">
-        <button type="button" data-rs-${prefix}="normal" class="btn ${activeRuleset === 'normal' ? 'btn-primary' : ''}">${t('ruleset_normal', lang)}</button>
-        <button type="button" data-rs-${prefix}="pro" class="btn ${activeRuleset === 'pro' ? 'btn-pro active' : ''}">${t('ruleset_pro', lang)}</button>
-      </div>
-    </div>
-  `;
+  // Normal / Pro rulesets were removed: every match uses the normal ruleset.
+  const renderRulesetPickerHtml = () => '';
 
   const net = new PeerNetAdapter();
   let unsubParty = null;
@@ -21353,6 +21346,49 @@ function showOwnerPanelModal() {
 }
 
 
+
+// Original vector artwork for the queue cards (no external images, scales to any screen).
+function modeArt(mid) {
+  const bg = (a, b) => `<defs><linearGradient id="mg-${mid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="160" height="100" fill="url(#mg-${mid})"/>`;
+  const lines = '<g stroke="rgba(255,255,255,0.08)" stroke-width="1"><path d="M0 20H160M0 50H160M0 80H160M30 0V100M80 0V100M130 0V100"/></g>';
+  const art = {
+    unrated: bg('#12324a', '#0a1422') + lines + '<path d="M96 100V38l10-10h24l10 10v62z" fill="#0b1b2d" stroke="#38bdf8" stroke-width="2"/><path d="M104 50h34M104 62h34M104 74h34" stroke="#38bdf8" stroke-opacity=".5"/><path d="M30 54l16 16 34-38" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
+    competitive: bg('#4a1220', '#120a14') + lines + '<path d="M80 12l30 14v26c0 18-12 30-30 38-18-8-30-20-30-38V26z" fill="#1a0c14" stroke="#fb7185" stroke-width="3"/><path d="M80 30l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2z" fill="#fbbf24"/><path d="M20 90l20-10M140 90l-20-10" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>',
+    swiftplay: bg('#3b2a08', '#0d1220') + lines + '<path d="M92 10L56 56h22l-8 34 38-48H86z" fill="#fbbf24" stroke="#fde68a" stroke-width="2" stroke-linejoin="round"/><path d="M14 36h34M8 52h28M18 68h30" stroke="#fde68a" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>',
+    standard: bg('#0e3a3a', '#0a1018') + lines + '<rect x="46" y="26" width="68" height="56" rx="12" fill="#0b2226" stroke="#2dd4bf" stroke-width="3"/><circle cx="64" cy="52" r="8" fill="#2dd4bf"/><circle cx="96" cy="52" r="8" fill="#2dd4bf"/><rect x="62" y="68" width="36" height="6" rx="3" fill="#2dd4bf" fill-opacity=".6"/><path d="M80 26V12" stroke="#2dd4bf" stroke-width="3"/><circle cx="80" cy="10" r="4" fill="#fb7185"/><path d="M38 52h8M114 52h8" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round"/>',
+    custom: bg('#2b1a4a', '#0b1020') + lines + '<g fill="#a78bfa" fill-opacity=".25" stroke="#a78bfa" stroke-width="1.5"><rect x="30" y="30" width="24" height="20"/><rect x="54" y="30" width="24" height="20"/><rect x="78" y="30" width="24" height="20"/><rect x="102" y="30" width="24" height="20"/><rect x="30" y="50" width="24" height="20"/><rect x="54" y="50" width="24" height="20"/><rect x="78" y="50" width="24" height="20"/><rect x="102" y="50" width="24" height="20"/></g><path d="M62 28l-6 22h12zM94 22l-7 28h14z" fill="#e9d5ff"/><circle cx="62" cy="22" r="5" fill="#e9d5ff"/><circle cx="94" cy="16" r="5" fill="#e9d5ff"/>'
+  };
+  return `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[mid] || art.unrated}</svg>`;
+}
+const MODE_BLURBS = {
+  unrated: 'Plant and defend the spike. First to 13. No rank.',
+  competitive: 'Ranked 5v5 spike mode. Needs real players. Normal accuracy only.',
+  swiftplay: 'Shorter spike matches. First to 5. No rank.',
+  standard: 'Offline practice against bots. Pick the map, sides and bot level.',
+  custom: 'Private match. Choose the map, sides, bots and who joins.'
+};
+function showModePicker(current, easy, onPick) {
+  if (document.getElementById('mode-picker')) return;
+  const ids = ['unrated', 'competitive', 'swiftplay', 'standard', 'custom'];
+  const name = (m) => (m === 'standard' ? 'BOTS' : (GAME_MODES[m]?.name || m.toUpperCase()));
+  const box = document.createElement('div');
+  box.id = 'mode-picker';
+  box.innerHTML = `<div class="mp-wrap"><div class="mp-head"><span>CHOOSE A QUEUE</span><button type="button" class="mp-x" id="mp-close">✕</button></div>
+    <div class="mp-grid">${ids.map((m) => {
+      const locked = easy && m === 'competitive';
+      return `<button type="button" data-mpick="${m}" class="mp-card ${m === current ? 'active' : ''} ${locked ? 'locked' : ''}" ${locked ? 'disabled' : ''}>
+        <div class="mp-art">${modeArt(m)}</div>
+        <div class="mp-name">${name(m)}${locked ? ' 🔒' : ''}</div>
+        <div class="mp-desc">${locked ? 'Switch to NORMAL accuracy to play ranked.' : MODE_BLURBS[m]}</div></button>`;
+    }).join('')}</div></div>`;
+  document.body.appendChild(box);
+  box.querySelector('#mp-close').onclick = () => box.remove();
+  box.onclick = (e) => { if (e.target === box) box.remove(); };
+  box.querySelectorAll('[data-mpick]').forEach((b) => {
+    b.onclick = () => { const m = b.getAttribute('data-mpick'); box.remove(); onPick(m); };
+  });
+}
+
 // Matchmaking timer shown when pressing FIND MATCH in Unrated / Competitive / Swiftplay.
 function startQueueOverlay(mode, hooks) {
   if (document.getElementById('queue-overlay')) return;
@@ -21422,6 +21458,8 @@ function showMainMenu(onReplayTutorial) {
   const titleItem = SHOP_CATALOG.find((x) => x.type === 'title' && x.id === save.equippedTitle);
   const badgeItem = SHOP_CATALOG.find((x) => x.type === 'badge' && x.id === save.equippedBadge) || SHOP_CATALOG.find((x) => x.id === 'badge_emblem');
   const cardItem = SHOP_CATALOG.find((x) => x.type === 'banner' && x.id === save.equippedBanner);
+  const accIsEasy = loadSave().settings?.accuracyMode === 'easy';
+  if (accIsEasy && window._lobbySelectedMode === 'competitive') window._lobbySelectedMode = 'unrated';
   const lobbyMode = window._lobbySelectedMode || 'unrated';
   const queueState = window._activeMatchQueue || null;
   const friendsList = Array.isArray(save.friends) ? save.friends : [];
@@ -21478,12 +21516,10 @@ function showMainMenu(onReplayTutorial) {
             <span class="lobby-mode-diamond">◆</span>
             <span class="lobby-active-mode-name">${escHtml(modeLabel(lobbyMode))}</span>
           </div>
-          <div class="lobby-mode-list">
-            ${modeButtons.map((mid) => {
-              const def = GAME_MODES[mid];
-              return `<button type="button" data-lmode="${mid}" class="lobby-mode-item ${lobbyMode === mid ? 'active' : ''}"><span>${modeLabel(mid)}</span>${def.rankedAllowed ? '<b>R</b>' : ''}</button>`;
-            }).join('')}
-          </div>
+          <button type="button" id="lobby-mode-card" class="lobby-mode-card" aria-label="Change mode">
+            <div class="lobby-mode-art">${modeArt(lobbyMode)}</div>
+            <div class="lobby-mode-card-name">${escHtml(modeLabel(lobbyMode))}<small>tap to change</small></div>
+          </button>
           <button type="button" id="lobby-range-btn" class="lobby-range-btn">ENTER RANGE</button>
         </div>
       </aside>
@@ -21552,13 +21588,11 @@ function showMainMenu(onReplayTutorial) {
     openFn(() => showMainMenu(onReplayTutorial), onReplayTutorial);
   };
 
-  screen.querySelectorAll('[data-lmode]').forEach((b) => {
-    b.onclick = () => {
-      window._lobbySelectedMode = b.getAttribute('data-lmode');
-      audio.playClick(1.0);
-      showMainMenu(onReplayTutorial);
-    };
-  });
+  const modeCard = document.getElementById('lobby-mode-card');
+  if (modeCard) modeCard.onclick = () => {
+    audio.playClick(1.0);
+    showModePicker(lobbyMode, accIsEasy, (m) => { window._lobbySelectedMode = m; showMainMenu(onReplayTutorial); });
+  };
 
   const promoShop = document.getElementById('lobby-promo-shop');
   if (promoShop) promoShop.onclick = () => leaveTo(showShopScreen);
