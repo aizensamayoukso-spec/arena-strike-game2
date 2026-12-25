@@ -13721,6 +13721,7 @@ class MatchEngine {
         name: p.name,
         isLocal: Boolean(p.isLocal),
         isBot: Boolean(p.isBot),
+        botDiff: p.botDiff || null,
         team: p.team || 'sun',
         look: p.look || this.save.character,
         x: 0, y: 0, z: 0, vy: 0,
@@ -13791,13 +13792,16 @@ class MatchEngine {
         list.push({ id: `bot_${i}`, name: `noob${i}`, isBot: true, team: `ffa_${i}`, look: this.randomBotLook(i) });
       }
     } else {
-      const allies = count <= 1 ? 0 : Math.floor((count - 1) / 2);
-      const enemies = Math.max(1, count - allies);
+      const split = Number.isFinite(Number(this.config.enemyBots)) && this.config.enemyBots !== null && this.config.enemyBots !== undefined;
+      const allies = split ? Math.min(4, Math.max(0, Math.round(Number(this.config.allyBots) || 0))) : (count <= 1 ? 0 : Math.floor((count - 1) / 2));
+      const enemies = split ? Math.min(5, Math.max(1, Math.round(Number(this.config.enemyBots) || 1))) : Math.max(1, count - allies);
+      const allyDiff = this.config.allyDifficulty || this.config.difficulty || 'normal';
+      const enemyDiff = this.config.enemyDifficulty || this.config.difficulty || 'normal';
       for (let i = 1; i <= allies; i++) {
-        list.push({ id: `sun_bot_${i}`, name: `Ally${i}`, isBot: true, team: 'sun', look: this.randomBotLook(i) });
+        list.push({ id: `sun_bot_${i}`, name: `Ally${i}`, isBot: true, team: 'sun', look: this.randomBotLook(i), botDiff: allyDiff });
       }
       for (let i = 1; i <= enemies; i++) {
-        list.push({ id: `moon_bot_${i}`, name: `noob${i}`, isBot: true, team: 'moon', look: this.randomBotLook(i + 5) });
+        list.push({ id: `moon_bot_${i}`, name: `noob${i}`, isBot: true, team: 'moon', look: this.randomBotLook(i + 5), botDiff: enemyDiff });
       }
     }
     return list;
@@ -15215,7 +15219,7 @@ class MatchEngine {
           updateBotAI(a, this.actors, this.world, stepDt, nowMs, {
             mode: this.config.mode,
             ruleset: this.config.ruleset,
-            difficulty: this.config.difficulty || 'normal',
+            difficulty: a.botDiff || this.config.difficulty || 'normal',
             freezeInSpawn: freeze,
             isSpikeMode: this.isSpikeMode,
             attackerTeam: this.roundState?.attackerTeam || 'sun',
@@ -20265,7 +20269,11 @@ function showPlayMenu(onBack, initialInvite = null, simpleOpts = null) {
     botCount: Math.min(9, Math.max(1, Number(save.settings && save.settings.botCount) || 9)),
     mapId: (save.settings && save.settings.lastMapId && MAPS[save.settings.lastMapId]) ? save.settings.lastMapId : 'citadel_tri',
     queueType: 'unranked',
-    ruleset: save.ruleset === 'pro' ? 'pro' : 'normal',
+    allyBots: Math.min(4, Math.max(0, Number((save.settings || {}).allyBots ?? 4))),
+    enemyBots: Math.min(5, Math.max(1, Number((save.settings || {}).enemyBots ?? 5))),
+    allyDiff: (save.settings && save.settings.allyDiff) || 'normal',
+    enemyDiff: (save.settings && save.settings.enemyDiff) || 'normal',
+    ruleset: 'normal',
     accuracyMode: (save.settings && save.settings.accuracyMode === 'easy') ? 'easy' : 'normal',
     oneShot: Boolean(save.settings && save.settings.lastOneShot)
   };
@@ -20862,9 +20870,18 @@ function showPlayMenu(onBack, initialInvite = null, simpleOpts = null) {
             </select>
           </div>
         ` : ''}
-        <div class="setting-row"><span>${t('bot_count', lang)} (<strong id="sp-bots-val">${state.botCount}</strong>)</span>
+        ${simpleKind ? `
+        <div class="setting-row"><span>My team bots (<strong id="sp-ally-val">${state.allyBots}</strong>)</span>
+          <input id="sp-ally" type="range" min="0" max="4" value="${state.allyBots}"></div>
+        <div class="setting-row"><span>My team bot level</span>
+          <select id="sp-ally-diff" class="select-field" style="width:auto;">${['easy', 'normal', 'hard', 'extreme'].map((d) => `<option value="${d}" ${state.allyDiff === d ? 'selected' : ''}>${d.toUpperCase()}</option>`).join('')}</select></div>
+        <div class="setting-row"><span>Enemy team bots (<strong id="sp-enemy-val">${state.enemyBots}</strong>)</span>
+          <input id="sp-enemy" type="range" min="1" max="5" value="${state.enemyBots}"></div>
+        <div class="setting-row"><span>Enemy bot level</span>
+          <select id="sp-enemy-diff" class="select-field" style="width:auto;">${['easy', 'normal', 'hard', 'extreme'].map((d) => `<option value="${d}" ${state.enemyDiff === d ? 'selected' : ''}>${d.toUpperCase()}</option>`).join('')}</select></div>
+        ` : `<div class="setting-row"><span>${t('bot_count', lang)} (<strong id="sp-bots-val">${state.botCount}</strong>)</span>
           <input id="sp-bots" type="range" min="1" max="9" value="${state.botCount}">
-        </div>
+        </div>`}
         <div class="setting-row" style="display:none"><span>${t('oneshot_toggle', lang)}</span><input id="sp-one" type="checkbox" ${state.oneShot?'checked':''}></div>
       `;
       actHost.innerHTML = `
@@ -20910,6 +20927,22 @@ function showPlayMenu(onBack, initialInvite = null, simpleOpts = null) {
         botsEl.oninput = (e) => applyBotCount(e.target.value);
         botsEl.onchange = (e) => applyBotCount(e.target.value);
       }
+      const bindTeamCtl = (id, valId, key, isNum) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const apply = (e) => {
+          state[key] = isNum ? Math.round(Number(e.target.value) || 0) : e.target.value;
+          updateSave((sv) => { sv.settings[key] = state[key]; });
+          const vv = valId && document.getElementById(valId);
+          if (vv) vv.textContent = String(state[key]);
+        };
+        el.oninput = apply;
+        el.onchange = apply;
+      };
+      bindTeamCtl('sp-ally', 'sp-ally-val', 'allyBots', true);
+      bindTeamCtl('sp-enemy', 'sp-enemy-val', 'enemyBots', true);
+      bindTeamCtl('sp-ally-diff', null, 'allyDiff', false);
+      bindTeamCtl('sp-enemy-diff', null, 'enemyDiff', false);
       document.getElementById('sp-one').onchange = (e) => {
         state.oneShot = e.target.checked;
         updateSave((sv) => { sv.settings.lastOneShot = state.oneShot; });
@@ -20927,6 +20960,7 @@ function showPlayMenu(onBack, initialInvite = null, simpleOpts = null) {
           oneShot: state.oneShot,
           difficulty: state.difficulty,
           botCount: state.botCount,
+          ...(simpleKind ? { allyBots: state.allyBots, enemyBots: state.enemyBots, allyDifficulty: state.allyDiff, enemyDifficulty: state.enemyDiff, botCount: state.allyBots + state.enemyBots } : {}),
           sniperWeapon: state.sniperWeapon || 'skyline'
         });
       };
@@ -21389,6 +21423,34 @@ function showModePicker(current, easy, onPick) {
   });
 }
 
+
+// First launch after sign-up: pick your aiming style once (can be changed any time from the lobby pill).
+function showFirstPrefsModal(onDone) {
+  if (document.getElementById('prefs-overlay')) return;
+  const box = document.createElement('div');
+  box.id = 'prefs-overlay';
+  box.innerHTML = `<div class="prefs-card">
+    <h2>HOW DO YOU WANT TO PLAY?</h2>
+    <p>You can change this any time from the button at the top-left of the lobby.</p>
+    <div class="prefs-row">
+      <button type="button" class="prefs-opt" data-acc="normal"><b>NORMAL</b><span>Tactical aiming: shots are only accurate when you stop first. Ranked is available.</span></button>
+      <button type="button" class="prefs-opt" data-acc="easy"><b>EASY</b><span>Very forgiving aim, easy jumping, stronger aim assist. No ranked.</span></button>
+    </div></div>`;
+  document.body.appendChild(box);
+  box.querySelectorAll('[data-acc]').forEach((b) => {
+    b.onclick = () => {
+      const mode = b.getAttribute('data-acc');
+      updateSave((sv) => {
+        sv.settings.accuracyMode = mode;
+        sv.settings.prefsChosen = true;
+        if (!sv.settings.aimAssist) sv.settings.aimAssist = { enabled: true, strength: mode === 'easy' ? 'high' : 'medium' };
+      });
+      box.remove();
+      onDone();
+    };
+  });
+}
+
 // Matchmaking timer shown when pressing FIND MATCH in Unrated / Competitive / Swiftplay.
 function startQueueOverlay(mode, hooks) {
   if (document.getElementById('queue-overlay')) return;
@@ -21588,6 +21650,7 @@ function showMainMenu(onReplayTutorial) {
     openFn(() => showMainMenu(onReplayTutorial), onReplayTutorial);
   };
 
+  if (!loadSave().settings.prefsChosen) showFirstPrefsModal(() => showMainMenu(onReplayTutorial));
   const modeCard = document.getElementById('lobby-mode-card');
   if (modeCard) modeCard.onclick = () => {
     audio.playClick(1.0);

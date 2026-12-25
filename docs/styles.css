@@ -2053,3 +2053,13 @@ html, body {
 .mp-art { height: 96px; }
 .mp-name { padding: 8px 10px 2px; font-weight: 900; letter-spacing: 0.1em; }
 .mp-desc { padding: 0 10px 10px; font-size: 11px; color: #94a3b8; line-height: 1.35; }
+
+#prefs-overlay { position: fixed; inset: 0; z-index: 99985; background: rgba(4, 7, 14, 0.93); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.prefs-card { width: min(720px, 100%); background: #0a1220; border: 1px solid rgba(250, 204, 21, 0.45); padding: 18px 20px 22px; color: #f8fafc; }
+.prefs-card h2 { margin: 0 0 6px; letter-spacing: 0.14em; font-size: 18px; }
+.prefs-card p { margin: 0 0 14px; color: #94a3b8; font-size: 12px; }
+.prefs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.prefs-opt { text-align: left; padding: 16px; background: #0d1626; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.35); cursor: pointer; }
+.prefs-opt b { display: block; font-size: 18px; letter-spacing: 0.12em; margin-bottom: 6px; }
+.prefs-opt span { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+.prefs-opt:active, .prefs-opt:hover { border-color: #34d399; }
