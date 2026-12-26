@@ -1,5 +1,5 @@
 {
-  "version": "1.36.1",
+  "version": "1.37.0",
   "minVersion": "1.0.0",
-  "notes": "Arena Strike 1.36.1 - lobby redraws when server role arrives (OWNER panel), random distinct agents for bots"
+  "notes": "Arena Strike 1.37.0 - find-match pill (browse while searching) + MATCH FOUND, hard bots fairer, Grotto skin name, brighter weapons, no ULT in buy menu, sidearm list scrolls, smaller player card"
 }

@@ -43,23 +43,23 @@ const BOT_DIFFICULTY = {
     speedMult: 0.85
   },
   hard: {
-    reactSec: 0.30,        // Sharp tactical reaction (0.3s)
-    missRate: 0.20,        // 80% accuracy
-    headshotChance: 0.26,  // 26% headshot rate
-    turnSpeedRad: 6.5,     // Fast target tracking
-    damageMult: 1.0,       // Full damage
-    sightRange: 62,
-    burstMin: 3,
-    burstMax: 5,
-    burstPauseMin: 0.35,
-    burstPauseMax: 0.70,
-    aimErrorRad: 0.08,
-    moveMissBonus: 0.07,
-    strafeMissBonus: 0.05,
-    jumpMissBonus: 0.08,
-    loseTrackChance: 0.06,
-    loseTrackSec: 0.45,
-    speedMult: 1.0
+    reactSec: 0.62,        // between normal and extreme: a real but fair reaction time
+    missRate: 0.46,        // ~54% of shots land
+    headshotChance: 0.07,  // mostly body shots (no aimbot feel)
+    turnSpeedRad: 4.0,
+    damageMult: 0.85,
+    sightRange: 48,
+    burstMin: 2,
+    burstMax: 4,
+    burstPauseMin: 0.55,
+    burstPauseMax: 1.0,
+    aimErrorRad: 0.14,
+    moveMissBonus: 0.10,
+    strafeMissBonus: 0.07,
+    jumpMissBonus: 0.11,
+    loseTrackChance: 0.12,
+    loseTrackSec: 0.7,
+    speedMult: 0.95
   },
   extreme: {
     reactSec: 0.16,        // Near-instant pro reflex (0.16s)
@@ -6778,6 +6778,16 @@ class FirstPersonRig {
     this.weaponMesh.rotation.set(this.pose.wRot[0], this.pose.wRot[1], this.pose.wRot[2]);
     this.weaponMesh.position.set(this.pose.wPos[0], this.pose.wPos[1], this.pose.wPos[2]);
     this.weaponPivot.add(this.weaponMesh);
+    // Viewmodel was too dark: lift every lit material a little so weapons stay readable in shadow.
+    this.weaponMesh.traverse((o) => {
+      if (!o.material) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+        if (m && m.emissive && m.userData && !m.userData._lifted) {
+          m.userData._lifted = true;
+          m.emissive.addScalar(0.17);
+        }
+      });
+    });
 
     this.leftArm.position.set(this.pose.lPos[0], this.pose.lPos[1], this.pose.lPos[2]);
     this.leftArm.rotation.set(this.pose.lRot[0], this.pose.lRot[1], this.pose.lRot[2]);
@@ -10441,7 +10451,7 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
           ${colDefs.map((col) => {
             const items = allWeapons.filter((w) => w.category === col.id || (col.id === 'sidearm' && w.category === 'pistol'));
             return `
-              <div class="buy-column">
+              <div class="buy-column ${col.id === 'sidearm' ? 'buy-col-scroll' : ''}">
                 <div class="buy-col-title">${col.label}</div>
                 <div class="buy-col-items">${items.map(renderWeaponCard).join('')}</div>
               </div>
@@ -10475,7 +10485,6 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
                   <button type="button" data-buy-ab="smoke" class="buy-bot-btn ${!canSm && !smMax ? 'cant-afford' : ''} ${smMax ? 'is-owned' : ''}" ${!canSm ? 'disabled' : ''}><span>SMOKE ${ab.smoke}/${ZEY_ABILITIES.smoke.maxCharges}</span><b style="color:${smMax ? '#4ade80' : '#facc15'};">${smMax ? 'FULL' : `$${ZEY_ABILITIES.smoke.cost}`}</b></button>
                   <button type="button" data-buy-ab="flash" class="buy-bot-btn ${!canFl && !flMax ? 'cant-afford' : ''} ${flMax ? 'is-owned' : ''}" ${!canFl ? 'disabled' : ''}><span>FLASH ${ab.flash}/${ZEY_ABILITIES.flash.maxCharges}</span><b style="color:${flMax ? '#4ade80' : '#facc15'};">${flMax ? 'FULL' : `$${ZEY_ABILITIES.flash.cost}`}</b></button>
                   <div class="buy-bot-btn is-owned"><span>DASH</span><b style="color:#4ade80;">FREE</b></div>
-                  <div class="buy-bot-btn"><span>ULT</span><b style="color:#f59e0b;">${ab.ultPts}/${ZEY_ABILITIES.ult.reqPts}</b></div>
                 </div>
               </div>
             `;
@@ -17684,7 +17693,7 @@ const WEAPON_SKINS = {
   goya_arenful: {
     id: 'goya_arenful',
     weaponId: 'arenful',
-    name: 'Goya',
+    name: 'Grotto',
     priceCp: 150,
     rarity: 'EXCLUSIVE',
     finisher: 'crimson_bloom',
@@ -17695,7 +17704,7 @@ const WEAPON_SKINS = {
 };
 
 function renderGoyaPreviewSvg() {
-  return `<svg viewBox="0 0 300 104" width="278" height="96" aria-label="Goya Arenful Skin">
+  return `<svg viewBox="0 0 300 104" width="278" height="96" aria-label="Grotto Arenful Skin">
     <defs>
       <linearGradient id="goyaCrystal" x1="0" y1="0" x2="1" y2="0.4">
         <stop offset="0%" stop-color="#991b1b"/>
@@ -17854,7 +17863,7 @@ function showCurrencyInfoModal(kind) {
       <div class="modal-card" style="max-width:400px;">
         <div class="row-between"><h3 style="margin:0;color:#fca5a5;">Champion Points (CP)</h3><button id="cur-close" class="btn btn-primary">Close</button></div>
         <p style="font-size:13px;line-height:1.5;margin:10px 0;">Earn <strong>+1 Champion Point</strong> the <strong>FIRST time</strong> you reach each new Competitive rank division (no repeats).</p>
-        <p style="font-size:12px;color:#94a3b8;line-height:1.45;">Exclusive skins like <strong>Goya (Arenful)</strong> cost 150 CP.</p>
+        <p style="font-size:12px;color:#94a3b8;line-height:1.45;">Exclusive skins like <strong>Grotto (Arenful)</strong> cost 150 CP.</p>
         <div style="padding:10px;border-radius:8px;border:1px solid rgba(251,146,60,0.45);background:rgba(124,45,18,0.22);font-size:12px;color:#fed7aa;">
           Requires real money? Contact the owner on Instagram: <strong>@axistse</strong> (manual grants via Owner Panel).
         </div>
@@ -18237,18 +18246,18 @@ function showWeaponsScreen(onBack) {
         ${isArenful ? `
           <div class="panel" style="border:1.5px solid #ef4444;background:rgba(69,10,10,0.38);">
             <div class="row-between" style="margin-bottom:6px;">
-              <div><strong style="color:#fca5a5;">GOYA (EXCLUSIVE)</strong><div style="font-size:11px;color:#cbd5e1;">${escHtml(WEAPON_SKINS.goya_arenful.desc)}</div></div>
+              <div><strong style="color:#fca5a5;">GROTTO (EXCLUSIVE)</strong><div style="font-size:11px;color:#cbd5e1;">${escHtml(WEAPON_SKINS.goya_arenful.desc)}</div></div>
               <span class="cp-pill">${WEAPON_SKINS.goya_arenful.priceCp} CP</span>
             </div>
             <div class="goya-card-preview">${renderGoyaPreviewSvg()}</div>
             <div class="row-between" style="margin-top:8px;">
               <span style="font-size:11px;color:#fda4af;">Unique finisher • fire & kill sound</span>
               ${hasGoya
-                ? `<button type="button" id="skin-goya-equip" class="btn ${goyaEquipped ? 'btn-primary' : ''}">${goyaEquipped ? 'EQUIPPED' : 'EQUIP GOYA'}</button>`
+                ? `<button type="button" id="skin-goya-equip" class="btn ${goyaEquipped ? 'btn-primary' : ''}">${goyaEquipped ? 'EQUIPPED' : 'EQUIP GROTTO'}</button>`
                 : `<button type="button" id="skin-goya-buy" class="btn btn-primary" ${(s.championPoints || 0) >= 150 ? '' : 'disabled'}>UNLOCK (150 CP)</button>`}
             </div>
           </div>
-        ` : `<div style="font-size:11px;color:#94a3b8;padding:6px 2px;">Exclusive skins are assigned per weapon (try Arenful for Goya!).</div>`}
+        ` : `<div style="font-size:11px;color:#94a3b8;padding:6px 2px;">Exclusive skins are assigned per weapon (try Arenful for Grotto!).</div>`}
       `;
       document.getElementById('skin-std-btn').onclick = () => {
         updateSave((sv) => { if (sv.equippedSkins) delete sv.equippedSkins[w.id]; });
@@ -18262,7 +18271,7 @@ function showWeaponsScreen(onBack) {
           const r = await window.ArenaSupabase.buyItem('skin:goya_arenful');
           if (r.ok) {
             updateSave((sv) => { sv.equippedSkins = sv.equippedSkins || {}; sv.equippedSkins.arenful = 'goya_arenful'; });
-            skinMsg = 'Unlocked & equipped Goya for Arenful!';
+            skinMsg = 'Unlocked & equipped Grotto for Arenful!';
             audio.playClick(1.3);
           } else {
             skinMsg = formatAuthError(r.error, loadSave().language);
@@ -18278,14 +18287,14 @@ function showWeaponsScreen(onBack) {
           sv.equippedSkins.arenful = 'goya_arenful';
         });
         syncCurrentSaveToAccountList();
-        skinMsg = 'Unlocked & equipped Goya for Arenful!';
+        skinMsg = 'Unlocked & equipped Grotto for Arenful!';
         audio.playClick(1.3);
         render();
       };
       const ge = document.getElementById('skin-goya-equip');
       if (ge) ge.onclick = () => {
         updateSave((sv) => { sv.equippedSkins = sv.equippedSkins || {}; sv.equippedSkins.arenful = 'goya_arenful'; });
-        skinMsg = 'Equipped Goya for Arenful!';
+        skinMsg = 'Equipped Grotto for Arenful!';
         render();
       };
     } else if (activeTab === 'acc') {
@@ -18462,7 +18471,7 @@ function showShopScreen(onBack) {
             </div>
             <div class="panel" style="border:1.5px solid #ef4444;background:rgba(69,10,10,0.38);max-width:420px;">
               <div class="row-between">
-                <strong style="color:#fca5a5;">GOYA — ARENFUL SKIN</strong>
+                <strong style="color:#fca5a5;">GROTTO — ARENFUL SKIN</strong>
                 <span class="cp-pill">150 CP</span>
               </div>
               <div class="goya-card-preview" style="margin:8px 0;">${renderGoyaPreviewSvg()}</div>
@@ -18517,7 +18526,7 @@ function showShopScreen(onBack) {
         const r = await window.ArenaSupabase.buyItem('skin:goya_arenful');
         if (r.ok) {
           updateSave((sv) => { sv.equippedSkins = sv.equippedSkins || {}; sv.equippedSkins.arenful = 'goya_arenful'; });
-          shopMsg = 'Unlocked Goya skin for Arenful!';
+          shopMsg = 'Unlocked Grotto skin for Arenful!';
           shopMsgCol = '#4ade80';
           audio.playClick(1.3);
         } else {
@@ -18535,7 +18544,7 @@ function showShopScreen(onBack) {
         sv.equippedSkins.arenful = 'goya_arenful';
       });
       syncCurrentSaveToAccountList();
-      shopMsg = 'Unlocked Goya skin for Arenful!';
+      shopMsg = 'Unlocked Grotto skin for Arenful!';
       shopMsgCol = '#4ade80';
       audio.playClick(1.3);
       render();
@@ -21483,53 +21492,59 @@ function showFirstPrefsModal(onDone) {
   });
 }
 
-// Matchmaking timer shown when pressing FIND MATCH in Unrated / Competitive / Swiftplay.
+// Matchmaking: a small pill (FIND MATCH + timer + CANCEL) that does NOT block the lobby, so you can browse Career, Agents, etc.
 function startQueueOverlay(mode, hooks) {
-  if (document.getElementById('queue-overlay')) return;
+  if (document.getElementById('queue-pill')) return;
   const modeName = mode === 'competitive' ? 'COMPETITIVE' : mode === 'swiftplay' ? 'SWIFTPLAY' : 'UNRATED';
-  const box = document.createElement('div');
-  box.id = 'queue-overlay';
-  box.innerHTML = `<div class="queue-card">
-    <div class="queue-mode">${modeName}</div>
-    <div class="queue-status" id="queue-status">SEARCHING FOR A MATCH</div>
-    <div class="queue-time" id="queue-time">0:00</div>
-    <button type="button" class="btn btn-primary" id="queue-cancel">CANCEL</button>
-  </div>`;
-  document.body.appendChild(box);
+  const pill = document.createElement('div');
+  pill.id = 'queue-pill';
+  pill.innerHTML = `<span class="qp-dot"></span><span class="qp-label">FIND MATCH · ${modeName}</span><span class="qp-time" id="queue-time">0:00</span><button type="button" id="queue-cancel" class="qp-cancel">CANCEL</button>`;
+  document.body.appendChild(pill);
   const t0 = Date.now();
-  const waitMs = 6000 + Math.floor(Math.random() * 6000);
+  const waitMs = 8000 + Math.floor(Math.random() * 8000);
   let done = false;
+  const finish = () => { done = true; clearInterval(tick); pill.remove(); };
   const tick = setInterval(() => {
     const sec = Math.floor((Date.now() - t0) / 1000);
     const el = document.getElementById('queue-time');
     if (el) el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     if (done || Date.now() - t0 < waitMs) return;
-    done = true;
-    clearInterval(tick);
     if (mode === 'competitive') {
-      const st = document.getElementById('queue-status');
-      if (st) st.textContent = 'NO PLAYERS FOUND. COMPETITIVE NEEDS REAL PLAYERS, TRY AGAIN LATER.';
-      const cb = document.getElementById('queue-cancel');
-      if (cb) cb.textContent = 'OK';
+      finish();
+      const note = document.createElement('div');
+      note.id = 'queue-note';
+      note.innerHTML = '<b>NO PLAYERS FOUND</b><span>Competitive needs real players. Try again later or play Unrated.</span>';
+      document.body.appendChild(note);
+      setTimeout(() => note.remove(), 4500);
       return;
     }
-    const spike = getMapList().filter((m) => m.isSpikeMap);
-    const pick = spike[Math.floor(Math.random() * spike.length)] || { id: 'citadel_tri' };
-    const sv = loadSave();
-    box.remove();
-    hooks.onStart({
-      mode: 'arena_strike', ruleset: 'normal', mapId: pick.id,
-      accuracyMode: sv.settings?.accuracyMode === 'easy' ? 'easy' : 'normal',
-      seed: Math.floor(Math.random() * 999999), online: false, ranked: false, oneShot: false,
-      shortGame: mode === 'swiftplay', difficulty: 'normal', botCount: 9, skipPreMatch: false
-    });
+    finish();
+    // MATCH FOUND banner with a sound, 5 seconds, then the match starts
+    const found = document.createElement('div');
+    found.id = 'match-found';
+    found.innerHTML = '<div class="mf-card"><div class="mf-title">MATCH FOUND</div><div class="mf-sub" id="mf-count">5</div></div>';
+    document.body.appendChild(found);
+    try { audio.playClick(1.6); setTimeout(() => audio.playClick(1.9), 160); } catch (_) {}
+    let left = 5;
+    const cd = setInterval(() => {
+      left -= 1;
+      const c = document.getElementById('mf-count');
+      if (c) c.textContent = String(Math.max(0, left));
+      if (left > 0) return;
+      clearInterval(cd);
+      found.remove();
+      const spike = getMapList().filter((m) => m.isSpikeMap);
+      const pick = spike[Math.floor(Math.random() * spike.length)] || { id: 'citadel_tri' };
+      const sv = loadSave();
+      hooks.onStart({
+        mode: 'arena_strike', ruleset: 'normal', mapId: pick.id,
+        accuracyMode: sv.settings?.accuracyMode === 'easy' ? 'easy' : 'normal',
+        seed: Math.floor(Math.random() * 999999), online: false, ranked: false, oneShot: false,
+        shortGame: mode === 'swiftplay', difficulty: 'normal', botCount: 9, skipPreMatch: false
+      });
+    }, 1000);
   }, 250);
-  document.getElementById('queue-cancel').onclick = () => {
-    done = true;
-    clearInterval(tick);
-    box.remove();
-    if (hooks.onCancel) hooks.onCancel();
-  };
+  document.getElementById('queue-cancel').onclick = () => { finish(); if (hooks.onCancel) hooks.onCancel(); };
 }
 
 function showMainMenu(onReplayTutorial) {
@@ -21650,7 +21665,7 @@ function showMainMenu(onReplayTutorial) {
       <aside class="lobby-right-rail">
         <div class="lobby-promo-card lobby-promo-goya" id="lobby-promo-shop">
           <div class="lobby-promo-tag">FEATURED</div>
-          <div class="lobby-promo-title">GOYA ARENFUL</div>
+          <div class="lobby-promo-title">GROTTO ARENFUL</div>
           <div class="lobby-promo-sub">Crimson crystal &amp; branch rifle</div>
         </div>
         <div class="lobby-promo-card lobby-promo-patch">
