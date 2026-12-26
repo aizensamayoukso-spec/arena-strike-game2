@@ -1,5 +1,5 @@
 {
-  "version": "1.37.0",
+  "version": "1.38.0",
   "minVersion": "1.0.0",
-  "notes": "Arena Strike 1.37.0 - find-match pill (browse while searching) + MATCH FOUND, hard bots fairer, Grotto skin name, brighter weapons, no ULT in buy menu, sidearm list scrolls, smaller player card"
+  "notes": "Arena Strike 1.38.0 - auto walk, auto-fire aim assist, no bot fallback in online queues, no melee/accessories in buy+collection, team strip dead vanish, language button removed from lobby"
 }

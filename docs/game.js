@@ -8983,6 +8983,10 @@ class GameHud {
       const ny = (dy * scale) / maxR;
       this.input.moveX = nx;
       this.input.moveY = ny;
+      if ((this.modeInfoWalkMode || 'auto') === 'auto') {
+        const mag = Math.hypot(nx, ny);
+        this.input.walking = mag > 0.08 && mag < 0.52;
+      }
       knob.style.transform = `translate(calc(-50% + ${dx * scale}px), calc(-50% + ${dy * scale}px))`;
     };
 
@@ -9009,6 +9013,8 @@ class GameHud {
     bindFire(document.getElementById('ctrl-fire-l'));
 
     const walkBtn = document.getElementById('ctrl-walk');
+    this.modeInfoWalkMode = (this.save && this.save.settings && this.save.settings.walkMode) || 'auto';
+    if (walkBtn && this.modeInfoWalkMode === 'auto') walkBtn.style.display = 'none';
     if (walkBtn) {
       walkBtn.onpointerdown = (e) => {
         e.preventDefault();
@@ -10396,7 +10402,6 @@ function openBuyMenu(player, lang, teammates, callbacks, opts = {}) {
     { id: 'sidearm', label: 'SIDEARMS' },
     { id: 'smg', label: 'SMGS' },
     { id: 'shotgun', label: 'SHOTGUNS' },
-    { id: 'melee', label: 'MELEE' },
     { id: 'rifle', label: 'RIFLES' },
     { id: 'sniper', label: 'SNIPER RIFLES' },
     { id: 'mg', label: 'MACHINE GUNS' }
@@ -14585,7 +14590,8 @@ class MatchEngine {
     // AIM ASSIST (settings: on/off + strength). Pulls the crosshair gently toward a visible enemy torso while you
     // drag/aim or fire, and slows your look a little when the crosshair is already close to a target.
     const aimCfg = this.save.settings.aimAssist || { enabled: true, strength: 'medium' };
-    if (aimCfg.enabled !== false && !this.paused && p.alive && (Math.abs(look.dx) + Math.abs(look.dy) > 0.2 || this.hud.input.firing || (p.scopeIdx || 0) > 0)) {
+    this._autoFireNow = false;
+    if (aimCfg.enabled !== false && !this.paused && p.alive && (Math.abs(look.dx) + Math.abs(look.dy) > 0.2 || this.hud.input.firing || aimCfg.autoFire || (p.scopeIdx || 0) > 0)) {
       const levels = { low: 0, medium: 1, high: 2 };
       let lv = levels[aimCfg.strength] ?? 1;
       if (accMode === 'easy') lv = Math.min(2, lv + 1);
@@ -14608,6 +14614,8 @@ class MatchEngine {
         }
       }
       if (bestTarget) {
+        // optional auto-fire: shoots by itself while a visible enemy is right under the crosshair
+        if (aimCfg.autoFire && bestDot > 0.99985 && this.local && this.local.alive) this._autoFireNow = true;
         const tYaw = Math.atan2(-bestTarget.dx, -bestTarget.dz);
         const tPitch = Math.atan2(bestTarget.dy, bestTarget.dist);
         let dyawDiff = tYaw - p.yaw;
@@ -14756,7 +14764,7 @@ class MatchEngine {
     }
 
     // Firing (NEVER auto-reloads!) & Smooth Tactical Recoil Recovery
-    const firingHeld = !freezeInSpawn && this.hud.input.firing && w.slot !== 4;
+    const firingHeld = !freezeInSpawn && (this.hud.input.firing || this._autoFireNow) && w.slot !== 4;
     if (firingHeld) {
       this.tryLocalFire(w, wCfg);
       if (w.fireMode === 'semi' || w.fireMode === 'bolt' || w.fireMode === 'pump' || w.fireMode === 'burst3') {
@@ -17878,7 +17886,7 @@ function showCurrencyInfoModal(kind) {
           <li>Complete Daily & Weekly Missions</li>
           <li>Progress the Season Pass</li>
         </ul>
-        <p style="font-size:12px;color:#94a3b8;">Spend AR Points to unlock Agents (8000 AR), sprays, charms, titles, banners, and weekly shop items.</p>
+        <p style="font-size:12px;color:#94a3b8;">Spend AR Points to unlock Agents (8000 AR). Champion Points are for Grotto skins.</p>
       </div>
     `;
   }
@@ -18218,7 +18226,6 @@ function showWeaponsScreen(onBack) {
 
           <div class="tab-row">
             <button data-tab="skin" class="btn ${activeTab === 'skin' ? 'btn-primary' : ''}">${t('tab_skin', lang)}</button>
-            <button data-tab="acc" class="btn ${activeTab === 'acc' ? 'btn-primary' : ''}">${t('tab_acc', lang)}</button>
             <button data-tab="wset" class="btn ${activeTab === 'wset' ? 'btn-primary' : ''}">${t('tab_wset', lang)}</button>
           </div>
           ${skinMsg ? `<div style="font-size:12px;color:#4ade80;margin:6px 0;">${escHtml(skinMsg)}</div>` : ''}
@@ -18455,7 +18462,6 @@ function showShopScreen(onBack) {
         <div class="sub-scroll">
           <div class="tab-row" style="margin-bottom:10px;">
             <button type="button" data-shtab="weekly" class="btn ${activeTab === 'weekly' ? 'btn-primary' : ''}">Weekly Store (${weekly.weekKey})</button>
-            <button type="button" data-shtab="perm" class="btn ${activeTab === 'perm' ? 'btn-primary' : ''}">Accessories & Items</button>
             <button type="button" data-shtab="cp" class="btn ${activeTab === 'cp' ? 'btn-primary' : ''}">Champion Store (CP)</button>
             <button type="button" data-shtab="missions" class="btn ${activeTab === 'missions' ? 'btn-primary' : ''}">Missions</button>
           </div>
@@ -18799,6 +18805,11 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
         <div class="setting-row"><span>Gyroscope Aim</span><input id="s-gyro-on" type="checkbox" ${st.gyroEnabled ? 'checked' : ''}></div>
         <div class="setting-row"><span>Invert Y</span><input id="s-invy" type="checkbox" ${st.invertY ? 'checked' : ''}></div>
         <div class="setting-row"><span>Aim Assist</span><input id="s-aim-on" type="checkbox" ${(st.aimAssist ? st.aimAssist.enabled !== false : true) ? 'checked' : ''}></div>
+        <div class="setting-row"><span>Auto fire<br><small style="color:var(--muted)">Shoots by itself when an enemy is under your crosshair (mobile helper)</small></span><input id="s-aim-auto" type="checkbox" ${(st.aimAssist && st.aimAssist.autoFire) ? 'checked' : ''}></div>
+        <div class="setting-row"><span>Walk mode<br><small style="color:var(--muted)">Auto: push the stick gently to walk quietly. Button: use the walk button.</small></span>
+          <select id="s-walk-mode" class="input-field" style="margin:0;max-width:140px;">
+            ${['auto', 'button'].map((v) => `<option value="${v}" ${((st.walkMode) || 'auto') === v ? 'selected' : ''}>${v.toUpperCase()}</option>`).join('')}
+          </select></div>
         <div class="setting-row"><span>Aim Assist strength<br><small style="color:var(--muted)">How strongly the crosshair is pulled to an enemy in front of you</small></span>
           <select id="s-aim-str" class="input-field" style="margin:0;max-width:140px;">
             ${['low', 'medium', 'high'].map((v) => `<option value="${v}" ${((st.aimAssist && st.aimAssist.strength) || 'medium') === v ? 'selected' : ''}>${v.toUpperCase()}</option>`).join('')}
@@ -18856,6 +18867,8 @@ function showSettingsScreen(onBack, onReplayTutorial, initialTab = 'video') {
       };
       document.getElementById('s-invy').onchange = (e) => setVal((sv) => { sv.settings.invertY = e.target.checked; });
       document.getElementById('s-aim-on').onchange = (e) => setVal((sv) => { sv.settings.aimAssist = { ...(sv.settings.aimAssist || { strength: 'medium' }), enabled: e.target.checked }; });
+      document.getElementById('s-aim-auto').onchange = (e) => setVal((sv) => { sv.settings.aimAssist = { ...(sv.settings.aimAssist || { enabled: true, strength: 'medium' }), autoFire: e.target.checked }; });
+      document.getElementById('s-walk-mode').onchange = (e) => setVal((sv) => { sv.settings.walkMode = e.target.value; });
       document.getElementById('s-aim-str').onchange = (e) => setVal((sv) => { sv.settings.aimAssist = { ...(sv.settings.aimAssist || { enabled: true }), strength: e.target.value }; });
       document.getElementById('s-dfire').onchange = (e) => setVal((sv) => { sv.settings.doubleFire = e.target.checked; });
       document.getElementById('s-fjoy').onchange = (e) => setVal((sv) => { sv.settings.floatingJoystick = e.target.checked; });
@@ -21496,53 +21509,36 @@ function showFirstPrefsModal(onDone) {
 function startQueueOverlay(mode, hooks) {
   if (document.getElementById('queue-pill')) return;
   const modeName = mode === 'competitive' ? 'COMPETITIVE' : mode === 'swiftplay' ? 'SWIFTPLAY' : 'UNRATED';
+  const showNote = (title, text) => {
+    const old = document.getElementById('queue-note');
+    if (old) old.remove();
+    const note = document.createElement('div');
+    note.id = 'queue-note';
+    note.innerHTML = `<b>${title}</b><span>${text}</span>`;
+    document.body.appendChild(note);
+    setTimeout(() => note.remove(), 6000);
+  };
+  // These queues are for real players only: never start a bot match from here.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    showNote('NO INTERNET', `${modeName} needs real players online. Check your connection, or play BOTS (offline).`);
+    return;
+  }
   const pill = document.createElement('div');
   pill.id = 'queue-pill';
   pill.innerHTML = `<span class="qp-dot"></span><span class="qp-label">FIND MATCH · ${modeName}</span><span class="qp-time" id="queue-time">0:00</span><button type="button" id="queue-cancel" class="qp-cancel">CANCEL</button>`;
   document.body.appendChild(pill);
   const t0 = Date.now();
-  const waitMs = 8000 + Math.floor(Math.random() * 8000);
   let done = false;
   const finish = () => { done = true; clearInterval(tick); pill.remove(); };
   const tick = setInterval(() => {
     const sec = Math.floor((Date.now() - t0) / 1000);
     const el = document.getElementById('queue-time');
     if (el) el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    if (done || Date.now() - t0 < waitMs) return;
-    if (mode === 'competitive') {
+    if (done) return;
+    if (sec >= 45) {
       finish();
-      const note = document.createElement('div');
-      note.id = 'queue-note';
-      note.innerHTML = '<b>NO PLAYERS FOUND</b><span>Competitive needs real players. Try again later or play Unrated.</span>';
-      document.body.appendChild(note);
-      setTimeout(() => note.remove(), 4500);
-      return;
+      showNote('NO PLAYERS FOUND YET', `Only a few players are online right now. Try ${modeName} again in a few minutes, or play BOTS (offline).`);
     }
-    finish();
-    // MATCH FOUND banner with a sound, 5 seconds, then the match starts
-    const found = document.createElement('div');
-    found.id = 'match-found';
-    found.innerHTML = '<div class="mf-card"><div class="mf-title">MATCH FOUND</div><div class="mf-sub" id="mf-count">5</div></div>';
-    document.body.appendChild(found);
-    try { audio.playClick(1.6); setTimeout(() => audio.playClick(1.9), 160); } catch (_) {}
-    let left = 5;
-    const cd = setInterval(() => {
-      left -= 1;
-      const c = document.getElementById('mf-count');
-      if (c) c.textContent = String(Math.max(0, left));
-      if (left > 0) return;
-      clearInterval(cd);
-      found.remove();
-      const spike = getMapList().filter((m) => m.isSpikeMap);
-      const pick = spike[Math.floor(Math.random() * spike.length)] || { id: 'citadel_tri' };
-      const sv = loadSave();
-      hooks.onStart({
-        mode: 'arena_strike', ruleset: 'normal', mapId: pick.id,
-        accuracyMode: sv.settings?.accuracyMode === 'easy' ? 'easy' : 'normal',
-        seed: Math.floor(Math.random() * 999999), online: false, ranked: false, oneShot: false,
-        shortGame: mode === 'swiftplay', difficulty: 'normal', botCount: 9, skipPreMatch: false
-      });
-    }, 1000);
   }, 250);
   document.getElementById('queue-cancel').onclick = () => { finish(); if (hooks.onCancel) hooks.onCancel(); };
 }
@@ -21607,7 +21603,7 @@ function showMainMenu(onReplayTutorial) {
       <span class="top-tab-spacer"></span>
       <div class="ar-pill" id="menu-ar-pill" title="AR Points" style="cursor:pointer;">${save.arPoints || 0} AR</div>
       <div class="cp-pill" id="menu-cp-pill" title="Champion Points" style="cursor:pointer;">${save.championPoints || 0} CP</div>
-      <button id="btn-lang" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">${lang === 'ar' ? 'EN' : 'AR'}</button>
+
       ${showInstallBtn ? `<button id="btn-install" class="btn btn-primary ${pwaInstallReady ? '' : 'hidden'}" style="padding:4px 8px;font-size:11px;">${t('install_app', lang)}</button>` : ''}
     </header>
     ${banner ? `
@@ -21758,11 +21754,6 @@ function showMainMenu(onReplayTutorial) {
   const remBanner = document.getElementById('gmail-reminder-banner');
   if (remBanner) remBanner.onclick = () => leaveTo((backFn, repFn) => showSettingsScreen(backFn, repFn, 'account'));
 
-  document.getElementById('btn-lang').onclick = () => {
-    audio.playClick(1.0);
-    updateSave((s) => { s.language = s.language === 'ar' ? 'en' : 'ar'; });
-    showMainMenu(onReplayTutorial);
-  };
 
   const installBtn = document.getElementById('btn-install');
   if (installBtn) {

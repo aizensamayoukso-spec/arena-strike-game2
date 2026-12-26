@@ -2072,7 +2072,7 @@ html, body {
 .tb-mine .tb-badge { background: linear-gradient(180deg, #38bdf8, #1d4ed8); }
 .tb-foe .tb-badge { background: linear-gradient(180deg, #fb7185, #be123c); }
 .tb-badge.me { outline: 2px solid #facc15; outline-offset: 1px; }
-.tb-badge.dead { opacity: 0.28; filter: grayscale(1); }
+.tb-badge.dead { visibility: hidden; }
 
 .buy-col-scroll .buy-col-items { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 #queue-pill { position: fixed; top: 58px; right: 14px; z-index: 99970; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(8, 12, 22, 0.94); border: 1px solid rgba(255, 90, 104, 0.6); color: #f8fafc; font-weight: 800; font-size: 12px; letter-spacing: 0.08em; }
