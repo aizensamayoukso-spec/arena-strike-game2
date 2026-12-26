@@ -1,4 +1,4 @@
-const VERSION = '1.36.0';
+const VERSION = '1.36.1';
 const CACHE_NAME = `arena-strike-${VERSION}`;
 const HD_CACHE_NAME = 'arena-strike-hd-v2';
 const FIREBASE_RUNTIME_CACHE = 'arena-strike-firebase-v1';

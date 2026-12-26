@@ -1,5 +1,5 @@
 {
-  "version": "1.36.0",
+  "version": "1.36.1",
   "minVersion": "1.0.0",
-  "notes": "Arena Strike 1.36.0 - team strip at the top (my team blue left, enemies red right)"
+  "notes": "Arena Strike 1.36.1 - lobby redraws when server role arrives (OWNER panel), random distinct agents for bots"
 }

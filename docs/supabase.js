@@ -131,6 +131,7 @@
     var prev = readSess();
     writeSess(sessFromProfile(p, prev));
     try { if (typeof g.ArenaSBApply === 'function') g.ArenaSBApply(p); } catch (_) {}
+    try { g.dispatchEvent(new CustomEvent('arena-profile-updated', { detail: { role: p.role } })); } catch (_) {}
   }
 
   function fireBanned(info) {

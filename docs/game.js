@@ -13742,6 +13742,7 @@ class MatchEngine {
         isLocal: Boolean(p.isLocal),
         isBot: Boolean(p.isBot),
         botDiff: p.botDiff || null,
+        agentId: p.agentId || undefined,
         team: p.team || 'sun',
         look: p.look || this.save.character,
         x: 0, y: 0, z: 0, vy: 0,
@@ -13815,13 +13816,23 @@ class MatchEngine {
       const split = Number.isFinite(Number(this.config.enemyBots)) && this.config.enemyBots !== null && this.config.enemyBots !== undefined;
       const allies = split ? Math.min(4, Math.max(0, Math.round(Number(this.config.allyBots) || 0))) : (count <= 1 ? 0 : Math.floor((count - 1) / 2));
       const enemies = split ? Math.min(5, Math.max(1, Math.round(Number(this.config.enemyBots) || 1))) : Math.max(1, count - allies);
+      // Agents for bots: random and different inside each team. The human picks their own agent; the rest of the team is random.
+      const agentPool = Object.keys(AGENTS);
+      const taken = { sun: new Set([loadSave().equippedAgent || 'zey']), moon: new Set() };
+      const pickAgent = (team) => {
+        const free = agentPool.filter((a) => !taken[team].has(a));
+        const list = free.length ? free : agentPool;
+        const a = list[Math.floor(Math.random() * list.length)];
+        taken[team].add(a);
+        return a;
+      };
       const allyDiff = this.config.allyDifficulty || this.config.difficulty || 'normal';
       const enemyDiff = this.config.enemyDifficulty || this.config.difficulty || 'normal';
       for (let i = 1; i <= allies; i++) {
-        list.push({ id: `sun_bot_${i}`, name: `Ally${i}`, isBot: true, team: 'sun', look: this.randomBotLook(i), botDiff: allyDiff });
+        list.push({ id: `sun_bot_${i}`, name: `Ally${i}`, isBot: true, team: 'sun', look: this.randomBotLook(i), botDiff: allyDiff, agentId: pickAgent('sun') });
       }
       for (let i = 1; i <= enemies; i++) {
-        list.push({ id: `moon_bot_${i}`, name: `noob${i}`, isBot: true, team: 'moon', look: this.randomBotLook(i + 5), botDiff: enemyDiff });
+        list.push({ id: `moon_bot_${i}`, name: `noob${i}`, isBot: true, team: 'moon', look: this.randomBotLook(i + 5), botDiff: enemyDiff, agentId: pickAgent('moon') });
       }
     }
     return list;
@@ -21747,6 +21758,7 @@ function showMainMenu(onReplayTutorial) {
   }
 
   document.getElementById('nav-play').onclick = () => { audio.playClick(1.0); };
+  window._rerenderLobby = () => showMainMenu(onReplayTutorial);
   const accBtn = document.getElementById('nav-acc');
   if (accBtn) accBtn.onclick = () => {
     audio.playClick(1.0);
@@ -22060,4 +22072,13 @@ window.addEventListener('arena-banned', (ev) => {
     <button class="btn btn-primary" id="ban-ok">OK</button></div>`;
   document.body.appendChild(box);
   box.querySelector('#ban-ok').onclick = () => location.reload();
+});
+
+// When the server profile (role / points / owned items) arrives after the lobby was drawn, redraw the lobby once.
+window.addEventListener('arena-profile-updated', (ev) => {
+  const menu = document.getElementById('screen-menu');
+  if (!menu || menu.classList.contains('hidden') || typeof window._rerenderLobby !== 'function') return;
+  const wantsOwner = ev && ev.detail && ev.detail.role === 'owner';
+  const hasOwner = Boolean(document.getElementById('nav-owner'));
+  if (wantsOwner !== hasOwner) window._rerenderLobby();
 });
