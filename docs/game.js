@@ -10274,8 +10274,10 @@ function sellWeaponForActor(actor, wid) {
   }
   const owned = w.slot === 1 ? actor.primaryId === w.id : actor.sidearmId === w.id;
   if (!owned) return { ok: false, reason: 'not_owned' };
-  const refund = w.price || 0;
+  const gifted = w.slot === 1 ? actor.giftedPrimary === w.id : actor.giftedSidearm === w.id;
+  const refund = gifted ? 0 : (w.price || 0);   // gifted weapons give no money (the teammate paid for them)
   actor.money = Math.min(ECONOMY.MONEY_CAP, Math.max(0, (actor.money || 0) + refund));
+  if (w.slot === 1) actor.giftedPrimary = null; else actor.giftedSidearm = null;
   if (w.slot === 1) {
     actor.primaryId = null;
     if (actor.activeSlot === 1) actor.activeSlot = actor.sidearmId ? 2 : 3;
@@ -15539,8 +15541,8 @@ class MatchEngine {
         const richBot = allies.find((a) => a.isBot && a.alive && (a.money || 0) >= w.price + 400);
         if (richBot) {
           richBot.money -= w.price;
-          if (w.slot === 1) { p.primaryId = w.id; p.activeSlot = 1; }
-          else { p.sidearmId = w.id; p.activeSlot = 2; }
+          if (w.slot === 1) { p.primaryId = w.id; p.activeSlot = 1; p.giftedPrimary = w.id; }
+          else { p.sidearmId = w.id; p.activeSlot = 2; p.giftedSidearm = w.id; }
           this.resetActorAmmo(p);
           this.syncWeaponVisual();
           const msg = `${richBot.name} bought you ${w.name}!`;

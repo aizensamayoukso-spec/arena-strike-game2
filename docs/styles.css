@@ -1767,7 +1767,7 @@ html, body {
 .buy-col-icon { display: flex; justify-content: center; }
 .buy-col-icon svg { width: 100%; max-width: 72px; height: 24px; }
 .buy-col-acts { display: flex; gap: 2px; }
-.buy-col-acts .buy-mini-btn { flex: 1; padding: 1px 2px; font-size: 8px; min-height: 16px; }
+.buy-col-acts .buy-mini-btn { flex: 1; padding: 3px 3px; font-size: 10px; min-height: 24px; border-width: 1.5px; }
 .buy-bottom-bar {
   flex-shrink: 0;
   display: grid;
