@@ -9587,6 +9587,28 @@ class GameHud {
     this.kbTimer = setTimeout(() => b.classList.add('hidden'), isAce ? 3200 : hasMajor ? 2500 : 1650);
   }
 
+  // Finisher for the Grotto skin: a giant flower bursts out of the ground, closes around the last enemy and drags them under.
+  playFlowerFinisher() {
+    if (document.getElementById('flower-finisher')) return;
+    const box = document.createElement('div');
+    box.id = 'flower-finisher';
+    const petal = (rot, col) => `<ellipse cx="0" cy="-58" rx="22" ry="52" fill="${col}" stroke="#7f1d1d" stroke-width="2" transform="rotate(${rot})"/>`;
+    box.innerHTML = `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <ellipse cx="200" cy="292" rx="190" ry="26" fill="#1c1410" class="ff-soil"/>
+      <g class="ff-rise">
+        <g transform="translate(200 250)">
+          <path d="M0 0C-8 -60 8 -120 0 -170" stroke="#3f6212" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <g transform="translate(0 -170)"><g class="ff-head">
+            ${[0, 45, 90, 135, 180, 225, 270, 315].map((r, i) => petal(r, i % 2 ? '#e11d48' : '#fb7185')).join('')}
+            <circle r="22" fill="#fde68a" stroke="#92400e" stroke-width="3"/>
+          </g></g>
+        </g>
+      </g></svg>`;
+    document.body.appendChild(box);
+    try { audio.playGoyaKillChime?.(5); } catch (_) {}
+    setTimeout(() => box.remove(), 2600);
+  }
+
   updateSpikeHud(info) {
     const statusEl = document.getElementById('hud-spike-status');
     const actBtn = document.getElementById('ctrl-spike-act');
@@ -15121,6 +15143,9 @@ class MatchEngine {
       this.matchStats.bestStreak = Math.max(this.matchStats.bestStreak, killer.streak);
       if (isHs) this.matchStats.headshots++;
       this.hud.showKillBanner(tags);
+      // Finisher: last enemy of the round killed with the Grotto skin
+      const grottoKill = tags.some((tg) => String(tg).toUpperCase().includes('GOYA'));
+      if (grottoKill && !this.actors.some((a) => a.alive && a.team !== killer.team && a.id !== victim.id)) this.hud.playFlowerFinisher();
       audio.playTagChime(tags.length, this.save.settings.killMarker.sound);
       audio.playWeaponKill(killer.currentWeapon?.id, isHs);
       vibratePulse([25, 25, 35], this.save.settings.haptics);
@@ -21486,6 +21511,10 @@ function showFirstPrefsModal(onDone) {
   const box = document.createElement('div');
   box.id = 'prefs-overlay';
   box.innerHTML = `<div class="prefs-card">
+    <div class="prefs-lang"><span>LANGUAGE</span>
+      <button type="button" data-plang="en" class="prefs-lang-btn ${loadSave().language === 'ar' ? '' : 'on'}">English</button>
+      <button type="button" data-plang="ar" class="prefs-lang-btn ${loadSave().language === 'ar' ? 'on' : ''}">العربية</button>
+    </div>
     <h2>HOW DO YOU WANT TO PLAY?</h2>
     <p>You can change this any time from the button at the top-left of the lobby.</p>
     <div class="prefs-row">
@@ -21493,6 +21522,14 @@ function showFirstPrefsModal(onDone) {
       <button type="button" class="prefs-opt" data-acc="easy"><b>EASY</b><span>Very forgiving aim, easy jumping, stronger aim assist. No ranked.</span></button>
     </div></div>`;
   document.body.appendChild(box);
+  box.querySelectorAll('[data-plang]').forEach((b) => {
+    b.onclick = () => {
+      const lg = b.getAttribute('data-plang');
+      updateSave((sv) => { sv.language = lg; });
+      box.remove();
+      showMainMenu(window._lobbyReplayRef);
+    };
+  });
   box.querySelectorAll('[data-acc]').forEach((b) => {
     b.onclick = () => {
       const mode = b.getAttribute('data-acc');
@@ -21767,6 +21804,7 @@ function showMainMenu(onReplayTutorial) {
 
   document.getElementById('nav-play').onclick = () => { audio.playClick(1.0); };
   window._rerenderLobby = () => showMainMenu(onReplayTutorial);
+  window._lobbyReplayRef = onReplayTutorial;
   const accBtn = document.getElementById('nav-acc');
   if (accBtn) accBtn.onclick = () => {
     audio.playClick(1.0);

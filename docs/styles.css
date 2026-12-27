@@ -2090,3 +2090,16 @@ html, body {
 /* v1.37: smaller player card so it never reaches the top bar */
 .lobby-player-card, .lobby-player-card-v2 { width: 128px !important; height: 214px !important; }
 .lobby-party-deck { max-height: min(54vh, 300px); margin-top: 18px; }
+
+/* ===== Grotto finisher: giant flower pulls the last enemy underground ===== */
+#flower-finisher { position: fixed; inset: 0; z-index: 99960; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; background: radial-gradient(ellipse at 50% 100%, rgba(120, 20, 40, 0.55), rgba(0, 0, 0, 0) 60%); animation: ffFade 2.6s ease-in-out both; }
+#flower-finisher svg { width: min(100vw, 150vh); height: 100%; }
+#flower-finisher .ff-rise { animation: ffRise 2.4s cubic-bezier(.2, .9, .2, 1) both; }
+#flower-finisher .ff-head { animation: ffClose 2.4s ease-in-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes ffRise { 0% { transform: translateY(140px); } 32% { transform: translateY(-10px); } 68% { transform: translateY(-10px); } 100% { transform: translateY(150px); } }
+@keyframes ffClose { 0%, 38% { transform: scale(1); } 58% { transform: scale(0.55, 1.12); } 100% { transform: scale(0.5, 0.9); } }
+@keyframes ffFade { 0% { opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+
+.prefs-lang { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 11px; color: #94a3b8; letter-spacing: 0.1em; }
+.prefs-lang-btn { background: #0d1626; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); padding: 6px 14px; cursor: pointer; font-weight: 800; }
+.prefs-lang-btn.on { border-color: #34d399; color: #34d399; }
