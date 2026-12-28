@@ -250,6 +250,12 @@
     }
   }
 
+  async function adminLike(name, args) {
+    if (!readSess()) return { ok: false, error: 'not_signed_in' };
+    if (!isOnline()) return { ok: false, error: 'offline' };
+    try { return { ok: true, data: await rpc(name, args) }; } catch (e) { return { ok: false, error: mapErr(e) }; }
+  }
+
   var api = {
     isActive: function () { return !!readSess(); },
     isOwner: function () { var s = readSess(); return !!(s && s.isOwner); },
@@ -263,6 +269,15 @@
       if (!readSess() || !isOnline()) return { ok: false, error: 'offline' };
       try { await rpc('report_player', { p_target: String(target || ''), p_reason: String(reason || '') }); return { ok: true }; }
       catch (e) { return { ok: false, error: mapErr(e) }; }
+    },
+    friends: {
+      list: async function () {
+        if (!readSess() || !isOnline()) return { ok: false, error: 'offline', data: [] };
+        try { return { ok: true, data: (await rpc('list_friends')) || [] }; } catch (e) { return { ok: false, error: mapErr(e), data: [] }; }
+      },
+      add: function (u) { return adminLike('send_friend_request', { p_username: String(u || '').trim() }); },
+      respond: function (u, accept) { return adminLike('respond_friend_request', { p_username: String(u || ''), p_accept: !!accept }); },
+      remove: function (u) { return adminLike('remove_friend', { p_username: String(u || '') }); }
     },
     admin: {
       findUser: function (q) { return adminCall('admin_find_user', { p_query: String(q || '') }); },
@@ -305,6 +320,14 @@
     if (!res.ok && typeof oldReport === 'function') { try { return await oldReport(o); } catch (_) {} }
     return res;
   };
+
+  // heartbeat: keeps "online" status for friends fresh and re-checks bans every minute while the app is open
+  setInterval(function () {
+    if (!readSess() || !isOnline() || (typeof document !== 'undefined' && document.hidden)) return;
+    rpc('touch_profile', { p_device: deviceId() }).then(function (r) {
+      if (r && r.banned) { doSignOut().then(function () { fireBanned({ reason: r.reason || '', until: r.until || null }); }); }
+    }).catch(function () {});
+  }, 60000);
 
   // when the app comes back online, re-check ban + refresh points
   try { g.addEventListener('online', function () { refreshProfile(); }); } catch (_) {}

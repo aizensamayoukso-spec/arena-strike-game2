@@ -1,5 +1,5 @@
 {
-  "version": "1.40.0",
+  "version": "1.41.0",
   "minVersion": "1.0.0",
-  "notes": "Arena Strike 1.40.0 - 8 original player cards, tap your lobby card to change it"
+  "notes": "Arena Strike 1.41.0 - friends by username (add, accept, online status, collapsible drawer); re-run server/supabase.sql"
 }

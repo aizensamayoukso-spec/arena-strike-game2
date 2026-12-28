@@ -21746,20 +21746,10 @@ function showMainMenu(onReplayTutorial) {
           <div class="lobby-promo-title">v1.30.0</div>
           <div class="lobby-promo-sub">Huge 2× Spike maps &amp; Steps 2v2</div>
         </div>
-        <div class="lobby-rail-title" style="margin-top:4px;">FRIENDS (${friendsList.length})</div>
-        <div class="lobby-friends-list">
-          ${friendsList.length === 0
-            ? `<div style="font-size:10px;color:#64748b;padding:6px 4px;">Add friends via Play → Party.</div>`
-            : friendsList.map((fr, idx) => `
-              <div class="lobby-friend-row">
-                <div class="row-between">
-                  <strong style="font-size:11px;color:#f1f5f9;">${escHtml(fr.username || 'Player')}</strong>
-                  <span style="font-size:9px;color:#d4af37;font-weight:800;">${escHtml(fr.rank || 'Iron I')}</span>
-                </div>
-                <input type="text" data-fnote-idx="${idx}" class="lobby-friend-note" maxlength="40" placeholder="Private note..." value="${escHtml(fr.note || '')}">
-              </div>
-            `).join('')}
-        </div>
+        <div class="lobby-rail-title fr-head"><span>ONLINE FRIENDS</span><button type="button" id="fr-collapse" title="Collapse">⟩</button></div>
+        <div class="fr-add-row"><input id="fr-user" maxlength="16" autocapitalize="off" autocomplete="off" placeholder="Add by username"><button type="button" id="fr-add">+</button></div>
+        <div id="fr-status" class="fr-status"></div>
+        <div id="fr-list" class="lobby-friends-list"><div class="fr-empty">Loading…</div></div>
       </aside>
     </div>
   `;
@@ -21771,6 +21761,50 @@ function showMainMenu(onReplayTutorial) {
   };
 
   if (!loadSave().settings.prefsChosen) showFirstPrefsModal(() => showMainMenu(onReplayTutorial));
+  // ----- friends drawer (usernames only) -----
+  const frList = document.getElementById('fr-list');
+  const frStatus = document.getElementById('fr-status');
+  const rail = document.querySelector('.lobby-right-rail');
+  const frMsg = (m, bad) => { if (frStatus) { frStatus.textContent = m || ''; frStatus.style.color = bad ? '#f87171' : '#4ade80'; } };
+  const drawFriends = async () => {
+    if (!frList || !document.getElementById('fr-list')) return;
+    const sb = window.ArenaSupabase;
+    if (!sb || !sb.isActive()) { frList.innerHTML = '<div class="fr-empty">Sign in to see your friends.</div>'; return; }
+    const r = await sb.friends.list();
+    if (!document.getElementById('fr-list')) return;
+    if (!r.ok) { frList.innerHTML = `<div class="fr-empty">${r.error === 'offline' ? 'You are offline.' : 'Could not load friends.'}</div>`; return; }
+    if (!r.data.length) { frList.innerHTML = '<div class="fr-empty">No friends yet. Type a username above and press +</div>'; return; }
+    frList.innerHTML = r.data.map((f) => {
+      const n = escHtml(f.username);
+      if (f.status === 'incoming') return `<div class="fr-row"><span class="fr-dot req"></span><b>${n}</b><em>wants to be friends</em><span class="fr-acts"><button data-fr-yes="${n}">✓</button><button data-fr-no="${n}">✕</button></span></div>`;
+      if (f.status === 'outgoing') return `<div class="fr-row"><span class="fr-dot pend"></span><b>${n}</b><em>request sent</em><span class="fr-acts"><button data-fr-no="${n}">✕</button></span></div>`;
+      return `<div class="fr-row"><span class="fr-dot ${f.online ? 'on' : 'off'}"></span><b>${n}</b><em>${f.online ? 'online' : 'offline'}</em><span class="fr-acts"><button data-fr-del="${n}" title="Remove">✕</button></span></div>`;
+    }).join('');
+    frList.querySelectorAll('[data-fr-yes]').forEach((b) => { b.onclick = async () => { await sb.friends.respond(b.getAttribute('data-fr-yes'), true); drawFriends(); }; });
+    frList.querySelectorAll('[data-fr-no]').forEach((b) => { b.onclick = async () => { await sb.friends.respond(b.getAttribute('data-fr-no'), false); drawFriends(); }; });
+    frList.querySelectorAll('[data-fr-del]').forEach((b) => { b.onclick = async () => { await sb.friends.remove(b.getAttribute('data-fr-del')); drawFriends(); }; });
+  };
+  const addBtn = document.getElementById('fr-add');
+  if (addBtn) addBtn.onclick = async () => {
+    const sb = window.ArenaSupabase;
+    const inp = document.getElementById('fr-user');
+    const name = (inp.value || '').trim();
+    if (!name) return;
+    if (!sb || !sb.isActive()) { frMsg('Sign in first.', true); return; }
+    frMsg('...');
+    const r = await sb.friends.add(name);
+    if (r.ok) { inp.value = ''; frMsg(r.data && r.data.status === 'accepted' ? 'You are now friends!' : 'Request sent.'); drawFriends(); }
+    else frMsg(String(r.error || 'error').replace('user not found', 'No player with that username.'), true);
+  };
+  const colBtn = document.getElementById('fr-collapse');
+  if (colBtn && rail) {
+    const setCol = (c) => { rail.classList.toggle('collapsed', c); colBtn.textContent = c ? '⟨' : '⟩'; window._frCollapsed = c; };
+    setCol(Boolean(window._frCollapsed));
+    colBtn.onclick = () => setCol(!rail.classList.contains('collapsed'));
+  }
+  drawFriends();
+  if (window._frTimer) clearInterval(window._frTimer);
+  window._frTimer = setInterval(() => { if (document.getElementById('fr-list')) drawFriends(); else { clearInterval(window._frTimer); window._frTimer = null; } }, 30000);
   const cardEl = document.getElementById('menu-profile-badge');
   if (cardEl) cardEl.onclick = () => {
     audio.playClick(1.0);

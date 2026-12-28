@@ -1,7 +1,7 @@
 # PROJECT_NOTES.md — Arena Strike
 
 ## VERSION
-`1.40.0` (identical in `docs/sw.js`, `docs/pwa.js`, and `docs/version.json`)
+`1.41.0` (identical in `docs/sw.js`, `docs/pwa.js`, and `docs/version.json`)
 
 ## TASKS
 - Task 39 (Bugs first): DONE
@@ -59,7 +59,7 @@
 - Real-device verification on Infinix Smart 8 Go (PowerVR GE8320, 2 GB RAM) has not been executed in this container; JS syntax, `sw.js` asset existence (40/40), and Vite build/lint are verified.
 
 
-## v1.40.0 - TASK 38: Supabase connection
+## v1.41.0 - TASK 38: Supabase connection
 - ADDED docs/supabase.js (adapter, active only when ARENA_CONFIG.SUPABASE_URL/KEY set; takes over ArenaBackend.signUp/signIn/signOut/getSession/getVerificationState/onAuthChange/resumeSessionIfOnline/submitReport), docs/vendor/supabase.js (supabase-js 2.119.2 UMD, local copy, lazy loaded only online).
 - CHANGED docs/game.js: ArenaSBApply (server -> local save mirror), agent + Goya purchases call server buy_item when signed in, match end calls submit_match + claim_rank_cp, real OWNER PANEL (search, +/- AR/CP, grant item, ban with reason/hours/device/IP, unban, bans, reports), 'arena-banned' notice, auth error texts.
 - CHANGED server/supabase.sql: item id agent:pulse_recon, created_at in my_profile (RE-RUN this file in Supabase SQL Editor).
@@ -68,48 +68,51 @@
 - Firebase code stays for friends/rooms/voice (these need their own auth and are not connected to Supabase accounts yet).
 
 
-## v1.40.0 (batch 1 of the user's detailed spec)
+## v1.41.0 (batch 1 of the user's detailed spec)
 DONE: sign-in/sign-up required (offline-guest button removed); sign-up hang hardening (auth lock bypass + 20s timeouts in docs/supabase.js); cosmetic sprays removed everywhere (settings, keybind, shop, code); ONE SHOT hidden/forced off; play screen chips = Unrated, Competitive, Swiftplay, Bots (Offline), Custom Game, Enter Range (old mode cards hidden); recoil climb x0.62; Goya skin: more white filaments + more red crystal shards + pulsing red glow in preview.
 NOT DONE (next batches, see user spec): new lobby layout (top bar, quests/missions, party slots with player cards, friends drawer with NAME#CODE + notes, news column), Custom Game screen, spike hold-to-plant in blue zone + defenders/attackers rules + side swap every 6 rounds, thrown smoke sphere (Zey), flash delay/blue 1.5s, agent kits reworked, ability tray (small icons), HP/shield numbers check, kill feed layout, finisher flower animation for Goya kills, knife melee model, badges/charms collection, spectate in Career, map rework, perf on weak phones.
 
 
-## v1.40.0 (batch 2)
+## v1.41.0 (batch 2)
 DONE: lobby top bar = gear, EASY/NORMAL pill, PLAY (text), icon-only Career/Agents/Collection/Store; modes list = Unrated, Competitive, Swiftplay, Bots, Custom; FIND MATCH on Unrated/Swiftplay shows a timer then starts (bot-filled fallback), Competitive needs real players (no bots); Bots and Custom open their own setup screen (no queue chips); NORMAL accuracy = moving 1.8x / jumping 1.6x worse, EASY very forgiving; Aim Assist (Settings > Controls: on/off + low/medium/high); settings changes no longer jump the page to the top; buy phase 60s / 40s / 35s.
 NOT DONE (next): remove old maps and build new original maps (A/B/C, A/B+mid), straight blue barrier lines and spawn layout, defender plant area, hold-to-plant check, bots setup (ally/enemy bot counts per side, per-team difficulty, friend sides), custom with friends, spike ammo label, ability tray with small icons + thrown smoke + flash delay, Goya on every rifle + finisher, agent kits rework, pickups from floor (weapon drop 60s), end-of-match flex time 10s, 100+ languages tutorial, shop previews with rotation, friends drawer NAME#CODE + notes, news column, quests/missions, weak-phone perf work.
 
 
-## v1.40.0 (batch 3)
+## v1.41.0 (batch 3)
 DONE: sign-up fix (hidden email domain list gmail.com, outlook.com tried in order; same on sign-in); lobby left card shows original vector art of the active mode, tapping opens an image-based queue picker (Unrated default, Competitive, Swiftplay, Bots = robot art, Custom); Competitive locked while EASY accuracy is on (and never with bots/custom); Normal/Pro ruleset picker removed; EASY/NORMAL pill top-left in lobby.
 NOT DONE: new original maps, bots setup (ally/enemy counts + per-team difficulty + friends on sides), two-hand weapon view, spike model/animation, ability tray, thrown smoke, flash delay, Goya on all rifles, finisher animation, minimap agent icons + top team bar, smarter bots (smokes, fakes, retake), floor weapon pickup, end-of-match flex time, tutorial in 100+ languages, friends drawer, news column, weak-phone perf.
 
 
-## v1.40.0 (batch 4)
+## v1.41.0 (batch 4)
 DONE: Bots/Custom setup has My-team bots (0-4) + level and Enemy bots (1-5) + level (engine uses config.allyBots/enemyBots/allyDifficulty/enemyDifficulty, per-bot actor.botDiff); first launch asks EASY or NORMAL once (settings.prefsChosen), pill in lobby changes it later.
 NOT DONE: side choice (attack/defend) for the player and friends, friends joining Custom, new maps, two-hand weapon view, spike model/animation, ability tray icons, thrown smoke, flash delay, Goya on all rifles + finisher animation, minimap/top bar agent icons, smarter bots, floor weapon pickup, flex time at match end, tutorial in many languages, friends drawer NAME#CODE, news column, weak-phone perf.
 
-## v1.40.0
+## v1.41.0
 DONE: spike no longer shows ammo/reload; Zey smoke cloud much darker (#04060b, 97% opaque).
 
-## v1.40.0
+## v1.41.0
 DONE: top team strip with one badge per player (blue = my team on the left, red = enemies on the right, dead players dimmed).
 
-## v1.40.0
+## v1.41.0
 DONE: OWNER button appears even when the server role arrives after the lobby was drawn (event arena-profile-updated); bots get random, different agents inside each team (human picks own agent). Owner/admin role must be set in Supabase with the SQL line in server/SETUP.md (naming the account 'owner' alone does nothing).
 
-## v1.40.0
+## v1.41.0
 DONE: FIND MATCH is a small pill with timer + CANCEL (lobby stays usable), MATCH FOUND banner + sound 5s before the match; hard bots weaker (react 0.62s, 54% hit, mostly body shots); skin display name Goya -> Grotto (ids unchanged: goya_arenful); first-person weapons brighter; ULT removed from the buy menu; sidearm column scrolls on its own; player card smaller.
 NOT DONE (user list): friends drawer (usernames only, online status, add by username) + SQL, two-step verification, mobile-only aim settings, aimbot-style assist research, in-match full settings, agent select 100s + lock-in dots, ban/AFK penalty system, graphics quality picker for weapon art (2K/4K..), tablets/iPhone layouts, 'play again', maps.
 
-## v1.40.0
+## v1.41.0
 DONE: walk mode auto/button (Settings > Controls; auto = push the stick gently, walk button hidden); Auto fire aim-assist option; Unrated/Swiftplay/Competitive never start bot matches (offline -> 'NO INTERNET', no players -> message after 45s); melee removed from the buy menu; accessories/charms tabs removed from Collection and Shop; dead players vanish from the team strip; AR/EN button removed from the lobby.
 NOT DONE: request/sell exploit fix + visible REQ/SELL buttons, floor drops, Grotto skin on every rifle + knife skin, finisher animation (giant flower), player cards set, first-launch language picker, two-step verification / Gmail rules, ban + AFK penalty system, friends drawer, new bigger maps, tutorial rewrite, agent kits rework, sniper lag, in-match full settings, photo mode / image quality picker, minimap damage indicator.
 
-## v1.40.0
+## v1.41.0
 DONE: weapons given by a teammate (request) refund 0 when sold (actor.giftedPrimary/giftedSidearm); REQ/SELL buttons larger (24px tall, 10px font).
 
-## v1.40.0
+## v1.41.0
 DONE: Grotto finisher = giant flower rises, closes and sinks (overlay, plays when the last enemy dies to the Grotto-skinned Arenful); first launch lets you pick English/Arabic then Easy/Normal.
 NOT DONE: player cards set, Grotto skin on all rifles/knife, 100+ languages (game ships EN + AR), two-step verification, bans/AFK, friends drawer, new maps, agent kits rework.
 
-## v1.40.0
+## v1.41.0
 DONE: 8 original vector player cards (Dawn, Tide, Summit, Circuit, Orbit, Shard, Grove, Frost); tap your card in the lobby to pick one (save.equippedPlayerCard). Career opens from the top-bar icon only.
+
+## v1.41.0
+DONE: friends by username only (server tables + RPCs send_friend_request / respond_friend_request / remove_friend / list_friends in server/supabase.sql, tested on local PostgreSQL), lobby drawer ONLINE FRIENDS with + add, accept/decline, online dot (heartbeat every 60s), collapsible. USER MUST RE-RUN server/supabase.sql in Supabase SQL Editor.

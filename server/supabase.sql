@@ -359,6 +359,86 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+-- ---------- FRIENDS (username only; no codes) ----------
+create table if not exists public.friendships (
+  user_a        uuid not null references public.profiles(id) on delete cascade,   -- always the smaller uuid
+  user_b        uuid not null references public.profiles(id) on delete cascade,
+  requested_by  uuid not null references public.profiles(id) on delete cascade,
+  status        text not null default 'pending' check (status in ('pending','accepted')),
+  created_at    timestamptz not null default now(),
+  primary key (user_a, user_b),
+  check (user_a < user_b)
+);
+alter table public.friendships enable row level security;
+revoke all on public.friendships from anon, authenticated;
+
+create or replace function public.send_friend_request(p_username text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t public.profiles; a uuid; b uuid; f public.friendships;
+begin
+  if auth.uid() is null then raise exception 'login required' using errcode = '42501'; end if;
+  select * into t from public.profiles where username_lower = lower(trim(p_username));
+  if t.id is null then raise exception 'user not found'; end if;
+  if t.id = auth.uid() then raise exception 'you cannot add yourself'; end if;
+  a := least(auth.uid(), t.id); b := greatest(auth.uid(), t.id);
+  select * into f from public.friendships where user_a = a and user_b = b;
+  if f.user_a is null then
+    insert into public.friendships(user_a, user_b, requested_by) values (a, b, auth.uid());
+    return jsonb_build_object('ok', true, 'status', 'pending');
+  end if;
+  if f.status = 'pending' and f.requested_by <> auth.uid() then   -- they already asked me: accept
+    update public.friendships set status = 'accepted' where user_a = a and user_b = b;
+    return jsonb_build_object('ok', true, 'status', 'accepted');
+  end if;
+  return jsonb_build_object('ok', true, 'status', f.status);
+end $$;
+
+create or replace function public.respond_friend_request(p_username text, p_accept boolean) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t public.profiles; a uuid; b uuid;
+begin
+  if auth.uid() is null then raise exception 'login required' using errcode = '42501'; end if;
+  select * into t from public.profiles where username_lower = lower(trim(p_username));
+  if t.id is null then raise exception 'user not found'; end if;
+  a := least(auth.uid(), t.id); b := greatest(auth.uid(), t.id);
+  if p_accept then
+    update public.friendships set status = 'accepted'
+     where user_a = a and user_b = b and status = 'pending' and requested_by <> auth.uid();
+  else
+    delete from public.friendships where user_a = a and user_b = b and status = 'pending';
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.remove_friend(p_username text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare t public.profiles;
+begin
+  if auth.uid() is null then raise exception 'login required' using errcode = '42501'; end if;
+  select * into t from public.profiles where username_lower = lower(trim(p_username));
+  if t.id is null then raise exception 'user not found'; end if;
+  delete from public.friendships where user_a = least(auth.uid(), t.id) and user_b = greatest(auth.uid(), t.id);
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- status: 'accepted' (friend), 'incoming' (they asked me), 'outgoing' (I asked them). online = seen in the last 2 minutes.
+create or replace function public.list_friends() returns setof jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'login required' using errcode = '42501'; end if;
+  return query
+    select jsonb_build_object(
+      'username', p.username,
+      'status', case when f.status = 'accepted' then 'accepted'
+                     when f.requested_by = auth.uid() then 'outgoing' else 'incoming' end,
+      'online', (p.last_seen is not null and p.last_seen > now() - interval '2 minutes'),
+      'last_seen', p.last_seen)
+    from public.friendships f
+    join public.profiles p on p.id = case when f.user_a = auth.uid() then f.user_b else f.user_a end
+    where f.user_a = auth.uid() or f.user_b = auth.uid()
+    order by (case when f.status = 'accepted' then 0 else 1 end), p.username_lower;
+end $$;
+
 -- ---------- who may call what ----------
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.check_ban(text)                 to anon, authenticated;
@@ -377,6 +457,10 @@ grant execute on function public.admin_unban(text)               to authenticate
 grant execute on function public.admin_list_bans()               to authenticated;
 grant execute on function public.admin_list_reports()            to authenticated;
 grant execute on function public.admin_set_role(text, text)      to authenticated;
+grant execute on function public.send_friend_request(text)          to authenticated;
+grant execute on function public.respond_friend_request(text, boolean) to authenticated;
+grant execute on function public.remove_friend(text)               to authenticated;
+grant execute on function public.list_friends()                    to authenticated;
 -- (helper functions client_ip / is_owner / require_owner / active_ban are internal; they stay locked.)
 
 -- =====================================================================
