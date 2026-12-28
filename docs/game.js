@@ -21462,6 +21462,44 @@ function showOwnerPanelModal() {
 
 
 
+
+// Original player cards (vector art). Tap your card in the lobby to change it.
+const PLAYER_CARDS = {
+  dawn:   { name: 'Dawn',    a: '#f59e0b', b: '#7c2d12', motif: 'sun' },
+  tide:   { name: 'Tide',    a: '#22d3ee', b: '#0c4a6e', motif: 'wave' },
+  summit: { name: 'Summit',  a: '#a78bfa', b: '#2e1065', motif: 'peaks' },
+  circuit:{ name: 'Circuit', a: '#34d399', b: '#064e3b', motif: 'circuit' },
+  orbit:  { name: 'Orbit',   a: '#f472b6', b: '#500724', motif: 'orbit' },
+  shard:  { name: 'Shard',   a: '#fb7185', b: '#4c0519', motif: 'shards' },
+  grove:  { name: 'Grove',   a: '#a3e635', b: '#1a2e05', motif: 'leaf' },
+  frost:  { name: 'Frost',   a: '#93c5fd', b: '#172554', motif: 'grid' }
+};
+function playerCardArt(id) {
+  const c = PLAYER_CARDS[id] || PLAYER_CARDS.dawn;
+  const m = {
+    sun: `<circle cx="50" cy="62" r="20" fill="${c.a}" opacity=".9"/><g stroke="${c.a}" stroke-width="2.5" opacity=".6">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${50 + Math.cos(a) * 26} ${62 + Math.sin(a) * 26}L${50 + Math.cos(a) * 44} ${62 + Math.sin(a) * 44}"/>`; }).join('')}</g>`,
+    wave: `<g fill="none" stroke="${c.a}" stroke-width="3" opacity=".75">${[40, 62, 84, 106].map((y, i) => `<path d="M-5 ${y}Q15 ${y - 14} 35 ${y}T75 ${y}T115 ${y}" opacity="${1 - i * 0.18}"/>`).join('')}</g>`,
+    peaks: `<path d="M0 120L28 60L46 92L68 40L100 112V160H0Z" fill="${c.a}" opacity=".55"/><path d="M0 140L34 86L58 118L84 74L100 98V160H0Z" fill="${c.a}" opacity=".8"/>`,
+    circuit: `<g stroke="${c.a}" stroke-width="2" fill="none" opacity=".8"><path d="M10 40H40V70H70V100H90"/><path d="M90 30H60V55"/><path d="M20 130H50V104"/></g><g fill="${c.a}"><circle cx="40" cy="40" r="4"/><circle cx="70" cy="70" r="4"/><circle cx="90" cy="100" r="4"/><circle cx="60" cy="55" r="4"/><circle cx="50" cy="104" r="4"/></g>`,
+    orbit: `<g fill="none" stroke="${c.a}" stroke-width="2.4" opacity=".8"><circle cx="50" cy="70" r="14" fill="${c.a}" fill-opacity=".8"/><ellipse cx="50" cy="70" rx="38" ry="14" transform="rotate(-25 50 70)"/><ellipse cx="50" cy="70" rx="30" ry="26" transform="rotate(30 50 70)" opacity=".6"/></g>`,
+    shards: `<g fill="${c.a}">${[[10, 120, 30, 60, 46, 126], [38, 128, 56, 40, 72, 132], [62, 120, 82, 76, 96, 124]].map((t, i) => `<polygon points="${t[0]},${t[1]} ${t[2]},${t[3]} ${t[4]},${t[5]}" opacity="${0.55 + i * 0.15}"/>`).join('')}</g>`,
+    leaf: `<g fill="${c.a}" opacity=".85"><path d="M50 130C20 110 20 70 50 40C80 70 80 110 50 130Z"/></g><path d="M50 130V48" stroke="${c.b}" stroke-width="2.5"/><g stroke="${c.b}" stroke-width="2">${[60, 78, 96].map((y) => `<path d="M50 ${y}L36 ${y - 12}M50 ${y}L64 ${y - 12}"/>`).join('')}</g>`,
+    grid: `<g stroke="${c.a}" stroke-width="1.6" opacity=".6">${[20, 40, 60, 80].map((x) => `<path d="M${x} 20V150"/>`).join('')}${[40, 70, 100, 130].map((y) => `<path d="M0 ${y}H100"/>`).join('')}</g><polygon points="50,52 70,84 50,116 30,84" fill="${c.a}" opacity=".85"/>`
+  }[c.motif];
+  return `<svg viewBox="0 0 100 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="pc-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.a}" stop-opacity=".35"/><stop offset="1" stop-color="${c.b}"/></linearGradient></defs><rect width="100" height="160" fill="url(#pc-${id})"/>${m}</svg>`;
+}
+function showCardPicker(current, onPick) {
+  if (document.getElementById('card-picker')) return;
+  const box = document.createElement('div');
+  box.id = 'card-picker';
+  box.innerHTML = `<div class="cp-wrap"><div class="mp-head"><span>PLAYER CARDS</span><button type="button" class="mp-x" id="cp-close">✕</button></div>
+    <div class="cp-grid">${Object.keys(PLAYER_CARDS).map((id) => `<button type="button" data-card="${id}" class="cp-card ${id === current ? 'active' : ''}"><div class="cp-art">${playerCardArt(id)}</div><div class="cp-name">${PLAYER_CARDS[id].name}</div></button>`).join('')}</div></div>`;
+  document.body.appendChild(box);
+  box.querySelector('#cp-close').onclick = () => box.remove();
+  box.onclick = (e) => { if (e.target === box) box.remove(); };
+  box.querySelectorAll('[data-card]').forEach((b) => { b.onclick = () => { const id = b.getAttribute('data-card'); box.remove(); onPick(id); }; });
+}
+
 // Original vector artwork for the queue cards (no external images, scales to any screen).
 function modeArt(mid) {
   const bg = (a, b) => `<defs><linearGradient id="mg-${mid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="160" height="100" fill="url(#mg-${mid})"/>`;
@@ -21673,13 +21711,13 @@ function showMainMenu(onReplayTutorial) {
         <div class="lobby-party-deck">
           <div class="lobby-empty-slot outer">+</div>
           <div class="lobby-empty-slot inner">+</div>
-          <div class="lobby-player-card lobby-player-card-v2" id="menu-profile-badge" style="background:linear-gradient(170deg, ${cardItem?.color || '#1b202b'} 0%, #0a0c12 74%);">
+          <div class="lobby-player-card lobby-player-card-v2" id="menu-profile-badge" style="background:#0a0c12;cursor:pointer;">
+            <div class="lobby-card-art">${playerCardArt(save.equippedPlayerCard || 'dawn')}</div>
             <div class="lobby-card-top-bar">
               <div class="lobby-card-level-hex">${save.level || 1}</div>
               <div class="lobby-card-signal" aria-hidden="true"><i></i><i></i><i></i></div>
             </div>
             <div class="lobby-card-rank-top">${renderRankBadgeSvg(rank, 38)}</div>
-            <div class="lobby-card-emblem">${renderStrikeEmblemSvg(badgeItem?.color || '#f8fafc', 76)}</div>
             <div class="lobby-card-ready-bar">READY</div>
             <div class="lobby-card-user">
               <div class="lobby-card-username">${escHtml(save.username || 'Player')}</div>
@@ -21733,6 +21771,11 @@ function showMainMenu(onReplayTutorial) {
   };
 
   if (!loadSave().settings.prefsChosen) showFirstPrefsModal(() => showMainMenu(onReplayTutorial));
+  const cardEl = document.getElementById('menu-profile-badge');
+  if (cardEl) cardEl.onclick = () => {
+    audio.playClick(1.0);
+    showCardPicker(loadSave().equippedPlayerCard || 'dawn', (id) => { updateSave((sv) => { sv.equippedPlayerCard = id; }); showMainMenu(onReplayTutorial); });
+  };
   const modeCard = document.getElementById('lobby-mode-card');
   if (modeCard) modeCard.onclick = () => {
     audio.playClick(1.0);
@@ -21821,8 +21864,6 @@ function showMainMenu(onReplayTutorial) {
   document.getElementById('nav-help').onclick = () => leaveTo((backFn, repFn) => showSettingsScreen(backFn, repFn, 'help'));
   const owBtn = document.getElementById('nav-owner');
   if (owBtn) owBtn.onclick = () => showOwnerPanelModal();
-  const profBadge = document.getElementById('menu-profile-badge');
-  if (profBadge) profBadge.onclick = () => leaveTo(showStatsScreen);
   const arPill = document.getElementById('menu-ar-pill');
   if (arPill) arPill.onclick = () => showCurrencyInfoModal('ar');
   const cpPill = document.getElementById('menu-cp-pill');
