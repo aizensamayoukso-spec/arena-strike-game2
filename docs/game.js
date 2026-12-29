@@ -1787,7 +1787,8 @@ const KILL_MARKER_SOUNDS = ['crisp', 'chime', 'synth', 'heavy', 'bell'];
 function getWeaponConfig(save, weaponId) {
   const existing = (save.weaponConfigs && save.weaponConfigs[weaponId]) || {};
   return {
-    skinId: 'default_black',
+    // the skin you equipped in Collection/Shop (e.g. 'goya_arenful' = Grotto) decides the 3D model
+    skinId: (save.equippedSkins && save.equippedSkins[weaponId]) || 'default_black',
     customBase: '#111114',
     customAccent: weaponId === 'arenful' ? '#f97316' : '#3f3f46',
     pattern: 'solid',
