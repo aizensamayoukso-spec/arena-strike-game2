@@ -18490,7 +18490,7 @@ function showShopScreen(onBack) {
         <div class="sub-scroll">
           <div class="tab-row" style="margin-bottom:10px;">
             <button type="button" data-shtab="weekly" class="btn ${activeTab === 'weekly' ? 'btn-primary' : ''}">Weekly Store (${weekly.weekKey})</button>
-            <button type="button" data-shtab="cp" class="btn ${activeTab === 'cp' ? 'btn-primary' : ''}">Champion Store (CP)</button>
+            <button type="button" data-shtab="cp" class="btn ${activeTab === 'cp' ? 'btn-primary' : ''}">Grotto Store</button>
             <button type="button" data-shtab="missions" class="btn ${activeTab === 'missions' ? 'btn-primary' : ''}">Missions</button>
           </div>
           ${shopMsg ? `<div class="buy-feedback" style="color:${shopMsgCol};margin-bottom:10px;">${escHtml(shopMsg)}</div>` : ''}
@@ -18501,7 +18501,8 @@ function showShopScreen(onBack) {
             <div class="shop-grid">${permanent.map(renderItemCard).join('')}</div>
           ` : activeTab === 'cp' ? `
             <div style="padding:10px;border-radius:10px;border:1px solid rgba(251,146,60,0.45);background:rgba(124,45,18,0.22);font-size:12px;color:#fed7aa;margin-bottom:10px;">
-              Earn <strong>+1 CP</strong> first time reaching each new Competitive rank. Requires real money? Contact owner on Instagram: <strong>@axistse</strong>.
+              You can earn Champion Points by reaching each new Competitive rank for the first time (+1 CP each). Want a skin or an agent now? Message the owner on Instagram: <a href="https://instagram.com/axistse" target="_blank" rel="noopener" style="color:#fdba74;font-weight:800;">@axistse</a>.
+              <div style="margin-top:4px;color:#fecaca;">Store refills in <strong>2027/2/1</strong>. No knife skins yet.</div>
             </div>
             <div class="panel" style="border:1.5px solid #ef4444;background:rgba(69,10,10,0.38);max-width:420px;">
               <div class="row-between">
