@@ -119,3 +119,6 @@ DONE: friends by username only (server tables + RPCs send_friend_request / respo
 
 ## v1.41.1
 FIXED: getWeaponConfig() always returned skinId 'default_black', so equipped skins (Grotto = goya_arenful) were never built in 3D. It now reads save.equippedSkins[weaponId]. Verified: weaponMesh builds with glow materials.
+
+## v1.41.3
+DONE: sniper scope lowers render pixel ratio to 70% while scoped and restores it after (applyScopeRenderScale) to reduce lag on weak phones. Store tab renamed Grotto Store, refill date 2027/2/1, Instagram link (v1.41.2).

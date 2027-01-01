@@ -1,5 +1,5 @@
 // PWA installer, service worker registration, and minVersion update checker.
-const APP_VERSION = '1.41.2';
+const APP_VERSION = '1.41.3';
 window.APP_VERSION = APP_VERSION;
 
 let deferredPrompt = null;

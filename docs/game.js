@@ -13992,7 +13992,17 @@ class MatchEngine {
     this.hud?.updateVitals(this.local, sniperFrac, this.local.activeSlot, this.local.smashCd);
   }
 
+  // Looking through a sniper scope draws a zoomed, heavy view: lower the render resolution a bit while scoped so weak phones keep their FPS.
+  applyScopeRenderScale(scoped) {
+    const r = this.renderer;
+    if (!r || typeof r.setPixelRatio !== 'function') return;
+    if (this._basePixelRatio == null) this._basePixelRatio = r.getPixelRatio();
+    const want = scoped ? Math.max(0.6, this._basePixelRatio * 0.7) : this._basePixelRatio;
+    if (Math.abs(r.getPixelRatio() - want) > 0.01) r.setPixelRatio(want);
+  }
+
   resetScope() {
+    this.applyScopeRenderScale(false);
     this.local.scopeIdx = 0;
     this.camera.fov = chClamp(this.save.settings.fov, 60, 105, 75);
     this.camera.updateProjectionMatrix();
@@ -14075,6 +14085,7 @@ class MatchEngine {
     if (zooms.length <= 1) return;
     const clamped = Math.max(0, Math.min(zooms.length - 1, idx));
     this.local.scopeIdx = clamped;
+    this.applyScopeRenderScale(clamped > 0);
     const z = zooms[clamped];
     const baseFov = chClamp(this.save.settings.fov, 60, 105, 75);
     this.camera.fov = Math.max(9, Math.round(baseFov / z));
